@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${title} · Pathwise|">Pathwise</title>
+    <meta name="description" content="Pathwise turns a skill profile and a goal into a learning path.">
+    <meta name="htmx-config" content='{"globalViewTransitions": true, "defaultSwapStyle": "outerHTML"}'>
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/pathwise.css}">
+    <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+    <script th:src="@{/js/pathwise.js}" defer></script>
+</head>
+<body>
+
+<div th:fragment="backdrop" class="backdrop" aria-hidden="true">
+    <span class="orb orb--violet"></span>
+    <span class="orb orb--cyan"></span>
+    <span class="orb orb--pink"></span>
+    <span class="gridlines"></span>
+</div>
+
+<header th:fragment="topbar" class="topbar">
+    <a class="brand" th:href="@{/}">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+                <linearGradient id="brand-gradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#a78bfa"/>
+                    <stop offset=".55" stop-color="#22d3ee"/>
+                    <stop offset="1" stop-color="#f472b6"/>
+                </linearGradient>
+            </defs>
+            <path d="M5 25 C 11 25, 10 9, 16 9 S 21 23, 27 7" fill="none" stroke="url(#brand-gradient)"
+                  stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="5" cy="25" r="3" fill="#a78bfa"/>
+            <circle cx="27" cy="7" r="3" fill="#f472b6"/>
+        </svg>
+        <span>Pathwise</span>
+    </a>
+    <nav class="topbar__nav">
+        <a th:href="@{/}">Profiles</a>
+        <a th:href="@{/api/roles}" hx-boost="false" target="_blank" rel="noopener">REST API</a>
+        <a class="button button--small button--glow" th:href="@{/profiles/new}">New profile</a>
+    </nav>
+</header>
+
+<div th:fragment="toast" id="toast" class="toast-region" aria-live="polite">
+    <div th:if="${toast}" class="toast" th:classappend="|toast--${#strings.toLowerCase(toast.tone())}|"
+         role="status">
+        <span class="toast__icon" aria-hidden="true"
+              th:text="${toast.tone().name() == 'ERROR'} ? '!' : (${toast.tone().name() == 'SUCCESS'} ? '✓' : '↻')">✓</span>
+        <div>
+            <strong th:text="${toast.title()}">Saved</strong>
+            <p th:text="${toast.message()}">Message</p>
+        </div>
+        <button type="button" class="toast__close" aria-label="Dismiss"
+                hx-on:click="this.closest('.toast').remove()">×</button>
+    </div>
+</div>
+
+<!-- Level pips: four dots from beginner to expert, lit up to the current level, outlined up to the target. -->
+<span th:fragment="pips(current, target)" class="pips"
+      th:attr="aria-label=|${#strings.toLowerCase(current)} to ${#strings.toLowerCase(target)}|">
+    <span th:each="lv : ${levels}" class="pip"
+          th:classappend="${lv.ordinal() <= current.ordinal()} ? 'pip--have' : (${lv.ordinal() <= target.ordinal()} ? 'pip--target' : '')"></span>
+</span>
+
+<span th:fragment="level(value)" class="level-tag" th:classappend="|level-tag--${#strings.toLowerCase(value)}|"
+      th:text="${#strings.toLowerCase(value)}">beginner</span>
+
+</body>
+</html>
