@@ -58,6 +58,11 @@ public record Profile(
         return new Profile(newId, name, yearsOfExperience, skills, goal, adjustments, hoursPerWeek);
     }
 
+    /** Sets a new goal. Hand-made adjustments belonged to the old goal, so they are cleared. */
+    public Profile withGoal(Goal newGoal) {
+        return new Profile(id, name, yearsOfExperience, skills, newGoal, GoalAdjustments.none(), hoursPerWeek);
+    }
+
     public Profile withAdjustments(GoalAdjustments newAdjustments) {
         return new Profile(id, name, yearsOfExperience, skills, goal, newAdjustments, hoursPerWeek);
     }
