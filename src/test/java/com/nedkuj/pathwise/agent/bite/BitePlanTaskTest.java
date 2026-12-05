@@ -89,8 +89,32 @@ class BitePlanTaskTest {
 
         assertThat(outcome).isInstanceOfSatisfying(LlmOutcome.FellBack.class,
                 fellBack -> assertThat(fellBack.reason()).isEqualTo(FallbackReason.INVALID_ANSWER));
-        assertThat(outcome.notices()).first().asString().contains("contains a link");
+        assertThat(outcome.notices()).first().asString().contains("links to a web page");
         assertThat(outcome.notices()).last().isEqualTo("Used the lesson plan's own task instead.");
+    }
+
+    @Test
+    void acceptsLocalAddressesOfTheAppTheyRun() {
+        var local = GOOD_ANSWER
+                .replace("Running main prints two Points and true for equals.",
+                        "Open http://localhost:8080/ or run `curl http://127.0.0.1:8080/hello` and see the greeting.")
+                .replace("Read the Records chapter", "Visit http://localhost:8080/your-endpoint after reading the chapter");
+        model.answers(local);
+
+        var outcome = gateway.ask(task(), FailureDrill.NONE);
+
+        assertThat(outcome).isInstanceOf(LlmOutcome.Answered.class);
+        assertThat(outcome.notices()).isEmpty();
+    }
+
+    @Test
+    void aLocalhostLookalikeIsStillALink() {
+        var lookalike = GOOD_ANSWER.replace("Read the Records chapter", "Read http://localhost.example.com/records");
+        model.answers(lookalike).answers(lookalike);
+
+        var outcome = gateway.ask(task(), FailureDrill.NONE);
+
+        assertThat(outcome).isInstanceOf(LlmOutcome.FellBack.class);
     }
 
     @Test
