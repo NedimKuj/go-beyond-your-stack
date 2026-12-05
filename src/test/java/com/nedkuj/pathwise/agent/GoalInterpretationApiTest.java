@@ -27,6 +27,7 @@ class GoalInterpretationApiTest {
         assertThat(result).bodyJson().extractingPath("$.source").isEqualTo("FALLBACK");
         assertThat(result).bodyJson().extractingPath("$.goal.type").isEqualTo("PROJECT");
         assertThat(result).bodyJson().extractingPath("$.skills[0].name").isEqualTo("Java");
+        assertThat(result).bodyJson().extractingPath("$.fallbackReason").isEqualTo("SWITCHED_OFF");
         assertThat(result).bodyJson().extractingPath("$.notices[0]").asString().contains("switched off");
     }
 

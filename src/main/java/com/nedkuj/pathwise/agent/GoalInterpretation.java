@@ -6,6 +6,7 @@ import java.util.List;
 /**
  * What Pathwise made of a free-text goal.
  *
+ * @param fallbackReason why the fallback answered, in words for the person; {@code null} when the LLM did
  * @param goal ready to store on a profile; its requirements are the suggested skills
  * @param notices what went wrong on the way, such as a failed LLM call or skills that were dropped;
  *     empty when the LLM answered cleanly
@@ -13,6 +14,7 @@ import java.util.List;
 public record GoalInterpretation(
         String text,
         InterpretationSource source,
+        FallbackReason fallbackReason,
         String summary,
         List<SuggestedSkill> skills,
         ProjectGoal goal,
