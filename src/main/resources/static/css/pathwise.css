@@ -3349,6 +3349,8 @@ textarea:disabled {
     place-items: center;
     width: 196px;
     height: 196px;
+    /* Round, so the glow of the done and time-up animations follows the ring instead of the box. */
+    border-radius: 50%;
 }
 
 .timer svg {
@@ -3404,7 +3406,6 @@ textarea:disabled {
 
 .timer.is-over {
     animation: beacon 2.2s ease-in-out infinite;
-    border-radius: 50%;
 }
 
 .bite__body {
