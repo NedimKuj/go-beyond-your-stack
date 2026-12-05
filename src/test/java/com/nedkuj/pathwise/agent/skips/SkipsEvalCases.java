@@ -22,11 +22,10 @@ public final class SkipsEvalCases {
     public static List<EvalCase<?>> cases() {
         return List.of(EvalCase.of("Kotlin to Java",
                 new ExplainSkipsTask(List.of(KOTLIN_TO_JAVA), 5),
-                "explains Java, from Kotlin, with at least one difference",
+                "adds notes to Java, from Kotlin, with at least one difference",
                 explained -> explained.size() == 1
-                        && explained.getFirst().skill().id() == JAVA
-                        && explained.getFirst().from().name().equals("Kotlin")
-                        && !explained.getFirst().differences().isEmpty(),
+                        && explained.getFirst().headStart().equals(KOTLIN_TO_JAVA)
+                        && !explained.getFirst().coachNotes().differences().isEmpty(),
                 """
                 {"skills": [{"skillId": 56,
                   "carriesOver": "You already think in JVM classes and the standard library.",

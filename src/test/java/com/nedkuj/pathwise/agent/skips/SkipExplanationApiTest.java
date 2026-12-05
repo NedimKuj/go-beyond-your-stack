@@ -17,7 +17,7 @@ class SkipExplanationApiTest {
     private MockMvcTester mvc;
 
     @Test
-    void explainsAKotlinHeadStartOnJavaEvenWithoutClaude() {
+    void showsTheKotlinHeadStartFactsOnJavaEvenWithoutClaude() {
         var profile = mvc.post().uri("/api/profiles")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -32,9 +32,10 @@ class SkipExplanationApiTest {
         var explained = assertThat(mvc.get().uri(profile + "/head-starts/explained?drill=BAD_KEY"))
                 .hasStatusOk().bodyJson();
 
-        explained.extractingPath("$.explanations[0].skill.name").isEqualTo("Java");
-        explained.extractingPath("$.explanations[0].from.name").isEqualTo("Kotlin");
-        explained.extractingPath("$.explanations[0].differences").asArray().isNotEmpty();
+        explained.extractingPath("$.explanations[0].headStart.skill.name").isEqualTo("Java");
+        explained.extractingPath("$.explanations[0].headStart.from.name").isEqualTo("Kotlin");
+        explained.extractingPath("$.explanations[0].headStart.focus").asArray().isNotEmpty();
+        explained.extractingPath("$.explanations[0].coachNotes").isNull();
         explained.extractingPath("$.provenance.fallbackReason").isEqualTo("REJECTED");
     }
 }

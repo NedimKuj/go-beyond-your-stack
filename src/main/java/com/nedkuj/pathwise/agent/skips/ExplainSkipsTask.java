@@ -14,9 +14,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Asks the LLM to explain each head start in the person's own terms: why what they know carries
+ * Asks the LLM to add to each head start in the person's own terms: why what they know carries
  * over, and what is really different. The curated rule goes along as ground truth, so the model
- * explains a skip the rules allow and never invents one.
+ * explains a skip the rules allow and never invents one; the facts shown next to its notes come from
+ * the rule, not from the answer.
  *
  * @param yearsOfExperience the person's years in tech, so the tone fits
  */
@@ -110,10 +111,9 @@ record ExplainSkipsTask(List<HeadStart> headStarts, int yearsOfExperience)
             if (differences.isEmpty()) {
                 throw new InvalidLlmOutputException("%s has no differences".formatted(headStart.skill().name()));
             }
-            explained.putIfAbsent(item.skillId(), new SkipExplanation(
-                    headStart.skill(), headStart.from(), headStart.hoursSaved(), headStart.skipped(),
+            explained.putIfAbsent(item.skillId(), new SkipExplanation(headStart, new CoachNotes(
                     LlmText.shorten(item.carriesOver(), MAX_CARRIES_OVER), differences,
-                    LlmText.isBlank(item.watchOut()) ? null : LlmText.shorten(item.watchOut(), MAX_WATCH_OUT)));
+                    LlmText.isBlank(item.watchOut()) ? null : LlmText.shorten(item.watchOut(), MAX_WATCH_OUT))));
         }
         var missing = headStarts.stream()
                 .filter(headStart -> !explained.containsKey(headStart.skill().id()))
@@ -135,15 +135,6 @@ record ExplainSkipsTask(List<HeadStart> headStarts, int yearsOfExperience)
 
     @Override
     public String fallbackNote() {
-        return "Showed the curated head-start notes instead.";
-    }
-
-    /** The curated rule's own notes, used when Claude can't explain. */
-    static List<SkipExplanation> curated(List<HeadStart> headStarts) {
-        return headStarts.stream()
-                .map(headStart -> new SkipExplanation(
-                        headStart.skill(), headStart.from(), headStart.hoursSaved(), headStart.skipped(),
-                        headStart.why(), headStart.focus(), null))
-                .toList();
+        return "Showed the curated head-start facts without the coach's notes.";
     }
 }

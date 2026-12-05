@@ -1,27 +1,22 @@
 package com.nedkuj.pathwise.agent.skips;
 
-import com.nedkuj.pathwise.skill.SkillRef;
+import com.nedkuj.pathwise.gap.HeadStart;
 import java.util.List;
 
 /**
- * Why one head start applies to this person, and what is new for them.
+ * One head start: the facts from the curated rule, and what Claude adds to them.
  *
- * @param skill the skill made quicker or skippable
- * @param from the skill they already know
- * @param carriesOver why what they know carries over
- * @param differences what is really different and deserves the time
- * @param watchOut a habit from {@code from} that will trip them up, or {@code null}
+ * @param headStart what the code knows: the skill, what it comes from, the hours and the skim and focus lists
+ * @param coachNotes Claude's explanation in the person's terms, or {@code null} when Claude could not answer
  */
-public record SkipExplanation(
-        SkillRef skill,
-        SkillRef from,
-        int hoursSaved,
-        boolean skipped,
-        String carriesOver,
-        List<String> differences,
-        String watchOut) {
+public record SkipExplanation(HeadStart headStart, CoachNotes coachNotes) {
 
-    public SkipExplanation {
-        differences = List.copyOf(differences);
+    /** The facts alone, for when Claude has not answered or could not. */
+    public static List<SkipExplanation> factsOnly(List<HeadStart> headStarts) {
+        return headStarts.stream().map(headStart -> new SkipExplanation(headStart, null)).toList();
+    }
+
+    public boolean hasCoachNotes() {
+        return coachNotes != null;
     }
 }

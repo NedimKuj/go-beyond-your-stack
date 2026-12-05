@@ -1376,43 +1376,6 @@ a:hover {
     }
 }
 
-.card--skip-coach .card__header .badge {
-    margin-left: auto;
-}
-
-.skip-coach__list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin: 0 0 14px;
-    padding: 0;
-    list-style: none;
-}
-
-.skip-coach__item {
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-small);
-    background: var(--surface);
-    animation: rise 0.5s var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 80ms);
-}
-
-.skip-coach__item > p {
-    margin: 0 0 10px;
-    line-height: 1.6;
-}
-
-.skip-coach__title {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-}
-
-.skip-coach__title .muted {
-    margin-left: auto;
-}
-
 .skip-coach__differences {
     display: flex;
     flex-direction: column;
@@ -2824,6 +2787,48 @@ textarea:disabled {
 
 .skip__label--focus {
     color: #67e8f9;
+}
+
+.skip__label--coach {
+    color: var(--pink);
+}
+
+.badge--pending {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+}
+
+/* The facts are already on screen; only Claude's notes animate in when the card is swapped. */
+.card--skip.is-explained .skip {
+    animation: none;
+}
+
+.skip__coach {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(244, 114, 182, 0.24);
+    border-radius: var(--radius-small);
+    background:
+        radial-gradient(240px 120px at 100% 0%, rgba(244, 114, 182, 0.12), transparent 70%),
+        rgba(255, 255, 255, 0.02);
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.skip__coach > p {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.skip__coach-skeleton {
+    margin-top: 14px;
+}
+
+.skip__coach-skeleton span {
+    height: 16px;
 }
 
 .tick-list,
