@@ -1,6 +1,9 @@
 spring:
   application:
     name: pathwise
+  config:
+    # Reads KEY=value lines from a .env file in the working directory, if there is one (git ignores it).
+    import: optional:file:.env[.properties]
   datasource:
     # A file next to where the app runs, so profiles and paths survive restarts.
     # Case-insensitive identifiers let the lower-case names in the mapping match H2 tables.
