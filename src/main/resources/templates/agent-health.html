@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('AI coach resilience')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div th:replace="~{fragments/layout :: toast}"></div>
+<main class="shell">
+    <header class="page-header health-hero reveal">
+        <div>
+            <p class="eyebrow">AI coach · live</p>
+            <h1>How the coach <span class="gradient-text">holds up</span></h1>
+            <p class="muted">Every answer comes from Claude, a backup Claude model, or Pathwise's built-in rules.
+                This panel reads the gateway's own metrics and breakers and refreshes every two seconds.</p>
+        </div>
+        <form class="card health-probe" method="post" th:action="@{/agent/test-question}"
+              th:hx-post="@{/agent/test-question}" hx-target="#health-panel" hx-select="#health-panel"
+              hx-select-oob="#toast" hx-swap="outerHTML">
+            <p class="small muted">Send a test question: <q th:text="${testGoal}">Java backend developer</q></p>
+            <div th:replace="~{fragments/agent :: drill}"></div>
+            <div th:replace="~{fragments/agent :: ask('Ask the coach')}"></div>
+        </form>
+    </header>
+
+    <section th:fragment="panel" id="health-panel" class="health"
+             th:hx-get="@{/agent/panel}" hx-trigger="every 2s" hx-swap="outerHTML" aria-live="off">
+
+        <div class="health__top">
+            <article class="card health-gauge">
+                <div class="health-gauge__dial" th:classappend="${report.overall().total() == 0} ? 'is-empty'"
+                     th:style="|--main: ${report.overall().mainPercent()}; --backup: ${report.overall().backupPercent()}|">
+                    <div class="health-gauge__center">
+                        <strong th:text="${report.overall().total() == 0} ? '—' : |${report.overall().modelPercent()}%|">92%</strong>
+                        <span class="small muted">answered by a model</span>
+                    </div>
+                </div>
+                <ul class="health-legend">
+                    <li><span class="dot dot--main"></span>Claude
+                        <strong th:text="${report.overall().byMain()}">40</strong></li>
+                    <li><span class="dot dot--backup"></span>Backup model
+                        <strong th:text="${report.overall().byBackup()}">3</strong></li>
+                    <li><span class="dot dot--rules"></span>Built-in rules
+                        <strong th:text="${report.overall().byRules()}">4</strong></li>
+                </ul>
+            </article>
+
+            <div class="tiles health-tiles">
+                <div class="tile">
+                    <span class="tile__label">Questions</span>
+                    <span class="tile__value" th:text="${report.overall().total()}">47</span>
+                    <span class="tile__unit">since the app started</span>
+                </div>
+                <div class="tile" th:classappend="${report.overall().rulesPercent() > 20} ? 'tile--warn' : 'tile--good'">
+                    <span class="tile__label">Fallback rate</span>
+                    <span class="tile__value" th:text="|${report.overall().rulesPercent()}%|">8%</span>
+                    <span class="tile__unit">answered by the rules</span>
+                </div>
+                <div class="tile tile--accent">
+                    <span class="tile__label">Saved by the backup</span>
+                    <span class="tile__value" th:text="${report.overall().byBackup()}">3</span>
+                    <span class="tile__unit">would have fallen back</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="health__models">
+            <article th:each="panel, iter : ${report.models()}" class="card health-model"
+                     th:classappend="|health-model--${#strings.toLowerCase(panel.health().circuit())}|">
+                <header class="health-model__header">
+                    <span class="badge" th:classappend="${panel.health().tier().name() == 'LLM'} ? 'badge--llm' : 'badge--backup'"
+                          th:text="${panel.health().tier().name() == 'LLM'} ? 'Tier 1 · main' : 'Tier 2 · backup'">Tier 1</span>
+                    <span class="circuit" th:classappend="|circuit--${#strings.toLowerCase(panel.health().circuit())}|">
+                        <span class="circuit__light" aria-hidden="true"></span>
+                        <span th:switch="${panel.health().circuit().name()}">
+                            <span th:case="'CLOSED'">Breaker closed</span>
+                            <span th:case="'OPEN'" th:text="|Paused ${panel.health().pausedFor().toSeconds()} s|">Paused</span>
+                            <span th:case="*">Trial call</span>
+                        </span>
+                    </span>
+                </header>
+                <h2 class="health-model__name" th:text="${panel.health().model()}">claude-haiku-5-5</h2>
+                <dl class="health-model__stats">
+                    <div><dt>Calls</dt><dd th:text="${panel.attempts()}">51</dd></div>
+                    <div><dt>Usable</dt><dd th:text="${panel.attempts() == 0} ? '—' : |${panel.successPercent()}%|">94%</dd></div>
+                    <div><dt>Fails in a row</dt><dd th:text="${panel.health().consecutiveFailures()}">0</dd></div>
+                    <div><dt>Mean</dt><dd th:text="${panel.attempts() == 0} ? '—' : |${panel.meanMillis()} ms|">850 ms</dd></div>
+                    <div><dt>Slowest</dt><dd th:text="${panel.attempts() == 0} ? '—' : |${panel.maxMillis()} ms|">2300 ms</dd></div>
+                </dl>
+                <div class="meter" role="img" th:attr="aria-label=|${panel.successPercent()}% of calls usable|">
+                    <span class="meter__fill" th:style="|--w: ${panel.successPercent()}%|"></span>
+                </div>
+            </article>
+            <article class="card health-model health-model--rules">
+                <header class="health-model__header">
+                    <span class="badge badge--fallback">Tier 3 · rules</span>
+                    <span class="circuit circuit--closed"><span class="circuit__light" aria-hidden="true"></span>Always on</span>
+                </header>
+                <h2 class="health-model__name">Built-in rules</h2>
+                <p class="small muted">Plain Java for every task: keyword matching, prerequisite order, lesson plans,
+                    curated head starts. No network, so it always answers.</p>
+            </article>
+        </div>
+
+        <div class="health__lower">
+            <div class="health__stack">
+            <article class="card">
+                <header class="card__header"><h2>By task</h2></header>
+                <p th:if="${report.tasks().isEmpty()}" class="muted small">No questions yet. Send a test question above.</p>
+                <ul class="health-tasks">
+                    <li th:each="row : ${report.tasks()}">
+                        <span class="health-tasks__name" th:text="${row.task()}">goal</span>
+                        <span class="stack-bar" role="img"
+                              th:attr="aria-label=|${row.tally().mainPercent()}% Claude, ${row.tally().backupPercent()}% backup, ${row.tally().rulesPercent()}% rules|">
+                            <span class="stack-bar__main" th:style="|flex-grow: ${row.tally().byMain()}|"></span>
+                            <span class="stack-bar__backup" th:style="|flex-grow: ${row.tally().byBackup()}|"></span>
+                            <span class="stack-bar__rules" th:style="|flex-grow: ${row.tally().byRules()}|"></span>
+                        </span>
+                        <span class="health-tasks__count small muted" th:text="${row.tally().total()}">12</span>
+                    </li>
+                </ul>
+            </article>
+
+            <article class="card">
+                <header class="card__header"><h2>Why the main model missed</h2></header>
+                <p th:if="${report.misses().isEmpty()}" class="muted small">It has not missed yet.</p>
+                <ul class="health-misses">
+                    <li th:each="miss : ${report.misses()}">
+                        <span class="health-misses__reason" th:text="${miss.reason().label()}">Timed out</span>
+                        <strong th:text="${miss.count()}">2</strong>
+                    </li>
+                </ul>
+            </article>
+            </div>
+
+            <article class="card health-feed">
+                <header class="card__header"><h2>Latest answers</h2></header>
+                <p th:if="${report.recent().isEmpty()}" class="muted small">Answers show up here as they happen.</p>
+                <ol class="health-feed__list">
+                    <li th:each="answer : ${report.recent()}" class="health-feed__row"
+                        th:classappend="${report.secondsAgo(answer) < 2} ? 'is-new'">
+                        <span class="badge"
+                              th:classappend="${answer.source().name() == 'FALLBACK'} ? 'badge--fallback' : (${answer.source().name() == 'BACKUP_LLM'} ? 'badge--backup' : 'badge--llm')"
+                              th:text="${answer.source().name() == 'FALLBACK'} ? 'Rules' : (${answer.source().name() == 'BACKUP_LLM'} ? 'Backup' : 'Claude')">Claude</span>
+                        <span class="health-feed__task" th:text="${answer.task()}">goal</span>
+                        <span class="small muted health-feed__why"
+                              th:text="${answer.missedBecause()} ? ${answer.missedBecause().label()} : 'First try'">Timed out</span>
+                        <span class="chip chip--drill" th:if="${answer.drill().name() != 'NONE'}" th:text="${answer.drill().label()}">drill</span>
+                        <span class="small muted health-feed__time"
+                              th:text="|${answer.durationMillis()} ms · ${report.secondsAgo(answer)} s ago|">900 ms · 4 s ago</span>
+                    </li>
+                </ol>
+            </article>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>
