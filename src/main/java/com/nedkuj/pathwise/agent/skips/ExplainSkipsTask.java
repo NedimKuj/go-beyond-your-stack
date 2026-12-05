@@ -25,9 +25,9 @@ record ExplainSkipsTask(List<HeadStart> headStarts, int yearsOfExperience)
         implements LlmTask<LlmSkipAnswer, List<SkipExplanation>> {
 
     private static final int MAX_CARRIES_OVER = 320;
-    private static final int MAX_DIFFERENCE = 140;
+    private static final int MAX_DIFFERENCE = 200;
     private static final int MAX_DIFFERENCES = 4;
-    private static final int MAX_WATCH_OUT = 200;
+    private static final int MAX_WATCH_OUT = 280;
     /** Room for one skill's explanation at the length limits above, as JSON, with some to spare. */
     static final int TOKENS_PER_SKILL = 400;
     /** Room for the model's thinking, the JSON around the list, and a short answer's slack. */

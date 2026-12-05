@@ -17,7 +17,7 @@ import java.util.TreeMap;
 record GradingTask(String skill, List<QuizQuestion> questions, List<String> answers)
         implements LlmTask<LlmQuizGrades, List<Verdicted>> {
 
-    private static final int MAX_FEEDBACK = 220;
+    private static final int MAX_FEEDBACK = 320;
 
     private static final String RULES = """
             You grade a developer's short answers to check-in questions on a skill they studied.
