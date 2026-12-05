@@ -60,7 +60,7 @@ class AgentEvalTest {
     @Test
     void coversEveryAgentTask() {
         assertThat(cases().stream().map(EvalCase::taskName).distinct().sorted().toList())
-                .containsExactly("explain-skips", "goal", "missed-week", "quiz-grading", "quiz-questions", "step-order",
+                .containsExactly("coach-question", "explain-skips", "goal", "missed-week", "quiz-grading", "quiz-questions", "step-order",
                         "todays-bite");
     }
 
