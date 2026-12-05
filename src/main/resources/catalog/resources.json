@@ -932,6 +932,18 @@
     ]
   },
   {
+    "skillId": 186,
+    "resources": [
+      {
+        "title": "Introduction to Dart",
+        "provider": "Dart",
+        "url": "https://dart.dev/language",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
     "skillId": 42,
     "resources": [
       {
@@ -968,6 +980,18 @@
     ]
   },
   {
+    "skillId": 238,
+    "resources": [
+      {
+        "title": "RabbitMQ tutorials",
+        "provider": "RabbitMQ",
+        "url": "https://www.rabbitmq.com/tutorials",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
     "skillId": 173,
     "resources": [
       {
@@ -982,6 +1006,30 @@
         "provider": "Kaggle",
         "url": "https://www.kaggle.com/learn",
         "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 129,
+    "resources": [
+      {
+        "title": "Tailwind CSS docs",
+        "provider": "Tailwind Labs",
+        "url": "https://tailwindcss.com/docs",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 52,
+    "resources": [
+      {
+        "title": "A Tour of Go",
+        "provider": "Go",
+        "url": "https://go.dev/tour/",
+        "kind": "TUTORIAL",
         "free": true
       }
     ]
@@ -1018,6 +1066,30 @@
         "provider": "Atlassian",
         "url": "https://www.atlassian.com/agile",
         "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 256,
+    "resources": [
+      {
+        "title": "Introducing JSON",
+        "provider": "json.org",
+        "url": "https://www.json.org/json-en.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 156,
+    "resources": [
+      {
+        "title": "ASP.NET Core documentation",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/aspnet/core/",
+        "kind": "DOCS",
         "free": true
       }
     ]
