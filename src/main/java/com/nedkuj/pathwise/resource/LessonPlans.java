@@ -16,7 +16,7 @@ public final class LessonPlans {
 
     public LessonPlans(List<Entry> entries, SkillGraph graph) {
         for (var entry : entries) {
-            graph.get(entry.skillId());
+            graph.requireKnown(entry.skillId());
             entry.lessons().forEach(lesson -> check(entry.skillId(), lesson));
             if (entry.lessons().stream().noneMatch(lesson -> lesson.kind() == LessonKind.PROJECT)) {
                 throw new IllegalArgumentException("Lesson plan for skill %d needs a project".formatted(entry.skillId()));

@@ -4,6 +4,7 @@ import static com.nedkuj.pathwise.support.TestCatalog.GRAPH;
 import static com.nedkuj.pathwise.support.TestCatalog.JAVA;
 import static com.nedkuj.pathwise.support.TestCatalog.SPRING_BOOT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -33,6 +34,12 @@ class SkillGraphTest {
         assertThatThrownBy(() -> GRAPH.get(999_999))
                 .isInstanceOf(UnknownSkillException.class)
                 .hasMessageContaining("999999");
+        assertThatThrownBy(() -> GRAPH.requireKnown(999_999)).isInstanceOf(UnknownSkillException.class);
+    }
+
+    @Test
+    void knownSkillPassesTheCheck() {
+        assertThatCode(() -> GRAPH.requireKnown(SPRING_BOOT)).doesNotThrowAnyException();
     }
 
     @Test
