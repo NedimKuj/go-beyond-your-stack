@@ -1,6 +1,15 @@
 spring:
   application:
     name: pathwise
+  datasource:
+    # A file next to where the app runs, so profiles and paths survive restarts.
+    # Case-insensitive identifiers let the lower-case names in the mapping match H2 tables.
+    url: jdbc:h2:file:./data/pathwise;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
   mvc:
     problemdetails:
       enabled: true

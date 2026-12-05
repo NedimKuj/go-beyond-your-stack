@@ -34,7 +34,7 @@ public class ProfileService {
     }
 
     public Profile create(ProfileRequest request) {
-        return save(toProfile(UUID.randomUUID(), request, GoalAdjustments.none()), "Profile created");
+        return save(toProfile(null, request, GoalAdjustments.none()), "Profile created");
     }
 
     public Profile get(UUID id) {
@@ -42,7 +42,7 @@ public class ProfileService {
     }
 
     public List<Profile> list() {
-        return repository.findAll();
+        return repository.findAllByOrderByName();
     }
 
     /** Replaces a profile. Hand-made goal adjustments survive only while the goal stays the same. */

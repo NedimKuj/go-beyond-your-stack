@@ -1,15 +1,10 @@
 package com.nedkuj.pathwise.profile;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.repository.ListCrudRepository;
 
-/** Storage for profiles, shaped like a Spring Data repository so a database can replace it. */
-public interface ProfileRepository {
+public interface ProfileRepository extends ListCrudRepository<Profile, UUID> {
 
-    Profile save(Profile profile);
-
-    Optional<Profile> findById(UUID id);
-
-    List<Profile> findAll();
+    List<Profile> findAllByOrderByName();
 }

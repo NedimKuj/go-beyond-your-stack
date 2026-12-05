@@ -3,15 +3,23 @@ package com.nedkuj.pathwise.path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 
 /**
  * A profile's stored path: the steps already done, followed by the steps still to do in learning
- * order.
+ * order. Stored as an aggregate: the plan row, its step rows, and the last change as a JSON column.
  *
+ * @param id assigned on first save
  * @param lastChange the most recent change that altered the remaining steps or time, or {@code
  *     null} if the path has not changed since it was created
  */
-public record LearningPlan(UUID profileId, List<PathStep> steps, int hoursPerWeek, PathChange lastChange) {
+public record LearningPlan(
+        @Id UUID id,
+        UUID profileId,
+        @MappedCollection(idColumn = "plan_id", keyColumn = "position") List<PathStep> steps,
+        int hoursPerWeek,
+        PathChange lastChange) {
 
     public LearningPlan {
         steps = List.copyOf(steps);
@@ -45,8 +53,20 @@ public record LearningPlan(UUID profileId, List<PathStep> steps, int hoursPerWee
         return Math.ceilDiv(hours, hoursPerWeek);
     }
 
+    static LearningPlan create(UUID profileId, List<PathStep> steps, int hoursPerWeek) {
+        return new LearningPlan(null, profileId, steps, hoursPerWeek, null);
+    }
+
+    LearningPlan withId(UUID newId) {
+        return new LearningPlan(newId, profileId, steps, hoursPerWeek, lastChange);
+    }
+
+    LearningPlan replan(List<PathStep> newSteps, int newHoursPerWeek, PathChange change) {
+        return new LearningPlan(id, profileId, newSteps, newHoursPerWeek, change);
+    }
+
     LearningPlan replaceStep(PathStep oldStep, PathStep newStep) {
         var updated = steps.stream().map(step -> step == oldStep ? newStep : step).toList();
-        return new LearningPlan(profileId, updated, hoursPerWeek, lastChange);
+        return new LearningPlan(id, profileId, updated, hoursPerWeek, lastChange);
     }
 }
