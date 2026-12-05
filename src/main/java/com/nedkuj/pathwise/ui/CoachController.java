@@ -5,7 +5,7 @@ import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.GoalInterpreter;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.agent.GoalTextRequest;
-import com.nedkuj.pathwise.agent.InterpretationSource;
+import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.profile.ProfileService;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -49,7 +49,7 @@ class CoachController {
             var interpretation = interpreter.interpret(request.text(), drill);
             profiles.changeGoal(id, interpretation.goal());
             redirect.addFlashAttribute("interpretation", interpretation);
-            var toast = interpretation.source() == InterpretationSource.LLM
+            var toast = interpretation.source() == AnswerSource.LLM
                     ? Toast.success("Goal mapped by Claude", interpretation.summary())
                     : Toast.info("Goal mapped by keywords", interpretation.fallbackReason().message());
             redirect.addFlashAttribute("toast", toast);
