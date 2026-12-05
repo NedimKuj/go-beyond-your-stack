@@ -2,7 +2,6 @@ package com.nedkuj.pathwise.agent;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.nedkuj.pathwise.agent.LlmCircuitBreaker.State;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +14,7 @@ class LlmCircuitBreakerTest {
     void staysClosedBelowTheThreshold() {
         failTimes(2);
 
-        assertThat(breaker.state()).isEqualTo(State.CLOSED);
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
         assertThat(breaker.tryAcquire()).isTrue();
     }
 
@@ -23,7 +22,7 @@ class LlmCircuitBreakerTest {
     void opensAtTheThresholdAndSkipsCallsUntilTheCooldownEnds() {
         failTimes(3);
 
-        assertThat(breaker.state()).isEqualTo(State.OPEN);
+        assertThat(breaker.state()).isEqualTo(CircuitState.OPEN);
         assertThat(breaker.tryAcquire()).isFalse();
         assertThat(breaker.remainingOpen()).isEqualTo(Duration.ofSeconds(60));
 
@@ -38,11 +37,11 @@ class LlmCircuitBreakerTest {
         clock.advance(Duration.ofSeconds(60));
 
         assertThat(breaker.tryAcquire()).isTrue();
-        assertThat(breaker.state()).isEqualTo(State.HALF_OPEN);
+        assertThat(breaker.state()).isEqualTo(CircuitState.HALF_OPEN);
         assertThat(breaker.tryAcquire()).as("a second caller during the trial").isFalse();
 
         breaker.recordSuccess();
-        assertThat(breaker.state()).isEqualTo(State.CLOSED);
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
         assertThat(breaker.consecutiveFailures()).isZero();
         assertThat(breaker.tryAcquire()).isTrue();
     }
@@ -55,7 +54,7 @@ class LlmCircuitBreakerTest {
 
         breaker.recordFailure();
 
-        assertThat(breaker.state()).isEqualTo(State.OPEN);
+        assertThat(breaker.state()).isEqualTo(CircuitState.OPEN);
         assertThat(breaker.remainingOpen()).isEqualTo(Duration.ofSeconds(60));
     }
 
@@ -65,7 +64,7 @@ class LlmCircuitBreakerTest {
         breaker.recordSuccess();
         failTimes(2);
 
-        assertThat(breaker.state()).isEqualTo(State.CLOSED);
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
     }
 
     private void failTimes(int times) {

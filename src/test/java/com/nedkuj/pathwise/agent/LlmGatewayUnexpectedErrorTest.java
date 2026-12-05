@@ -42,12 +42,12 @@ class LlmGatewayUnexpectedErrorTest {
         for (int call = 0; call < 3; call++) {
             gateway.ask(new EchoTask(), FailureDrill.NONE);
         }
-        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.OPEN);
+        assertThat(breaker.state()).isEqualTo(CircuitState.OPEN);
 
         clock.advance(Duration.ofSeconds(61));
         gateway.ask(new EchoTask(), FailureDrill.NONE);
 
-        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.OPEN);
+        assertThat(breaker.state()).isEqualTo(CircuitState.OPEN);
     }
 
     record EchoAnswer(String text) {

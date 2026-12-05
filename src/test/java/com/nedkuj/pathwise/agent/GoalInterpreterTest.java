@@ -266,7 +266,7 @@ class GoalInterpreterTest {
         var result = interpreter.interpret(GOAL);
 
         assertThat(result.source()).isEqualTo(AnswerSource.LLM);
-        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.CLOSED);
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
         assertThat(meters.get("pathwise.agent.circuit.open").gauge().value()).isZero();
     }
 
@@ -281,7 +281,7 @@ class GoalInterpreterTest {
             assertThat(interpreter.interpret(GOAL).fallbackReason()).isEqualTo(FallbackReason.INVALID_ANSWER);
         }
 
-        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.CLOSED);
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
         assertThat(model.prompts()).hasSize(8);
     }
 
