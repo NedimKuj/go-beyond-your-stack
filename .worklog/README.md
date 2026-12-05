@@ -162,7 +162,7 @@ Copy the block below once per decision.
 - **Choice:** Spring Data JDBC repositories (`ListCrudRepository`) on the existing records, stored in an H2 file under `./data`. Profiles and plans are aggregates with child tables for skills, steps and prerequisites; small nested values (goal, adjustments, last change) are JSON columns. Ids are set in a `BeforeConvertCallback`. Tests use in-memory H2.
 - **Why:** real persistence with nothing to install. Spring Data JDBC maps records without the entity proxies and lazy loading JPA brings. Trade-off: H2 needs `CASE_INSENSITIVE_IDENTIFIERS` to match lower-case mapped names; moving to PostgreSQL later means a new URL and driver, not new code.
 - **Agent's role:** the agent offered the three storage options and recommended this one; I chose it.
-- **Commits:** filled in as I go
+- **Commits:** `8670b40`
 - **Looking back:** _to fill in at the end_
 
 ---
