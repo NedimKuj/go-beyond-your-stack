@@ -992,6 +992,18 @@
     ]
   },
   {
+    "skillId": 1491,
+    "resources": [
+      {
+        "title": "Azure DevOps documentation",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/azure/devops/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
     "skillId": 173,
     "resources": [
       {
@@ -1011,12 +1023,72 @@
     ]
   },
   {
+    "skillId": 68,
+    "resources": [
+      {
+        "title": "SQL Server documentation",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/sql/sql-server/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 134,
+    "resources": [
+      {
+        "title": "Grafana tutorials",
+        "provider": "Grafana Labs",
+        "url": "https://grafana.com/tutorials/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
     "skillId": 129,
     "resources": [
       {
         "title": "Tailwind CSS docs",
         "provider": "Tailwind Labs",
         "url": "https://tailwindcss.com/docs",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 232,
+    "resources": [
+      {
+        "title": "The Scrum Guide",
+        "provider": "Ken Schwaber and Jeff Sutherland",
+        "url": "https://scrumguides.org/scrum-guide.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 53,
+    "resources": [
+      {
+        "title": "Learn WordPress",
+        "provider": "WordPress.org",
+        "url": "https://learn.wordpress.org/",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 1628,
+    "resources": [
+      {
+        "title": "Claude Code overview",
+        "provider": "Anthropic",
+        "url": "https://code.claude.com/docs/en/overview",
         "kind": "DOCS",
         "free": true
       }
