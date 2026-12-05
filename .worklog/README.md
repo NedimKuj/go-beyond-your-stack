@@ -174,7 +174,7 @@ Copy the block below once per decision.
 - **Choice:** `POST /api/goals/interpret` (and `/api/profiles/{id}/goal/from-text`, which sets it and replans). Claude Haiku via Spring AI gets the 100-skill catalog and answers JSON for a record; we check every id and level against the graph, drop and report bad ones, and cap tokens (700), time (15 s) and skills (10). A malformed answer gets one retry with the reason; rate limits and 5xx get one retry; a timeout or a rejected key does not. Otherwise keyword matching on role templates and skill names answers, and the response says `FALLBACK` with notices saying why. No key: straight to the fallback.
 - **Why:** the LLM only does the fuzzy part, and the graph stays the authority, so a bad answer can't invent skills or break prerequisites. The demo works offline. Trade-off: keyword matching is crude, so a vague goal gets a role template rather than a tailored list.
 - **Agent's role:** the agent proposed this job for the LLM and the failure handling; I picked Anthropic Claude Haiku as provider. It found the SDK retries and the newest API's lack of `temperature`, and turned both off.
-- **Commits:** _to fill in_
+- **Commits:** `f3c7509`, `d0de2ef`, `7e056ee`, `1c59bb7`, `1cfe808`, `9c35bcc`
 - **Looking back:** _to fill in at the end_
 
 ---
