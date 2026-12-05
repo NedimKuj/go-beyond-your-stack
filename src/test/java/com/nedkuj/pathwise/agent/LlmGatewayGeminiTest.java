@@ -110,6 +110,17 @@ class LlmGatewayGeminiTest {
     }
 
     @Test
+    void theClaudeDownDrillLeavesGeminiToAnswerForReal() {
+        gemini.answers(GOOD);
+
+        var outcome = gateway("test-key").ask(new WordTask(), FailureDrill.CLAUDE_DOWN);
+
+        assertThat(outcome.provenance().source()).isEqualTo(AnswerSource.GEMINI);
+        assertThat(claude.prompts()).isEmpty();
+        assertThat(gemini.prompts()).hasSize(1);
+    }
+
+    @Test
     void theAllModelsDrillTakesDownGeminiToo() {
         var outcome = gateway("test-key").ask(new WordTask(), FailureDrill.ALL_MODELS_OVERLOADED);
 
