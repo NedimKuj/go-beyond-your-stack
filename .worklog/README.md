@@ -16,7 +16,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 | Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
 | Coding agent(s) and model(s) | |
 | LLM used in the agent feature | Claude Haiku 5.5 (Anthropic), through Spring AI 2.1 |
-| Extensions built, if any | |
+| Extensions built, if any | What you can skip (head starts) |
 
 ## Decisions
 
@@ -162,6 +162,18 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
 - **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
 - **Commits:** `3fd5fa5`, `1ce9a34`, `aa61db9`, `1d1bbdc`, `a87437a`
+- **Looking back:** _to fill in at the end_
+
+### D13. Head starts: curated rules for what a known skill lets you skip
+
+- **When:** day 1
+- **Area:** extension
+- **Context:** a Kotlin developer learning Java should not be quoted beginner hours. The extension "what you can skip because you know X" needs to cut hours and say why.
+- **Options considered:** ask the LLM per profile; treat related skills as already known; a hand-curated rule file of pairs.
+- **Choice:** `catalog/head-starts.json`, 43 rules: known skill and minimum level, target skill, the level it counts as (`startsAt`), the share of the remaining effort it saves (capped at 90%), plus why, what to skim and what to focus on. The gap analysis applies the rule that saves the most; a head start that reaches the target skips the step. Gaps report `headStarts` and `hoursSaved`; path steps keep their head start in a JSON column.
+- **Why:** deterministic, explainable and testable, and it works offline like the rest of the core. Trade-off: the percentages are my estimates, and pairs outside the file get nothing.
+- **Agent's role:** the agent drafted the rules and the "skim" and "focus" lists for my review.
+- **Commits:** _after merge_
 - **Looking back:** _to fill in at the end_
 
 ---

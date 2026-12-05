@@ -43,6 +43,7 @@ pathwise:
   skill-graph: classpath:skills.json
   skill-catalog: classpath:catalog/skill-catalog.json
   role-templates: classpath:catalog/role-templates.json
+  head-starts: classpath:catalog/head-starts.json
   default-hours-per-week: 8
   agent:
     enabled: true

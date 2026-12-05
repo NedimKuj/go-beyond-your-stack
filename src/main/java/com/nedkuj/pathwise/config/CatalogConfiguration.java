@@ -1,5 +1,7 @@
 package com.nedkuj.pathwise.config;
 
+import com.nedkuj.pathwise.gap.HeadStartRule;
+import com.nedkuj.pathwise.gap.HeadStartRules;
 import com.nedkuj.pathwise.goal.RoleCatalog;
 import com.nedkuj.pathwise.goal.RoleTemplate;
 import com.nedkuj.pathwise.skill.SkillCatalogReader;
@@ -30,6 +32,16 @@ class CatalogConfiguration {
             return new RoleCatalog(templates, graph);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read role templates", e);
+        }
+    }
+
+    @Bean
+    HeadStartRules headStartRules(JsonMapper jsonMapper, PathwiseProperties properties, SkillGraph graph) {
+        try (InputStream in = properties.headStarts().getInputStream()) {
+            List<HeadStartRule> rules = jsonMapper.readValue(in, new TypeReference<>() {});
+            return new HeadStartRules(rules, graph);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read head starts", e);
         }
     }
 }

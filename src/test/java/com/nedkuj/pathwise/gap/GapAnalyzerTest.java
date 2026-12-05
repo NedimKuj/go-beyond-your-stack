@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 
 class GapAnalyzerTest {
 
-    private final GapAnalyzer analyzer = new GapAnalyzer(GRAPH, GOALS, new EffortEstimator());
+    private final GapAnalyzer analyzer = new GapAnalyzer(GRAPH, GOALS, new EffortEstimator(), HeadStartRules.none(GRAPH));
 
     @Test
     void stackGoalPullsInPrerequisitesAtTheRightLevel() {
