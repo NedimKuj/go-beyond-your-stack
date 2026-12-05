@@ -19,7 +19,7 @@
         <span class="skip-icon" aria-hidden="true">⤼</span>
         <h2>What you can skip and why</h2>
         <span class="skip-total" th:text="|−${skips.hoursSaved()} h|">−60 h</span>
-        <span th:if="${loading}" class="badge badge--pending"><span class="spinner"></span> Claude is reading</span>
+        <span th:if="${loading}" class="badge badge--pending"><span class="spinner"></span> AI coach is reading</span>
         <span th:unless="${loading}" th:replace="~{fragments/agent :: badge(${skips.provenance()})}"></span>
     </header>
     <p class="muted">What you already know carries over. These hours are already off the estimate. The facts come

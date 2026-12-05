@@ -25,9 +25,6 @@
                 <span th:replace="~{fragments/layout :: level(${skill.level()})}"></span>
             </li>
         </ul>
-        <ul class="coach__notices" th:unless="${interpretation.notices().isEmpty()}">
-            <li th:each="notice : ${interpretation.notices()}" th:text="${notice}">No key set</li>
-        </ul>
         <p class="muted small" th:text="|Answered in ${interpretation.durationMillis()} ms · now your goal|">ms</p>
     </div>
 

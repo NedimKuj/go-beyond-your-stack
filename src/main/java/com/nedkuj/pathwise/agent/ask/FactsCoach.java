@@ -32,7 +32,7 @@ final class FactsCoach {
         if (matcher.find()) {
             var other = matcher.group(1).replaceAll("[?.!]+$", "").strip();
             return new CoachReply(("%s is not in Pathwise's skill catalog, so it is not on your path, and the "
-                    + "built-in rules can't judge how it fits your goal. Claude can, once it is reachable again.")
+                    + "built-in rules can't judge how it fits your goal. The AI coach can, once it is reachable again.")
                     .formatted(other), null, other, Relevance.OPEN, List.of());
         }
         return new CoachReply(overview(facts), null, null, Relevance.OPEN, List.of());
