@@ -11,13 +11,13 @@ import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
 /**
- * Settings under {@code pathwise.agent.*} for the LLM step that maps a free-text goal to skills.
+ * Settings under {@code pathwise.agent.*} for every task the AI coach puts to the LLM through {@link LlmGateway}.
  *
- * @param enabled whether to call the LLM at all; when off, every goal goes straight to the fallback
+ * @param enabled whether to call the LLM at all; when off, every task goes straight to its fallback
  * @param timeout how long one LLM attempt may take before we give up on it
- * @param maxAttempts attempts per goal, so a malformed or failed answer gets one more try
+ * @param maxAttempts attempts per task, so a malformed or failed answer gets one more try
  * @param maxOutputTokens token cap on each answer
- * @param maxSkills the most skills a mapped goal may hold
+ * @param maxSkills the most skills a goal mapped from free text may hold
  * @param drills whether callers may ask for a simulated LLM failure, for demos; off by default
  * @param circuitBreaker when to stop calling a model that keeps failing; each model has its own breaker
  * @param backupModel a second Claude model to ask when the main one fails or answers badly, before the
@@ -41,7 +41,7 @@ public record AgentProperties(
     }
 
     /**
-     * @param failureThreshold goals in a row that may fail to reach the LLM before we stop calling it
+     * @param failureThreshold tasks in a row that may fail to reach the LLM before we stop calling it
      * @param openFor how long to skip the LLM once tripped, before one trial call is let through
      */
     public record CircuitBreaker(

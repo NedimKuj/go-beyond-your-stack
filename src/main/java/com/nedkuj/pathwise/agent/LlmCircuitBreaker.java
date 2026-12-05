@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * Stops calling the LLM after a run of failed goals, so people get the fallback at once instead of
+ * Stops calling the LLM after a run of failed tasks, so people get the fallback at once instead of
  * waiting out a timeout on every request while the provider is down. After {@code openFor} it lets
  * one trial call through: success closes it again, failure opens it for another round.
  *
