@@ -23,6 +23,7 @@ public final class AgentPropertiesFixture {
                 10,
                 drills,
                 new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60)),
-                backupModel);
+                backupModel,
+                new AgentProperties.Gemini("", "gemini-3.5-flash-lite"));
     }
 }

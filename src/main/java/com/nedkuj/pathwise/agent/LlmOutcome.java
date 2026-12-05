@@ -20,7 +20,7 @@ public sealed interface LlmOutcome<R> {
     /**
      * A model answered.
      *
-     * @param source {@link AnswerSource#LLM} for the main model, {@link AnswerSource#BACKUP_LLM} for the backup
+     * @param source {@link AnswerSource#LLM} for the main model, {@link AnswerSource#BACKUP_LLM} or {@link AnswerSource#GEMINI} for a backup
      * @param missedBecause why the main model did not answer when the backup did; {@code null} otherwise
      */
     record Answered<R>(

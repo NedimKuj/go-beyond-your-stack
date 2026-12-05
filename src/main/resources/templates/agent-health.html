@@ -10,7 +10,7 @@
         <div>
             <p class="eyebrow">AI coach · live</p>
             <h1>How the coach <span class="gradient-text">holds up</span></h1>
-            <p class="muted">Every answer comes from Claude, a backup Claude model, or Pathwise's built-in rules.
+            <p class="muted">Every answer comes from Claude, a backup model (Claude, then Gemini when a key is set), or Pathwise's built-in rules.
                 This panel reads the gateway's own metrics and breakers and refreshes every two seconds.</p>
         </div>
         <form class="card health-probe" method="post" th:action="@{/agent/test-question}"
@@ -68,7 +68,7 @@
                      th:classappend="|health-model--${#strings.toLowerCase(panel.health().circuit())}|">
                 <header class="health-model__header">
                     <span class="badge" th:classappend="${panel.health().tier().name() == 'LLM'} ? 'badge--llm' : 'badge--backup'"
-                          th:text="${panel.health().tier().name() == 'LLM'} ? 'Tier 1 · main' : 'Tier 2 · backup'">Tier 1</span>
+                          th:text="${panel.health().tier().name() == 'LLM'} ? 'Tier 1 · main' : (${panel.health().tier().name() == 'GEMINI'} ? 'Tier 3 · Gemini' : 'Tier 2 · backup')">Tier 1</span>
                     <span class="circuit" th:classappend="|circuit--${#strings.toLowerCase(panel.health().circuit())}|">
                         <span class="circuit__light" aria-hidden="true"></span>
                         <span th:switch="${panel.health().circuit().name()}">
@@ -139,8 +139,8 @@
                     <li th:each="answer : ${report.recent()}" class="health-feed__row"
                         th:classappend="${report.secondsAgo(answer) < 2} ? 'is-new'">
                         <span class="badge"
-                              th:classappend="${answer.source().name() == 'FALLBACK'} ? 'badge--fallback' : (${answer.source().name() == 'BACKUP_LLM'} ? 'badge--backup' : 'badge--llm')"
-                              th:text="${answer.source().name() == 'FALLBACK'} ? 'Rules' : (${answer.source().name() == 'BACKUP_LLM'} ? 'Backup' : 'Claude')">Claude</span>
+                              th:classappend="${answer.source().name() == 'FALLBACK'} ? 'badge--fallback' : (${answer.source().isBackup()} ? 'badge--backup' : 'badge--llm')"
+                              th:text="${answer.source().name() == 'FALLBACK'} ? 'Rules' : (${answer.source().name() == 'GEMINI'} ? 'Gemini' : (${answer.source().name() == 'BACKUP_LLM'} ? 'Backup' : 'Claude'))">Claude</span>
                         <span class="health-feed__task" th:text="${answer.task()}">goal</span>
                         <span class="small muted health-feed__why"
                               th:text="${answer.missedBecause()} ? ${answer.missedBecause().label()} : 'First try'">Timed out</span>

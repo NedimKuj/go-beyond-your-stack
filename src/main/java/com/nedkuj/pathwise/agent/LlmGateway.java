@@ -2,12 +2,14 @@ package com.nedkuj.pathwise.agent;
 
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.models.messages.OutputConfig;
+import com.google.genai.errors.ApiException;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,6 +32,7 @@ import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatProperties;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -41,9 +44,10 @@ import org.springframework.util.StringUtils;
  * with the reason when an answer is rejected or the provider has a passing problem, and a circuit
  * breaker per model, shared by all tasks, since a model that is down is down for all of them.
  *
- * <p>Answers degrade in tiers: the main model first, then the backup model when one is set and the
- * failure is one another model could get past, then the caller's own rules. The outcome says which
- * tier answered and why the ones before it did not.
+ * <p>Answers degrade in tiers: the main model first, then the backup Claude model when one is set,
+ * then Gemini when its key is set, then the caller's own rules. A failure that holds for a whole
+ * provider, such as a rejected key, skips that provider's other models but not the next provider's.
+ * The outcome says which tier answered and why the ones before it did not.
  */
 @Service
 public class LlmGateway {
@@ -51,8 +55,6 @@ public class LlmGateway {
     private static final Logger log = LoggerFactory.getLogger(LlmGateway.class);
     private static final int MAX_ERROR_DETAIL = 140;
 
-    private final ChatClient chat;
-    private final boolean configured;
     private final List<Tier> tiers;
     private final AgentProperties properties;
     private final ExecutorService executor;
@@ -66,22 +68,28 @@ public class LlmGateway {
             AnthropicConnectionProperties connection,
             AnthropicChatProperties chatProperties,
             AgentProperties properties,
+            ObjectProvider<GeminiModel> gemini,
             Clock clock,
             @Qualifier("agentExecutor") ExecutorService executor,
             MeterRegistry meters,
             ApplicationEventPublisher events) {
-        this.chat = chatClientBuilder.build();
-        this.configured = StringUtils.hasText(connection.getApiKey());
         this.properties = properties;
         this.executor = executor;
         this.meters = meters;
         this.clock = clock;
         this.events = events;
-        var main = new Tier(AnswerSource.LLM, chatProperties.getModel(), new LlmCircuitBreaker(clock, properties));
-        this.tiers = properties.hasBackupModel()
-                ? List.of(main, new Tier(AnswerSource.BACKUP_LLM, properties.backupModel().strip(),
-                        new LlmCircuitBreaker(clock, properties)))
-                : List.of(main);
+        var claude = chatClientBuilder.build();
+        boolean anthropicKeySet = StringUtils.hasText(connection.getApiKey());
+        var tiers = new ArrayList<Tier>();
+        tiers.add(new Tier(AnswerSource.LLM, Provider.ANTHROPIC, chatProperties.getModel(), claude, anthropicKeySet,
+                new LlmCircuitBreaker(clock, properties)));
+        if (properties.hasBackupModel()) {
+            tiers.add(new Tier(AnswerSource.BACKUP_LLM, Provider.ANTHROPIC, properties.backupModel().strip(), claude,
+                    anthropicKeySet, new LlmCircuitBreaker(clock, properties)));
+        }
+        gemini.ifAvailable(model -> tiers.add(new Tier(AnswerSource.GEMINI, Provider.GOOGLE, model.model(),
+                model.chat(), true, new LlmCircuitBreaker(clock, properties))));
+        this.tiers = List.copyOf(tiers);
         for (var tier : tiers) {
             Gauge.builder("pathwise.agent.circuit.open", tier.breaker(),
                             circuit -> circuit.state() == CircuitState.CLOSED ? 0 : 1)
@@ -92,7 +100,7 @@ public class LlmGateway {
     }
 
     /**
-     * Asks the main model, then the backup, or plays a simulated failure in place of the provider call.
+     * Asks the main model, then each backup in turn, or plays a simulated failure in place of the provider call.
      *
      * @param drill a failure to simulate, or {@link FailureDrill#NONE} to call the provider
      * @throws DrillsDisabledException if a drill is asked for while drills are off
@@ -104,9 +112,13 @@ public class LlmGateway {
         long started = System.nanoTime();
         var notices = new ArrayList<String>();
         FallbackReason missedBecause = null;
+        var providersOut = EnumSet.noneOf(Provider.class);
 
         tiers:
         for (var tier : tiers) {
+            if (providersOut.contains(tier.provider())) {
+                continue;
+            }
             var tierNotices = new ArrayList<String>();
             var result = askIfAvailable(task, tier, drill.on(tier.source()), tierNotices);
             notices.addAll(tier.source() == AnswerSource.LLM
@@ -122,8 +134,11 @@ public class LlmGateway {
                 }
                 case Unusable<R>(var reason) -> {
                     missedBecause = Objects.requireNonNullElse(missedBecause, reason);
-                    if (!reason.anotherModelMayHelp()) {
+                    if (reason == FallbackReason.SWITCHED_OFF) {
                         break tiers;
+                    }
+                    if (!reason.anotherModelMayHelp()) {
+                        providersOut.add(tier.provider());
                     }
                 }
             }
@@ -145,7 +160,7 @@ public class LlmGateway {
                 .toList();
     }
 
-    /** The circuit breaker of the main model or the backup; empty when no backup is set. */
+    /** The circuit breaker of one tier; empty when that tier is not set up. */
     Optional<LlmCircuitBreaker> breakerFor(AnswerSource source) {
         return tiers.stream().filter(tier -> tier.source() == source).map(Tier::breaker).findFirst();
     }
@@ -156,14 +171,14 @@ public class LlmGateway {
             notices.add("The LLM is switched off.");
             return new Unusable<>(FallbackReason.SWITCHED_OFF);
         }
-        if (drill == FailureDrill.NONE && !configured) {
-            notices.add("No ANTHROPIC_API_KEY is set.");
+        if (drill == FailureDrill.NONE && !tier.keySet()) {
+            notices.add("No %s is set.".formatted(tier.provider().keyVariable()));
             return new Unusable<>(FallbackReason.NO_API_KEY);
         }
         var breaker = tier.breaker();
         if (!breaker.tryAcquire()) {
-            notices.add("Claude is paused for %d more seconds after %d failed calls in a row."
-                    .formatted(Math.max(1, breaker.remainingOpen().toSeconds()), breaker.consecutiveFailures()));
+            notices.add("%s is paused for %d more seconds after %d failed calls in a row."
+                    .formatted(tier.provider().displayName(), Math.max(1, breaker.remainingOpen().toSeconds()), breaker.consecutiveFailures()));
             return new Unusable<>(FallbackReason.CIRCUIT_OPEN);
         }
 
@@ -273,7 +288,7 @@ public class LlmGateway {
         ChatResponse response;
         try {
             response = drill == FailureDrill.NONE
-                    ? chat.prompt()
+                    ? tier.chat().prompt()
                             .messages(new SystemMessage(task.instructions() + "\n\n" + converter.getFormat()),
                                     new UserMessage(userText))
                             .options(optionsFor(tier, maxTokens))
@@ -286,6 +301,14 @@ public class LlmGateway {
                     "the Anthropic API answered %d (%s)".formatted(e.statusCode(), detail),
                     isRetryable(e.statusCode()),
                     e);
+        } catch (RuntimeException e) {
+            // Spring AI wraps Gemini's own errors, so the status is found down the cause chain.
+            throw geminiError(e)
+                    .map(apiError -> new LlmCallException(
+                            "the Gemini API answered %d (%s)".formatted(apiError.code(), apiError.status()),
+                            isRetryable(apiError.code()),
+                            e))
+                    .orElseThrow(() -> e);
         }
 
         if (response == null || response.getResult() == null) {
@@ -367,13 +390,46 @@ public class LlmGateway {
         return detail.length() <= MAX_ERROR_DETAIL ? detail : detail.substring(0, MAX_ERROR_DETAIL - 1) + "…";
     }
 
+    private static Optional<ApiException> geminiError(Throwable error) {
+        for (var cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof ApiException apiError) {
+                return Optional.of(apiError);
+            }
+        }
+        return Optional.empty();
+    }
+
     /** Rate limits, timeouts, conflicts and server errors can pass; other 4xx answers will not. */
     private static boolean isRetryable(int status) {
         return status == 408 || status == 409 || status == 429 || status >= 500;
     }
 
     /** One model the gateway can ask, in the order it asks them. */
-    private record Tier(AnswerSource source, String model, LlmCircuitBreaker breaker) {
+    private record Tier(
+            AnswerSource source, Provider provider, String model, ChatClient chat, boolean keySet,
+            LlmCircuitBreaker breaker) {
+    }
+
+    /** A company whose models share one key, so a refused or missing key holds for all of them. */
+    private enum Provider {
+        ANTHROPIC("Claude", "ANTHROPIC_API_KEY"),
+        GOOGLE("Gemini", "GEMINI_API_KEY");
+
+        private final String displayName;
+        private final String keyVariable;
+
+        Provider(String displayName, String keyVariable) {
+            this.displayName = displayName;
+            this.keyVariable = keyVariable;
+        }
+
+        String displayName() {
+            return displayName;
+        }
+
+        String keyVariable() {
+            return keyVariable;
+        }
     }
 
     private enum Failure {

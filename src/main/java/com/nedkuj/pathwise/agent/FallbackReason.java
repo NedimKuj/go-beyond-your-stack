@@ -30,8 +30,9 @@ public enum FallbackReason {
     }
 
     /**
-     * Whether a different model could still answer. A switch, a missing key or a rejected key holds
-     * for every model on the same account, so asking another one is pointless.
+     * Whether a different model from the same provider could still answer. A switch, a missing key
+     * or a rejected key holds for every model on the same account, so asking another one there is
+     * pointless; a model from another provider, with its own key, may still answer.
      */
     public boolean anotherModelMayHelp() {
         return switch (this) {

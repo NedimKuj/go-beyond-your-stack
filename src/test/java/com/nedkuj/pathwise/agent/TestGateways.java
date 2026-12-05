@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutorService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatProperties;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
 /** Builds an {@link LlmGateway} on a stubbed model, for unit tests of the agent's tasks. */
@@ -14,6 +15,9 @@ public final class TestGateways {
 
     /** The main model's name in tests. */
     public static final String MAIN_MODEL = "claude-haiku-5-5";
+
+    /** The Gemini model's name in tests. */
+    public static final String GEMINI_MODEL = "gemini-3.5-flash-lite";
 
     private TestGateways() {
     }
@@ -46,10 +50,32 @@ public final class TestGateways {
             Clock clock,
             MeterRegistry meters,
             ApplicationEventPublisher events) {
+        return gateway(model, null, executor, properties, apiKey, clock, meters, events);
+    }
+
+    /**
+     * A gateway that also asks Gemini, played by its own stub, after the Claude models.
+     *
+     * @param gemini the stub in Gemini's place, or {@code null} to leave Gemini out
+     */
+    public static LlmGateway gateway(
+            StubChatModel model,
+            StubChatModel gemini,
+            ExecutorService executor,
+            AgentProperties properties,
+            String apiKey,
+            Clock clock,
+            MeterRegistry meters,
+            ApplicationEventPublisher events) {
+        var geminiModels = new StaticListableBeanFactory();
+        if (gemini != null) {
+            geminiModels.addBean("geminiModel", new GeminiModel(ChatClient.create(gemini), GEMINI_MODEL));
+        }
         var connection = new AnthropicConnectionProperties();
         connection.setApiKey(apiKey);
         var chat = new AnthropicChatProperties();
         chat.setModel(MAIN_MODEL);
-        return new LlmGateway(ChatClient.builder(model), connection, chat, properties, clock, executor, meters, events);
+        return new LlmGateway(ChatClient.builder(model), connection, chat, properties,
+                geminiModels.getBeanProvider(GeminiModel.class), clock, executor, meters, events);
     }
 }

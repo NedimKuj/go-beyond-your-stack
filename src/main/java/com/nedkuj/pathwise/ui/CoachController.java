@@ -51,6 +51,7 @@ class CoachController {
             var toast = switch (interpretation.source()) {
                 case LLM -> Toast.success("Goal mapped by Claude", interpretation.summary());
                 case BACKUP_LLM -> Toast.success("Goal mapped by the backup model", interpretation.summary());
+                case GEMINI -> Toast.success("Goal mapped by Gemini", interpretation.summary());
                 case FALLBACK -> Toast.info("Goal mapped by keywords", interpretation.fallbackReason().message());
             };
             redirect.addFlashAttribute("toast", toast);

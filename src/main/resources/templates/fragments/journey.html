@@ -52,8 +52,7 @@
             <h2>AI coach</h2>
             <span th:if="${interpretation}" class="badge"
                   th:classappend="${interpretation.source().name() == 'FALLBACK'} ? 'badge--fallback' : 'badge--llm'"
-                  th:text="${interpretation.source().name() == 'FALLBACK'} ? 'Fallback'
-                          : (${interpretation.source().name() == 'BACKUP_LLM'} ? 'Claude backup' : 'Claude')"
+                  th:text="${interpretation.source().name() == 'FALLBACK'} ? 'Fallback' : ${interpretation.source().label()}"
                   th:title="${interpretation.model()}">Claude</span>
         </header>
 
@@ -61,7 +60,7 @@
             <p class="coach__quote" th:text="|“${interpretation.text()}”|">“Backend at a fintech”</p>
             <p th:if="${interpretation.source().name() == 'FALLBACK'}" class="coach__why" role="status"
                th:text="${interpretation.fallbackReason().message()}">Claude took too long, so keyword matching answered.</p>
-            <p th:if="${interpretation.source().name() == 'BACKUP_LLM'}" class="coach__why" role="status"
+            <p th:if="${interpretation.source().isBackup()}" class="coach__why" role="status"
                th:text="|The main model could not answer, so the backup model ${interpretation.model()} did.|">The backup model answered.</p>
             <p class="coach__summary" th:text="${interpretation.summary()}">Summary</p>
             <ul class="chips chips--compact">

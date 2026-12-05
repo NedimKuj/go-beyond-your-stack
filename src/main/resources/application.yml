@@ -64,3 +64,8 @@ pathwise:
     # Asked when the main model fails or answers badly, before the built-in rules answer. Haiku 4.5 is
     # served apart from Haiku 5.5 and does not think by default, so it gets no effort setting. Blank turns it off.
     backup-model: claude-haiku-4-5
+    # Google's Gemini, asked after both Claude models and before the rules. It has its own key, so it can
+    # still answer when Anthropic is down or refuses the key. No key leaves it out. Thinks at the effort above.
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      model: gemini-3.5-flash-lite
