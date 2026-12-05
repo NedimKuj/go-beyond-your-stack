@@ -53,6 +53,15 @@ public final class TestGateways {
         return gateway(model, null, executor, properties, apiKey, clock, meters, events);
     }
 
+    /** A gateway that also asks Gemini, played by its own stub, after the Claude models; events go nowhere. */
+    public static LlmGateway gateway(
+            StubChatModel model, StubChatModel gemini, ExecutorService executor, AgentProperties properties,
+            String apiKey) {
+        return gateway(model, gemini, executor, properties, apiKey, Clock.systemUTC(), new SimpleMeterRegistry(),
+                event -> {
+                });
+    }
+
     /**
      * A gateway that also asks Gemini, played by its own stub, after the Claude models.
      *
