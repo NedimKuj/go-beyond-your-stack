@@ -1,3 +1,35 @@
+# Pathwise
+
+Personal learning paths on a skill graph: store a skill profile and a goal, see the gaps, follow a path, and track progress. A goal can also be written in plain words; Claude maps it to skills, with keyword matching as the fallback.
+
+**Stack:** Java 21, Spring Boot 4.2, Maven, Spring Data JDBC with H2, Spring AI 2.1 with Anthropic Claude.
+
+## Running it locally
+
+You need Java 21. Maven comes with the wrapper.
+
+```bash
+cp .env.example .env    # then put your key in .env (optional, see below)
+./mvnw spring-boot:run  # http://localhost:8080
+./mvnw verify           # tests
+```
+
+Data is kept in an H2 file under `./data`; delete that folder to start fresh.
+
+### The LLM API key
+
+The free-text goal feature (`POST /api/goals/interpret`) calls Claude with the key in `ANTHROPIC_API_KEY`. Set it in one of these ways:
+
+- in a `.env` file in the repo root (`ANTHROPIC_API_KEY=sk-ant-...`), which the app reads at startup and git ignores;
+- exported in your shell before starting: `export ANTHROPIC_API_KEY=sk-ant-...`;
+- as an environment variable in your IDE's run configuration.
+
+Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
+
+---
+
+_The challenge brief from the starter kit follows._
+
 # Go beyond your stack  
 
 **Build learning paths in an unfamiliar stack**
