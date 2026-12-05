@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class LlmCircuitBreakerTest {
 
     private final MutableClock clock = new MutableClock();
-    private final LlmCircuitBreaker breaker = new LlmCircuitBreaker(clock, AgentPropertiesFixture.properties(true));
+    private final LlmCircuitBreaker breaker = new LlmCircuitBreaker(clock, AgentPropertiesFixture.properties(true, true));
 
     @Test
     void staysClosedBelowTheThreshold() {

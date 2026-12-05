@@ -1,0 +1,10 @@
+# Demo profile: ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+# Lets the AI coach card and the API simulate LLM failures, and shortens the circuit breaker's
+# pause so a recording can show it trip and recover.
+pathwise:
+  agent:
+    drills: true
+    # Short enough that the timeout drill does not stall a recording; Haiku usually answers in a few seconds.
+    timeout: 8s
+    circuit-breaker:
+      open-for: 20s

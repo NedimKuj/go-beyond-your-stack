@@ -38,6 +38,14 @@ class GoalInterpretationApiTest {
     }
 
     @Test
+    void refusesFailureDrillsWhenTheyAreOff() {
+        var result = post("/api/goals/interpret?drill=TIMEOUT", "Backend developer");
+
+        assertThat(result).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(result).bodyJson().extractingPath("$.detail").asString().contains("demo profile");
+    }
+
+    @Test
     void answers422WhenNoSkillIsFound() {
         var result = post("/api/goals/interpret", "become a better baker");
 

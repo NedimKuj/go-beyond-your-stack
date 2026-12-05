@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.web;
 
+import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.goal.UnknownRoleException;
 import com.nedkuj.pathwise.path.PrerequisitesNotDoneException;
@@ -26,7 +27,12 @@ class ApiExceptionHandler {
         return problem(HttpStatus.CONFLICT, "Prerequisites not done", e);
     }
 
-    @ExceptionHandler({UnknownSkillException.class, UnknownRoleException.class, InvalidProfileException.class})
+    @ExceptionHandler({
+        UnknownSkillException.class,
+        UnknownRoleException.class,
+        InvalidProfileException.class,
+        DrillsDisabledException.class
+    })
     ProblemDetail badRequest(RuntimeException e) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", e);
     }

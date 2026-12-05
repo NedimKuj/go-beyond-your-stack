@@ -1,5 +1,7 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.AgentProperties;
+import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.profile.ProfileNotFoundException;
 import com.nedkuj.pathwise.skill.Level;
 import java.util.Arrays;
@@ -23,10 +25,22 @@ class UiAdvice {
     private static final List<Level> LEARNABLE_LEVELS =
             Arrays.stream(Level.values()).filter(level -> level != Level.NONE).toList();
 
+    private final List<FailureDrill> drills;
+
+    UiAdvice(AgentProperties agent) {
+        this.drills = agent.drills() ? List.of(FailureDrill.values()) : List.of();
+    }
+
     /** Levels a person can pick or reach, from beginner to expert. */
     @ModelAttribute("levels")
     List<Level> levels() {
         return LEARNABLE_LEVELS;
+    }
+
+    /** Failure drills the AI coach card offers; empty unless drills are on (the demo profile). */
+    @ModelAttribute("drills")
+    List<FailureDrill> drills() {
+        return drills;
     }
 
     @ExceptionHandler(ProfileNotFoundException.class)
