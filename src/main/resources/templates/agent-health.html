@@ -35,9 +35,9 @@
                     </div>
                 </div>
                 <ul class="health-legend">
-                    <li><span class="dot dot--main"></span>Claude
+                    <li><span class="dot dot--main"></span>Main model
                         <strong th:text="${report.overall().byMain()}">40</strong></li>
-                    <li><span class="dot dot--backup"></span>Backup model
+                    <li><span class="dot dot--backup"></span>Backup models
                         <strong th:text="${report.overall().byBackup()}">3</strong></li>
                     <li><span class="dot dot--rules"></span>Built-in rules
                         <strong th:text="${report.overall().byRules()}">4</strong></li>
@@ -68,7 +68,7 @@
                      th:classappend="|health-model--${#strings.toLowerCase(panel.health().circuit())}|">
                 <header class="health-model__header">
                     <span class="badge" th:classappend="${panel.health().tier().name() == 'LLM'} ? 'badge--llm' : 'badge--backup'"
-                          th:text="${panel.health().tier().name() == 'LLM'} ? 'Tier 1 · main' : (${panel.health().tier().name() == 'GEMINI'} ? 'Tier 3 · Gemini' : 'Tier 2 · backup')">Tier 1</span>
+                          th:text="|Tier ${iter.count} · ${panel.health().tier().name() == 'LLM' ? 'main' : 'backup'}|">Tier 1</span>
                     <span class="circuit" th:classappend="|circuit--${#strings.toLowerCase(panel.health().circuit())}|">
                         <span class="circuit__light" aria-hidden="true"></span>
                         <span th:switch="${panel.health().circuit().name()}">
@@ -92,7 +92,7 @@
             </article>
             <article class="card health-model health-model--rules">
                 <header class="health-model__header">
-                    <span class="badge badge--fallback">Tier 3 · rules</span>
+                    <span class="badge badge--fallback" th:text="|Tier ${report.models().size() + 1} · rules|">Tier 3 · rules</span>
                     <span class="circuit circuit--closed"><span class="circuit__light" aria-hidden="true"></span>Always on</span>
                 </header>
                 <h2 class="health-model__name">Built-in rules</h2>
