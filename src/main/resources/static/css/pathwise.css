@@ -1248,6 +1248,15 @@ a:hover {
     font-size: 0.8rem;
 }
 
+.coach__why {
+    padding: 8px 12px;
+    border-left: 3px solid var(--amber);
+    border-radius: var(--radius-small);
+    background: rgba(251, 191, 36, 0.1);
+    color: #fde68a;
+    font-size: 0.85rem;
+}
+
 .coach__busy {
     display: none;
     align-items: center;
