@@ -15,8 +15,10 @@ public enum FailureDrill {
     BAD_KEY("API key rejected (401)"),
     /** The main model is overloaded (529) on every attempt; a backup model, if set, is asked for real. */
     OVERLOADED("Provider overloaded (529)"),
-    /** Every model, the backup included, is overloaded (529), so the built-in rules answer. */
-    ALL_MODELS_OVERLOADED("Both Claude models overloaded (529)"),
+    /** Both Claude models are overloaded (529), so Gemini, if its key is set, is asked for real. */
+    CLAUDE_DOWN("Both Claude models overloaded (529)"),
+    /** Every model, the backups included, is overloaded (529), so the built-in rules answer. */
+    ALL_MODELS_OVERLOADED("Every model overloaded (529)"),
     /** The model answers in prose instead of JSON. */
     MALFORMED_ANSWER("Answer is not JSON"),
     /** The model answers JSON naming skills that are not in the graph. */
@@ -30,11 +32,13 @@ public enum FailureDrill {
 
     /**
      * The drill to play on one model. Drills hit the main model only, so the backup can show that it
-     * takes over, except {@link #ALL_MODELS_OVERLOADED}, which hits every model.
+     * takes over, except {@link #CLAUDE_DOWN}, which hits both Claude models, and
+     * {@link #ALL_MODELS_OVERLOADED}, which hits every model.
      */
     FailureDrill on(AnswerSource model) {
         return switch (this) {
             case ALL_MODELS_OVERLOADED -> OVERLOADED;
+            case CLAUDE_DOWN -> model == AnswerSource.GEMINI ? NONE : OVERLOADED;
             case NONE, TIMEOUT, BAD_KEY, OVERLOADED, MALFORMED_ANSWER, INVENTED_SKILLS ->
                     model == AnswerSource.LLM ? this : NONE;
         };
