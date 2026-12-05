@@ -16,7 +16,9 @@ import org.springframework.validation.annotation.Validated;
  * @param enabled whether to call the LLM at all; when off, every task goes straight to its fallback
  * @param timeout how long one LLM attempt may take before we give up on it
  * @param maxAttempts attempts per task, so a malformed or failed answer gets one more try
- * @param maxOutputTokens token cap on each answer
+ * @param maxOutputTokens token cap on each answer, thinking included; a task whose answer grows with its
+ *     input may raise it for its own calls
+ * @param effort how hard the main model thinks before it answers; its thinking counts toward the token cap
  * @param maxSkills the most skills a goal mapped from free text may hold
  * @param drills whether callers may ask for a simulated LLM failure, for demos; off by default
  * @param circuitBreaker when to stop calling a model that keeps failing; each model has its own breaker
@@ -29,7 +31,8 @@ public record AgentProperties(
         @DefaultValue("true") boolean enabled,
         @DefaultValue("15s") @NotNull Duration timeout,
         @DefaultValue("2") @Min(1) @Max(3) int maxAttempts,
-        @DefaultValue("700") @Min(100) @Max(4000) int maxOutputTokens,
+        @DefaultValue("2000") @Min(100) @Max(8000) int maxOutputTokens,
+        @DefaultValue("low") @NotNull Effort effort,
         @DefaultValue("10") @Min(1) @Max(20) int maxSkills,
         @DefaultValue("false") boolean drills,
         @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker,
@@ -38,6 +41,13 @@ public record AgentProperties(
     /** Whether a backup model is set. */
     public boolean hasBackupModel() {
         return StringUtils.hasText(backupModel);
+    }
+
+    /** How much the main model may think before it answers. */
+    public enum Effort {
+        LOW,
+        MEDIUM,
+        HIGH
     }
 
     /**

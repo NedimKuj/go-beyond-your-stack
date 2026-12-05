@@ -1,6 +1,7 @@
 package com.nedkuj.pathwise.agent;
 
 import com.anthropic.errors.AnthropicServiceException;
+import com.anthropic.models.messages.OutputConfig;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -19,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
@@ -259,6 +261,7 @@ public class LlmGateway {
      * @throws InvalidLlmOutputException if the answer is cut off, empty or not the JSON we asked for
      */
     private <A, R> A call(LlmTask<A, R> task, Tier tier, String feedback, FailureDrill drill) {
+        int maxTokens = task.maxOutputTokens(properties.maxOutputTokens());
         var converter = converterFor(task.answerType());
         var userText = task.input();
         if (!feedback.isEmpty()) {
@@ -273,7 +276,7 @@ public class LlmGateway {
                     ? chat.prompt()
                             .messages(new SystemMessage(task.instructions() + "\n\n" + converter.getFormat()),
                                     new UserMessage(userText))
-                            .options(ChatOptions.builder().model(tier.model()).maxTokens(properties.maxOutputTokens()))
+                            .options(optionsFor(tier, maxTokens))
                             .call()
                             .chatResponse()
                     : FailureDrills.play(drill, properties.timeout(), task.inventedAnswer());
@@ -290,7 +293,7 @@ public class LlmGateway {
         }
         if (response.hasFinishReasonCategory(FinishReasonCategory.TRUNCATED)) {
             throw new InvalidLlmOutputException(
-                    "the answer hit the %d-token cap".formatted(properties.maxOutputTokens()));
+                    "the answer hit the %d-token cap".formatted(maxTokens));
         }
         var text = response.getResult().getOutput().getText();
         if (text == null || text.isBlank()) {
@@ -306,6 +309,28 @@ public class LlmGateway {
             throw new InvalidLlmOutputException("the answer is empty JSON");
         }
         return answer;
+    }
+
+    /**
+     * The main model thinks before it answers, and its thinking counts toward the cap, so it is told how
+     * hard to think. The backup model does not think unless asked, and rejects an effort setting.
+     */
+    private ChatOptions.Builder<?> optionsFor(Tier tier, int maxTokens) {
+        if (tier.source() != AnswerSource.LLM) {
+            return ChatOptions.builder().model(tier.model()).maxTokens(maxTokens);
+        }
+        return AnthropicChatOptions.builder()
+                .model(tier.model())
+                .maxTokens(maxTokens)
+                .effort(anthropicEffort(properties.effort()));
+    }
+
+    private static OutputConfig.Effort anthropicEffort(AgentProperties.Effort effort) {
+        return switch (effort) {
+            case LOW -> OutputConfig.Effort.LOW;
+            case MEDIUM -> OutputConfig.Effort.MEDIUM;
+            case HIGH -> OutputConfig.Effort.HIGH;
+        };
     }
 
     @SuppressWarnings("unchecked") // the map only ever holds a converter under its own type

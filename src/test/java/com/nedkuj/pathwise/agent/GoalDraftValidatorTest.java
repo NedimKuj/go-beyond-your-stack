@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 class GoalDraftValidatorTest {
 
     private final GoalDraftValidator validator =
-            new GoalDraftValidator(GRAPH, new AgentProperties(true, Duration.ofSeconds(1), 2, 500, 3, false,
+            new GoalDraftValidator(GRAPH, new AgentProperties(true, Duration.ofSeconds(1), 2, 500, AgentProperties.Effort.LOW, 3, false,
                     new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60)), ""));
 
     @Test

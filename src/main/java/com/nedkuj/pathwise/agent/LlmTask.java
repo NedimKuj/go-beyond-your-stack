@@ -38,6 +38,16 @@ public interface LlmTask<A, R> {
     /** The JSON the {@link FailureDrill#INVENTED_SKILLS} drill plays: well formed, but naming skills that don't exist. */
     String inventedAnswer();
 
+    /**
+     * The most tokens one answer may take, thinking included. Most tasks keep the shared cap; a task
+     * whose answer grows with its input raises it, so a long answer is not cut off halfway.
+     *
+     * @param sharedCap the cap set in {@code pathwise.agent.max-output-tokens}
+     */
+    default int maxOutputTokens(int sharedCap) {
+        return sharedCap;
+    }
+
     /** The last notice when the fallback answers, for example "Matched your goal by keywords instead." */
     String fallbackNote();
 }
