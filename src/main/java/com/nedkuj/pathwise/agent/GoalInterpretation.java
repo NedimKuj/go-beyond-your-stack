@@ -13,7 +13,7 @@ import java.util.List;
  */
 public record GoalInterpretation(
         String text,
-        InterpretationSource source,
+        AnswerSource source,
         FallbackReason fallbackReason,
         String summary,
         List<SuggestedSkill> skills,
