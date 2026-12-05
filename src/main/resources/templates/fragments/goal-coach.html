@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  Set the goal in your own words: Claude turns it into skills from the graph and it becomes the goal,
+  or keyword matching does when Claude can't. Lives on the profile step, next to the goal it changes.
+*/-->
+<section th:fragment="card" id="goal-coach" class="card card--coach card--goal-coach reveal" style="--i: 4">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Set the goal in your own words</h2>
+        <span th:if="${interpretation}" class="badge"
+              th:classappend="${interpretation.source().name() == 'FALLBACK'} ? 'badge--fallback' : 'badge--llm'"
+              th:text="${interpretation.source().name() == 'FALLBACK'} ? 'Keyword matching' : 'AI coach'">AI coach</span>
+    </header>
+
+    <div th:if="${interpretation}" class="coach__result">
+        <p class="coach__quote" th:text="|“${interpretation.text()}”|">“Backend at a fintech”</p>
+        <p th:if="${interpretation.source().name() == 'FALLBACK'}" class="coach__why" role="status"
+           th:text="${interpretation.fallbackReason().message()}">The AI coach took too long, so keyword matching answered.</p>
+        <p class="coach__summary" th:text="${interpretation.summary()}">Summary</p>
+        <ul class="chips chips--compact">
+            <li th:each="skill : ${interpretation.skills()}" class="chip" th:title="${skill.reason()}">
+                <span th:text="${skill.name()}">Java</span>
+                <span th:replace="~{fragments/layout :: level(${skill.level()})}"></span>
+            </li>
+        </ul>
+        <ul class="coach__notices" th:unless="${interpretation.notices().isEmpty()}">
+            <li th:each="notice : ${interpretation.notices()}" th:text="${notice}">No key set</li>
+        </ul>
+        <p class="muted small" th:text="|Answered in ${interpretation.durationMillis()} ms · now your goal|">ms</p>
+    </div>
+
+    <p th:unless="${interpretation}" class="muted">Want a different goal? Describe it in your own words. The AI coach
+        turns it into skills from the graph and it replaces the goal above. If the coach is slow or down, keyword matching
+        takes over and says so.</p>
+    <form method="post" class="coach__form" th:action="@{/profiles/{id}/coach(id=${profile.id()})}">
+        <label class="sr-only" for="coach-text">Your goal in your own words</label>
+        <textarea id="coach-text" class="coach__input" name="text" rows="2" maxlength="500" required
+                  th:text="${coachText}"
+                  placeholder="Backend developer at a fintech, coming from Kotlin…"></textarea>
+        <div class="order-coach__row">
+            <label th:replace="~{fragments/agent :: drill}"></label>
+            <button th:replace="~{fragments/agent :: ask('Make it my goal')}"></button>
+        </div>
+    </form>
+</section>
+</body>
+</html>
