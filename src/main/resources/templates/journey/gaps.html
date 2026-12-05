@@ -98,7 +98,10 @@
                                   th:text="|⤼ −${item.headStart().hoursSaved()} h via ${item.headStart().from().name()}|">⤼ −60 h via Kotlin</span>
                             <form class="gap__remove" method="post"
                                   th:action="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}"
-                                  th:hx-post="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}">
+                                  th:hx-post="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}"
+                                  th:hx-confirm="|Remove ${item.skill().name()} from your goal?|"
+                                  th:data-confirm-detail="|Your path drops about ${item.estimatedHours()} h and replans. You can undo it right after.|"
+                                  data-confirm-label="Remove">
                                 <button class="icon-button" type="submit"
                                         th:attr="aria-label=|Remove ${item.skill().name()} from the goal|"
                                         th:title="|Remove ${item.skill().name()} from the goal|">×</button>

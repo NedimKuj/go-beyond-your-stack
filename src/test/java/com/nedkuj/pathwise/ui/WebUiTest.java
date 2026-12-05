@@ -168,6 +168,13 @@ class WebUiTest {
     }
 
     @Test
+    void gapCardsAskBeforeRemovingASkill() {
+        var id = createSample();
+
+        page(id, "/gaps").contains("hx-confirm=\"Remove ", "data-confirm-label=\"Remove\"", "You can undo it");
+    }
+
+    @Test
     void dailyModeShowsTodaysBiteAndLogsIt() {
         var id = createSample();
 

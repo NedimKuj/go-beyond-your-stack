@@ -60,6 +60,73 @@
     document.addEventListener('DOMContentLoaded', dismissToasts);
     document.addEventListener('htmx:afterSettle', dismissToasts);
 
+    // A styled confirm step for any element with hx-confirm, in place of the browser's own confirm().
+    // Optional data-confirm-detail adds a line under the question, data-confirm-label names the button.
+    // Without JavaScript the form posts straight away, and Undo on the toast still takes it back.
+    let confirmDialog = null;
+    const buildConfirmDialog = () => {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'confirm';
+        dialog.setAttribute('aria-labelledby', 'confirm-title');
+        dialog.setAttribute('aria-describedby', 'confirm-detail');
+        dialog.innerHTML = `
+            <form method="dialog">
+                <div class="confirm__body">
+                    <span class="confirm__icon" aria-hidden="true">!</span>
+                    <h2 class="confirm__title" id="confirm-title"></h2>
+                    <p class="confirm__detail" id="confirm-detail"></p>
+                </div>
+                <div class="confirm__actions">
+                    <button class="button button--small button--ghost" value="cancel" autofocus>Cancel</button>
+                    <button class="button button--small button--danger" value="confirm"></button>
+                </div>
+            </form>`;
+        document.body.append(dialog);
+        return dialog;
+    };
+    const askToConfirm = (question, detail, label) => new Promise((resolve) => {
+        confirmDialog ??= buildConfirmDialog();
+        const dialog = confirmDialog;
+        dialog.querySelector('.confirm__title').textContent = question;
+        const detailLine = dialog.querySelector('.confirm__detail');
+        detailLine.textContent = detail ?? '';
+        detailLine.hidden = !detail;
+        dialog.querySelector('[value="confirm"]').textContent = label ?? 'Confirm';
+        dialog.returnValue = '';
+        dialog.classList.remove('is-closing');
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+        dialog.showModal();
+    });
+    // Let the dialog play its exit animation before it closes.
+    document.addEventListener('submit', (event) => {
+        const dialog = event.target.closest('dialog.confirm');
+        if (!dialog || dialog.classList.contains('is-closing')) {
+            return;
+        }
+        event.preventDefault();
+        dialog.classList.add('is-closing');
+        setTimeout(() => dialog.close(event.submitter?.value ?? 'cancel'), 180);
+    });
+    // A click on the dimmed backdrop counts as Cancel.
+    document.addEventListener('click', (event) => {
+        if (event.target.matches?.('dialog.confirm[open]')) {
+            event.target.close('cancel');
+        }
+    });
+    document.addEventListener('htmx:confirm', (event) => {
+        if (!event.detail.question) {
+            return;
+        }
+        event.preventDefault();
+        const source = event.detail.elt;
+        askToConfirm(event.detail.question, source.dataset.confirmDetail, source.dataset.confirmLabel)
+            .then((confirmed) => {
+                if (confirmed) {
+                    event.detail.issueRequest(true);
+                }
+            });
+    });
+
     // Today's bite: a countdown for the day's minutes. Without JavaScript the page shows the length only.
     const setUpTimers = () => {
         document.querySelectorAll('.timer[data-minutes]:not([data-ready])').forEach((timer) => {
