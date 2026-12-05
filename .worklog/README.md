@@ -93,6 +93,30 @@ Copy the block below once per decision.
 - **Commits:** filled in as I go
 - **Looking back:** _to fill in at the end_
 
+### D4. REST API first, with a Thymeleaf and htmx demo UI on top
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** the video has to show all five capabilities on screen, and judges score how idiomatic the Java is.
+- **Options considered:** REST API only, shown with curl; a React or TypeScript single-page app over the API; server-rendered Thymeleaf pages with htmx and custom CSS.
+- **Choice:** a JSON REST API under `/api` for every capability, plus a modern, animated demo UI built with Thymeleaf, htmx and hand-written CSS.
+- **Why:** the API keeps the domain testable and demoable on its own, and Thymeleaf with htmx keeps the UI inside the Java codebase instead of adding a second stack to judge. Trade-off: fewer ready-made UI components than React, so the polish has to come from CSS.
+- **Agent's role:** I set the bar for the UI (fully styled and animated, not a minimal page) and picked Thymeleaf with htmx to stay Java-first; the agent builds the API first so the UI can follow.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
+### D5. Our own levels, hours and prerequisites, layered on the kit's skill graph
+
+- **When:** day 1
+- **Area:** data
+- **Context:** `skills.json` has only ids, names and a `parent_id` that is a category, not a prerequisite. Gap analysis and time estimates need levels, prerequisites and hours.
+- **Options considered:** treat `parent_id` as the prerequisite; ask an LLM for prerequisites and hours at runtime; keep a hand-curated catalog file next to the graph.
+- **Choice:** a catalog file (`catalog/skill-catalog.json`) with base hours and prerequisites for all 100 skills, read together with the untouched `skills.json` into one immutable `SkillGraph`, checked for unknown ids and cycles at startup. Five levels, `NONE` to `EXPERT`, with cumulative effort of 0, 1, 3, 6 and 10 times a skill's base hours. Working towards `ADVANCED` or `EXPERT` needs prerequisites at `INTERMEDIATE`, lower levels need them at `BEGINNER`.
+- **Why:** deterministic data makes the four core capabilities testable and keeps working when the LLM is down. Categories as prerequisites would give nonsense such as "learn Android before Kotlin". Trade-off: the hours are my estimates, not measured, and the catalog has to be kept in step with the graph.
+- **Agent's role:** the agent drafted hours and prerequisites for every skill and the loader's startup checks; the numbers are open for my review.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ### Example

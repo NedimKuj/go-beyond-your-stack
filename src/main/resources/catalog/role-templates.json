@@ -1,0 +1,133 @@
+[
+  {
+    "id": "java-backend",
+    "name": "Java backend developer",
+    "description": "Builds and runs Spring Boot services on a relational database.",
+    "requirements": [
+      { "skillId": 56, "level": "ADVANCED" },
+      { "skillId": 80, "level": "ADVANCED" },
+      { "skillId": 92, "level": "INTERMEDIATE" },
+      { "skillId": 14, "level": "INTERMEDIATE" },
+      { "skillId": 377, "level": "ADVANCED" },
+      { "skillId": 233, "level": "INTERMEDIATE" },
+      { "skillId": 13, "level": "INTERMEDIATE" },
+      { "skillId": 71, "level": "BEGINNER" },
+      { "skillId": 1203, "level": "BEGINNER" }
+    ]
+  },
+  {
+    "id": "dotnet-backend",
+    "name": ".NET backend developer",
+    "description": "Builds ASP.NET Core services in C# on SQL Server and Azure.",
+    "requirements": [
+      { "skillId": 91, "level": "ADVANCED" },
+      { "skillId": 156, "level": "ADVANCED" },
+      { "skillId": 92, "level": "INTERMEDIATE" },
+      { "skillId": 68, "level": "INTERMEDIATE" },
+      { "skillId": 377, "level": "ADVANCED" },
+      { "skillId": 233, "level": "INTERMEDIATE" },
+      { "skillId": 13, "level": "BEGINNER" },
+      { "skillId": 103, "level": "BEGINNER" }
+    ]
+  },
+  {
+    "id": "frontend-react",
+    "name": "React frontend developer",
+    "description": "Builds typed single-page apps in React.",
+    "requirements": [
+      { "skillId": 21, "level": "INTERMEDIATE" },
+      { "skillId": 22, "level": "INTERMEDIATE" },
+      { "skillId": 7, "level": "ADVANCED" },
+      { "skillId": 26, "level": "INTERMEDIATE" },
+      { "skillId": 9, "level": "ADVANCED" },
+      { "skillId": 129, "level": "BEGINNER" },
+      { "skillId": 452, "level": "BEGINNER" },
+      { "skillId": 1159, "level": "BEGINNER" },
+      { "skillId": 233, "level": "INTERMEDIATE" }
+    ]
+  },
+  {
+    "id": "fullstack-js",
+    "name": "Full-stack JavaScript developer",
+    "description": "Ships React front ends and Node.js back ends.",
+    "requirements": [
+      { "skillId": 7, "level": "ADVANCED" },
+      { "skillId": 26, "level": "INTERMEDIATE" },
+      { "skillId": 9, "level": "INTERMEDIATE" },
+      { "skillId": 33, "level": "INTERMEDIATE" },
+      { "skillId": 49, "level": "INTERMEDIATE" },
+      { "skillId": 377, "level": "INTERMEDIATE" },
+      { "skillId": 14, "level": "BEGINNER" },
+      { "skillId": 233, "level": "INTERMEDIATE" }
+    ]
+  },
+  {
+    "id": "devops-engineer",
+    "name": "DevOps engineer",
+    "description": "Automates builds, infrastructure and deployments in the cloud.",
+    "requirements": [
+      { "skillId": 204, "level": "ADVANCED" },
+      { "skillId": 97, "level": "INTERMEDIATE" },
+      { "skillId": 233, "level": "INTERMEDIATE" },
+      { "skillId": 13, "level": "ADVANCED" },
+      { "skillId": 88, "level": "INTERMEDIATE" },
+      { "skillId": 152, "level": "INTERMEDIATE" },
+      { "skillId": 17, "level": "INTERMEDIATE" },
+      { "skillId": 1183, "level": "INTERMEDIATE" },
+      { "skillId": 134, "level": "BEGINNER" }
+    ]
+  },
+  {
+    "id": "data-engineer",
+    "name": "Data engineer",
+    "description": "Builds data pipelines with SQL and Python.",
+    "requirements": [
+      { "skillId": 92, "level": "ADVANCED" },
+      { "skillId": 75, "level": "ADVANCED" },
+      { "skillId": 173, "level": "INTERMEDIATE" },
+      { "skillId": 179, "level": "INTERMEDIATE" },
+      { "skillId": 14, "level": "INTERMEDIATE" },
+      { "skillId": 17, "level": "BEGINNER" },
+      { "skillId": 13, "level": "BEGINNER" }
+    ]
+  },
+  {
+    "id": "ai-engineer",
+    "name": "AI engineer",
+    "description": "Builds LLM features: prompts, retrieval and APIs.",
+    "requirements": [
+      { "skillId": 75, "level": "ADVANCED" },
+      { "skillId": 559, "level": "INTERMEDIATE" },
+      { "skillId": 558, "level": "INTERMEDIATE" },
+      { "skillId": 612, "level": "INTERMEDIATE" },
+      { "skillId": 1319, "level": "INTERMEDIATE" },
+      { "skillId": 1574, "level": "INTERMEDIATE" },
+      { "skillId": 430, "level": "BEGINNER" }
+    ]
+  },
+  {
+    "id": "mobile-flutter",
+    "name": "Flutter mobile developer",
+    "description": "Builds cross-platform mobile apps with Flutter and Firebase.",
+    "requirements": [
+      { "skillId": 186, "level": "INTERMEDIATE" },
+      { "skillId": 42, "level": "ADVANCED" },
+      { "skillId": 139, "level": "INTERMEDIATE" },
+      { "skillId": 377, "level": "INTERMEDIATE" },
+      { "skillId": 233, "level": "INTERMEDIATE" }
+    ]
+  },
+  {
+    "id": "qa-automation",
+    "name": "QA automation engineer",
+    "description": "Automates end-to-end and API tests.",
+    "requirements": [
+      { "skillId": 386, "level": "INTERMEDIATE" },
+      { "skillId": 414, "level": "ADVANCED" },
+      { "skillId": 521, "level": "INTERMEDIATE" },
+      { "skillId": 74, "level": "INTERMEDIATE" },
+      { "skillId": 7, "level": "INTERMEDIATE" },
+      { "skillId": 233, "level": "BEGINNER" }
+    ]
+  }
+]
