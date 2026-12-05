@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* One row of the profile form. Called with kind (HAVE or NEED), skillId, level and years. */-->
+<div th:fragment="row" class="skill-row" th:with="have=${#strings.toString(kind) == 'HAVE'}">
+    <label class="field field--grow">
+        <span class="sr-only">Skill</span>
+        <select th:name="${have} ? 'skillIds' : 'projectSkillIds'" required>
+            <option value="" disabled th:selected="${skillId == null}">Pick a skill…</option>
+            <optgroup th:each="group : ${skillGroups}" th:label="${group.name()}">
+                <option th:each="skill : ${group.skills()}" th:value="${skill.id()}" th:text="${skill.name()}"
+                        th:selected="${skill.id() == skillId}">Java</option>
+            </optgroup>
+        </select>
+    </label>
+    <label class="field">
+        <span class="sr-only">Level</span>
+        <select th:name="${have} ? 'skillLevels' : 'projectLevels'">
+            <option th:each="lv : ${levels}" th:value="${lv}" th:text="${#strings.capitalize(#strings.toLowerCase(lv))}"
+                    th:selected="${lv == level}">Beginner</option>
+        </select>
+    </label>
+    <label class="field field--years" th:if="${have}">
+        <input type="number" name="skillYears" min="0" max="60" th:value="${years}" aria-label="Years">
+        <span class="field__suffix">yrs</span>
+    </label>
+    <button type="button" class="icon-button" aria-label="Remove row"
+            hx-on:click="this.closest('.skill-row').remove()">×</button>
+</div>
+</body>
+</html>

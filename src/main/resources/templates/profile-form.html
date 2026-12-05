@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${profileId} ? 'Edit profile' : 'New profile')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell shell--narrow">
+    <header class="page-header reveal">
+        <p class="eyebrow" th:text="${profileId} ? 'Edit profile' : 'Step 1 · Profile'">Step 1 · Profile</p>
+        <h1 th:if="${profileId}">Update <span class="gradient-text">where you stand</span></h1>
+        <h1 th:unless="${profileId}">Where do you stand, and <span class="gradient-text">where are you going?</span></h1>
+        <p class="muted">Changing the profile later replans the path and shows what changed.</p>
+    </header>
+
+    <form class="profile-form" method="post" th:object="${form}"
+          th:action="${profileId} ? @{/profiles/{id}(id=${profileId})} : @{/profiles}">
+
+        <div class="alert reveal" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Skill 56 is listed more than once</p>
+        </div>
+
+        <section class="card form-section reveal" style="--i: 1">
+            <header class="card__header"><span class="form-section__num">1</span><h2>About you</h2></header>
+            <div class="form-grid">
+                <label class="field field--grow">
+                    <span class="field__label">Name</span>
+                    <input type="text" th:field="*{name}" maxlength="80" placeholder="Sam" autocomplete="name" required>
+                    <span class="field__error" th:errors="*{name}">Name is required</span>
+                </label>
+                <label class="field">
+                    <span class="field__label">Years in tech</span>
+                    <input type="number" th:field="*{yearsOfExperience}" min="0" max="60" required>
+                    <span class="field__error" th:errors="*{yearsOfExperience}">Too many</span>
+                </label>
+            </div>
+            <label class="field">
+                <span class="field__label">Hours a week for learning:
+                    <output id="form-hours-out" class="gradient-text" th:text="*{hoursPerWeek}">8</output></span>
+                <input class="range" type="range" th:field="*{hoursPerWeek}" min="1" max="40" data-output="form-hours-out">
+                <span class="field__error" th:errors="*{hoursPerWeek}">Out of range</span>
+            </label>
+        </section>
+
+        <section class="card form-section reveal" style="--i: 2">
+            <header class="card__header">
+                <span class="form-section__num">2</span><h2>Skills you have</h2>
+                <span class="muted small">Pick from the 100-skill graph</span>
+            </header>
+            <span class="field__error" th:errors="*{skillRowsComplete}">Incomplete rows</span>
+            <div id="have-rows" class="skill-rows">
+                <th:block th:each="skillId, iter : *{skillIds}">
+                    <div th:replace="~{fragments/skill-row :: row(kind='HAVE',
+                            skillId=${skillId}, level=${form.skillLevels()[iter.index]}, years=${form.skillYears()[iter.index]})}"></div>
+                </th:block>
+            </div>
+            <button type="button" class="button button--ghost button--small"
+                    th:hx-get="@{/profiles/skill-row(kind='HAVE')}" hx-target="#have-rows" hx-swap="beforeend">+ Add a skill</button>
+        </section>
+
+        <section class="card form-section reveal" style="--i: 3">
+            <header class="card__header"><span class="form-section__num">3</span><h2>Your goal</h2></header>
+            <div class="segmented" role="radiogroup" aria-label="Kind of goal">
+                <label><input type="radio" th:field="*{goalKind}" value="ROLE"><span>A role</span></label>
+                <label><input type="radio" th:field="*{goalKind}" value="STACK"><span>A new stack</span></label>
+                <label><input type="radio" th:field="*{goalKind}" value="PROJECT"><span>A project</span></label>
+            </div>
+            <span class="field__error" th:errors="*{goalComplete}">Finish describing your goal</span>
+
+            <div class="goal-panel goal-panel--role">
+                <div class="role-grid">
+                    <label th:each="role : ${roles}" class="role-card">
+                        <input type="radio" th:field="*{roleId}" th:value="${role.id()}">
+                        <span class="role-card__body">
+                            <strong th:text="${role.name()}">Java backend developer</strong>
+                            <span class="muted small" th:text="${role.description()}">Builds Spring services</span>
+                            <span class="role-card__count" th:text="|${role.requirements().size()} skills|">9 skills</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="goal-panel goal-panel--stack">
+                <div class="form-grid">
+                    <label class="field field--grow">
+                        <span class="field__label">Stack to pick up</span>
+                        <select th:field="*{stackSkillId}">
+                            <option value="">Pick a skill…</option>
+                            <optgroup th:each="group : ${skillGroups}" th:label="${group.name()}">
+                                <option th:each="skill : ${group.skills()}" th:value="${skill.id()}" th:text="${skill.name()}">Go</option>
+                            </optgroup>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span class="field__label">To level</span>
+                        <select th:field="*{stackLevel}">
+                            <option th:each="lv : ${levels}" th:value="${lv}" th:text="${#strings.capitalize(#strings.toLowerCase(lv))}">Advanced</option>
+                        </select>
+                    </label>
+                </div>
+                <p class="muted small">Prerequisites follow from the skill graph, so picking Spring Boot brings in Java.</p>
+            </div>
+
+            <div class="goal-panel goal-panel--project">
+                <label class="field">
+                    <span class="field__label">What do you want to build?</span>
+                    <textarea th:field="*{projectDescription}" rows="2" maxlength="500"
+                              placeholder="A REST service for booking rooms, deployed on AWS"></textarea>
+                    <span class="field__error" th:errors="*{projectDescription}">Too long</span>
+                </label>
+                <span class="field__label">Skills it needs</span>
+                <div id="need-rows" class="skill-rows">
+                    <th:block th:each="skillId, iter : *{projectSkillIds}">
+                        <div th:replace="~{fragments/skill-row :: row(kind='NEED',
+                                skillId=${skillId}, level=${form.projectLevels()[iter.index]}, years=0)}"></div>
+                    </th:block>
+                </div>
+                <button type="button" class="button button--ghost button--small"
+                        th:hx-get="@{/profiles/skill-row(kind='NEED')}" hx-target="#need-rows" hx-swap="beforeend">+ Add a skill</button>
+                <p class="muted small"><span class="sparkle" aria-hidden="true">✦</span>
+                    Soon: describe the project to the AI coach and let it fill in the skills.</p>
+            </div>
+        </section>
+
+        <div class="form-actions reveal" style="--i: 4">
+            <a class="button button--ghost" th:href="${profileId} ? @{/profiles/{id}(id=${profileId})} : @{/}">Cancel</a>
+            <button class="button button--glow button--large" type="submit"
+                    th:text="${profileId} ? 'Save and replan' : 'Build my path'">Build my path</button>
+        </div>
+    </form>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>
