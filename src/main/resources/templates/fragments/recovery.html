@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Fell behind? The coach proposes what to give up; the person accepts or keeps the plan. */-->
+<section th:fragment="recovery" id="recovery" class="card card--coach card--recovery reveal" style="--i: 3"
+         th:unless="${progress.finished()}">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Missed a week?</h2>
+        <th:block th:if="${recovery}">
+            <span th:replace="~{fragments/agent :: badge(${recovery.provenance()})}"></span>
+        </th:block>
+    </header>
+
+    <div th:if="${recovery}" class="coach__result">
+        <p class="order-proposal__reply" th:text="${recovery.message()}">Drop Kafka and aim lower on Spring.</p>
+        <div class="change__deltas recovery__deltas">
+            <div class="delta">
+                <span class="delta__label">Hours left</span>
+                <span class="delta__values">
+                    <s th:text="${recovery.hoursBefore()}">340</s> <span aria-hidden="true">→</span>
+                    <strong th:text="${recovery.hoursAfter()}">300</strong>
+                </span>
+            </div>
+            <div class="delta">
+                <span class="delta__label">Weeks left</span>
+                <span class="delta__values">
+                    <s th:text="${recovery.weeksBefore()}">35</s> <span aria-hidden="true">→</span>
+                    <strong th:text="${recovery.weeksAfter()}">31</strong>
+                </span>
+            </div>
+            <div class="delta">
+                <span class="delta__label">Lost</span>
+                <span class="delta__values"><strong th:text="|${recovery.hoursToRecover()} h|">8 h</strong></span>
+            </div>
+        </div>
+        <ul class="recovery__actions" th:unless="${recovery.actions().isEmpty()}">
+            <li th:each="action, it : ${recovery.actions()}" th:style="|--i: ${it.index}|">
+                <span class="quiz__verdict" th:classappend="${action.kind().name() == 'DROP'} ? 'is-drop' : 'is-lower'"
+                      th:text="${action.kind().name() == 'DROP'} ? 'drop' : 'aim lower'">drop</span>
+                <strong th:text="${action.skill().name()}">Kafka</strong>
+                <span class="muted" th:if="${action.to()}"
+                      th:text="|${#strings.toLowerCase(action.from())} → ${#strings.toLowerCase(action.to())}|">advanced → intermediate</span>
+                <span class="recovery__why" th:text="${action.why()}">It comes last.</span>
+            </li>
+        </ul>
+        <div th:replace="~{fragments/agent :: provenance(${recovery.provenance()})}"></div>
+        <form th:unless="${recovery.actions().isEmpty()}" class="order-proposal__actions" method="post"
+              th:action="@{/profiles/{id}/recovery/apply(id=${profile.id()})}"
+              th:hx-post="@{/profiles/{id}/recovery/apply(id=${profile.id()})}">
+            <input th:each="skillId : ${recovery.toApply().drop()}" type="hidden" name="drop" th:value="${skillId}">
+            <input th:each="lowered : ${recovery.toApply().lower()}" type="hidden" name="lower"
+                   th:value="|${lowered.skillId()}:${lowered.level()}|">
+            <button class="button button--small button--glow" type="submit">Accept the tighter plan</button>
+            <a class="button button--small button--ghost" th:href="@{/profiles/{id}/progress(id=${profile.id()})}">Keep my plan</a>
+        </form>
+    </div>
+
+    <p th:unless="${recovery}" class="muted">Lost some time? Instead of a later finish, Claude proposes what to drop
+        or aim lower on to win the hours back. Nothing changes until you accept.</p>
+    <form class="coach__form recovery__form" method="post"
+          th:action="@{/profiles/{id}/recovery(id=${profile.id()})}"
+          th:hx-post="@{/profiles/{id}/recovery(id=${profile.id()})}">
+        <label class="field recovery__weeks">
+            <span class="field__label">Weeks missed</span>
+            <select name="missedWeeks">
+                <option th:each="weeks : ${#numbers.sequence(1, 4)}" th:value="${weeks}" th:text="${weeks == 1} ? '1 week' : |${weeks} weeks|"
+                        th:selected="${recovery != null and recovery.missedWeeks() == weeks}">1 week</option>
+            </select>
+        </label>
+        <label class="sr-only" for="recovery-note">Anything the coach should keep in mind</label>
+        <textarea id="recovery-note" class="coach__input" name="note" rows="2" maxlength="300"
+                  placeholder="Optional: I need Docker for work, keep it…"></textarea>
+        <div class="order-coach__row">
+            <label th:replace="~{fragments/agent :: drill}"></label>
+            <button th:replace="~{fragments/agent :: ask('Tighten my plan')}"></button>
+        </div>
+    </form>
+</section>
+</body>
+</html>

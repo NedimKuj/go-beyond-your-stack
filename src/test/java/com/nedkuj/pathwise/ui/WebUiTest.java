@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.order.OrderProposal;
 import com.nedkuj.pathwise.agent.quiz.Quiz;
+import com.nedkuj.pathwise.agent.recovery.RecoveryProposal;
 import com.nedkuj.pathwise.path.LearningPathService;
 import com.nedkuj.pathwise.path.PathStep;
 import com.nedkuj.pathwise.skill.Level;
@@ -270,6 +271,33 @@ class WebUiTest {
 
         assertThat(toast(answered).title()).isEqualTo("Not quite yet");
         assertThat(paths.todo(id).getFirst().skill()).isEqualTo(next);
+    }
+
+    @Test
+    void aMissedWeekPlanCanBeAcceptedAndUndone() {
+        var id = createSample();
+        var before = todoIds(id);
+        page(id, "/progress").contains("Missed a week?", "Tighten my plan");
+
+        var proposed = mvc.post().uri("/profiles/{id}/recovery", id).param("missedWeeks", "1").exchange();
+        var proposal = (RecoveryProposal) proposed.getMvcResult().getFlashMap().get("recovery");
+        assertThat(proposal.actions()).isNotEmpty();
+        assertThat(todoIds(id)).isEqualTo(before);
+
+        var apply = mvc.post().uri("/profiles/{id}/recovery/apply", id);
+        proposal.toApply().drop().forEach(skillId -> apply.param("drop", String.valueOf(skillId)));
+        proposal.toApply().lower().forEach(lowered -> apply.param("lower", lowered.skillId() + ":" + lowered.level()));
+        var applied = apply.exchange();
+
+        assertThat(toast(applied).title()).startsWith("Path replanned · Caught up by trimming");
+        assertThat(paths.path(id).remainingHours()).isLessThan(proposal.hoursBefore());
+
+        var undo = toast(applied).undo();
+        var undone = mvc.post().uri(undo.action());
+        undo.fields().forEach(undone::param);
+        assertThat(undone.exchange()).hasStatus(HttpStatus.FOUND);
+        assertThat(todoIds(id)).isEqualTo(before);
+        assertThat(paths.path(id).remainingHours()).isEqualTo(proposal.hoursBefore());
     }
 
     @Test
