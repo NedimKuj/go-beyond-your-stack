@@ -26,8 +26,8 @@ class ExplainSkipsTaskTest {
 
     private static final String GOOD_ANSWER = """
             {"skills": [{"skillId": 56,
-              "carriesOver": "You already think in JVM classes and the standard library, so a Java HashMap is the one you use from Kotlin.",
-              "differences": ["Checked exceptions: Kotlin has none", "Records instead of data classes"],
+              "focusNotes": ["A `record Point(int x, int y) {}` replaces a data class.",
+                             "A method that throws `IOException` must declare it; Kotlin never asks."],
               "watchOut": "Java types are nullable by default."}]}
             """;
 
@@ -51,13 +51,14 @@ class ExplainSkipsTaskTest {
             var explained = (List<SkipExplanation>) answered.value();
             assertThat(explained).singleElement().satisfies(item -> {
                 assertThat(item.headStart()).isEqualTo(KOTLIN_TO_JAVA);
-                assertThat(item.coachNotes().differences()).containsExactly(
-                        "Checked exceptions: Kotlin has none", "Records instead of data classes");
+                assertThat(item.coachNotes().focusNotes()).containsExactly(
+                        "A `record Point(int x, int y) {}` replaces a data class.",
+                        "A method that throws `IOException` must declare it; Kotlin never asks.");
                 assertThat(item.coachNotes().watchOut()).isEqualTo("Java types are nullable by default.");
             });
         });
         assertThat(model.prompts().getFirst().getUserMessage().getText())
-                .contains("skillId 56: Java, thanks to Kotlin (advanced)", "New: Records, Checked exceptions");
+                .contains("skillId 56: Java, thanks to Kotlin (advanced)", "Focus topics: 1. Records; 2. Checked exceptions");
     }
 
     @Test
@@ -67,7 +68,20 @@ class ExplainSkipsTaskTest {
                 KOTLIN_TO_JAVA), 6);
 
         assertThat(one.maxOutputTokens(2000)).isEqualTo(2000);
-        assertThat(five.maxOutputTokens(2000)).isEqualTo(2800);
+        assertThat(five.maxOutputTokens(2000)).isEqualTo(3300);
+    }
+
+    @Test
+    void refusesNotesThatDoNotMatchTheFocusTopicsOneToOne() {
+        var oneNote = GOOD_ANSWER.replace(
+                "\"A method that throws `IOException` must declare it; Kotlin never asks.\"", "").replace(".\",", ".\"");
+        model.answers(oneNote).answers(GOOD_ANSWER);
+
+        var outcome = gateway.ask(task(), FailureDrill.NONE);
+
+        assertThat(outcome).isInstanceOf(LlmOutcome.Answered.class);
+        assertThat(outcome.notices()).singleElement().asString()
+                .contains("Java needs exactly 2 focusNotes, one per focus topic, not 1");
     }
 
     @Test

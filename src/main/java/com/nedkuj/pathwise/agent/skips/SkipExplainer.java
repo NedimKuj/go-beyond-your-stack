@@ -14,9 +14,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
- * Adds to a person's head starts in their own terms: why their Kotlin carries over to Java, and
- * what is really different. The facts always come from the curated rules; Claude's notes are added
- * when it can write them, and left out when it can't. Notes Claude wrote are kept until the head
+ * Adds to a person's head starts in their own terms: for each topic worth the time, how Java
+ * differs from the Kotlin they know. The facts always come from the curated rules; the AI coach's
+ * notes are added when it can write them, and left out when it can't. Notes Claude wrote are kept until the head
  * starts change.
  */
 @Service

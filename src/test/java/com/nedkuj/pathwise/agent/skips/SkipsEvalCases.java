@@ -22,14 +22,14 @@ public final class SkipsEvalCases {
     public static List<EvalCase<?>> cases() {
         return List.of(EvalCase.of("Kotlin to Java",
                 new ExplainSkipsTask(List.of(KOTLIN_TO_JAVA), 5),
-                "adds notes to Java, from Kotlin, with at least one difference",
+                "adds one note to each Java focus topic, from Kotlin",
                 explained -> explained.size() == 1
                         && explained.getFirst().headStart().equals(KOTLIN_TO_JAVA)
-                        && !explained.getFirst().coachNotes().differences().isEmpty(),
+                        && explained.getFirst().coachNotes().focusNotes().size() == KOTLIN_TO_JAVA.focus().size(),
                 """
                 {"skills": [{"skillId": 56,
-                  "carriesOver": "You already think in JVM classes and the standard library.",
-                  "differences": ["Checked exceptions: Kotlin has none", "Records instead of data classes"],
+                  "focusNotes": ["A `record Point(int x, int y) {}` replaces a data class.",
+                                 "A method that throws `IOException` must declare it; Kotlin never asks."],
                   "watchOut": "Java types are nullable by default."}]}
                 """));
     }

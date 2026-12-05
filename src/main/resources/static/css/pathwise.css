@@ -1377,15 +1377,6 @@ a:hover {
     }
 }
 
-.skip-coach__differences {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 6px 0 10px;
-    padding-left: 18px;
-    font-size: 0.9rem;
-}
-
 .skip-coach__watch {
     padding: 8px 12px;
     border-left: 3px solid var(--pink);
@@ -2907,7 +2898,31 @@ textarea:disabled {
     color: #67e8f9;
 }
 
-.skip__label--coach {
+/* The facts are already on screen; only the AI coach's notes animate in when the card is swapped. */
+.card--skip.is-explained .skip {
+    animation: none;
+}
+
+/* With notes, the focus list needs the width: skim and focus stack instead of sitting side by side. */
+.skip__columns.has-notes {
+    grid-template-columns: 1fr;
+}
+
+.focus-list__topic {
+    display: block;
+}
+
+.focus-list__note {
+    display: block;
+    margin: 3px 0 6px;
+    color: #cfcde6;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    animation: rise 0.5s var(--ease-out) both;
+}
+
+.focus-list__note::before {
+    content: "✦ ";
     color: var(--pink);
 }
 
@@ -2918,27 +2933,8 @@ textarea:disabled {
     color: var(--muted);
 }
 
-/* The facts are already on screen; only Claude's notes animate in when the card is swapped. */
-.card--skip.is-explained .skip {
-    animation: none;
-}
-
-.skip__coach {
-    margin-top: 14px;
-    padding: 12px 14px;
-    border: 1px solid rgba(244, 114, 182, 0.24);
-    border-radius: var(--radius-small);
-    background:
-        radial-gradient(240px 120px at 100% 0%, rgba(244, 114, 182, 0.12), transparent 70%),
-        rgba(255, 255, 255, 0.02);
-    animation: rise 0.5s var(--ease-out) both;
-    animation-delay: calc(var(--i, 0) * 80ms);
-}
-
-.skip__coach > p {
-    margin: 0 0 10px;
-    font-size: 0.9rem;
-    line-height: 1.6;
+.skip .skip-coach__watch {
+    margin: 12px 0 0;
 }
 
 .skip__coach-skeleton {
