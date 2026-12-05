@@ -288,7 +288,12 @@
         });
         // pointerdown keeps focus where it is until the choice is made.
         list.addEventListener('pointerdown', (event) => event.preventDefault());
-        list.addEventListener('click', (event) => choose(event.target.closest('.pw-select__option')));
+        // Most selects sit inside a <label>. A click on an option would otherwise activate the label,
+        // which forwards the click to the hidden native select and opens the browser's own picker.
+        list.addEventListener('click', (event) => {
+            event.preventDefault();
+            choose(event.target.closest('.pw-select__option'));
+        });
         root.addEventListener('pw-close', () => close(false));
         // Required selects still take part in form validation; show it on the custom control.
         select.addEventListener('invalid', () => {
