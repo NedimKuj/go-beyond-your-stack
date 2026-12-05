@@ -3,10 +3,12 @@ package com.nedkuj.pathwise.profile;
 import com.nedkuj.pathwise.config.PathwiseProperties;
 import com.nedkuj.pathwise.goal.GoalResolver;
 import com.nedkuj.pathwise.goal.Requirement;
+import com.nedkuj.pathwise.skill.Level;
 import com.nedkuj.pathwise.skill.SkillGraph;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,17 +18,23 @@ public class ProfileService {
     private final SkillGraph graph;
     private final GoalResolver goals;
     private final PathwiseProperties properties;
+    private final ApplicationEventPublisher events;
 
     public ProfileService(
-            ProfileRepository repository, SkillGraph graph, GoalResolver goals, PathwiseProperties properties) {
+            ProfileRepository repository,
+            SkillGraph graph,
+            GoalResolver goals,
+            PathwiseProperties properties,
+            ApplicationEventPublisher events) {
         this.repository = repository;
         this.graph = graph;
         this.goals = goals;
         this.properties = properties;
+        this.events = events;
     }
 
     public Profile create(ProfileRequest request) {
-        return repository.save(toProfile(UUID.randomUUID(), request, GoalAdjustments.none()));
+        return save(toProfile(UUID.randomUUID(), request, GoalAdjustments.none()), "Profile created");
     }
 
     public Profile get(UUID id) {
@@ -41,24 +49,38 @@ public class ProfileService {
     public Profile replace(UUID id, ProfileRequest request) {
         var current = get(id);
         var adjustments = current.goal().equals(request.goal()) ? current.adjustments() : GoalAdjustments.none();
-        return repository.save(toProfile(id, request, adjustments));
+        var cause = current.goal().equals(request.goal()) ? "Profile updated" : "Goal changed";
+        return save(toProfile(id, request, adjustments), cause);
     }
 
     public Profile addGoalSkill(UUID id, Requirement requirement) {
         graph.get(requirement.skillId());
         var profile = get(id);
-        return repository.save(profile.withAdjustments(profile.adjustments().withAdded(requirement)));
+        return save(
+                profile.withAdjustments(profile.adjustments().withAdded(requirement)),
+                "Added %s to the goal".formatted(graph.get(requirement.skillId()).name()));
     }
 
     public Profile removeGoalSkill(UUID id, int skillId) {
         graph.get(skillId);
         var profile = get(id);
-        return repository.save(profile.withAdjustments(profile.adjustments().withRemoved(skillId)));
+        return save(
+                profile.withAdjustments(profile.adjustments().withRemoved(skillId)),
+                "Removed %s from the goal".formatted(graph.get(skillId).name()));
     }
 
-    /** Saves a profile changed by another part of the domain, such as a completed path step. */
-    public Profile save(Profile profile) {
-        return repository.save(profile);
+    /** Records that the person reached {@code level} in a skill, for example by finishing a path step. */
+    public Profile raiseSkill(UUID id, int skillId, Level level) {
+        var profile = get(id);
+        return save(
+                profile.withSkillRaisedTo(skillId, level),
+                "Reached %s in %s".formatted(level, graph.get(skillId).name()));
+    }
+
+    private Profile save(Profile profile, String cause) {
+        var saved = repository.save(profile);
+        events.publishEvent(new ProfileChangedEvent(saved, cause));
+        return saved;
     }
 
     private Profile toProfile(UUID id, ProfileRequest request, GoalAdjustments adjustments) {

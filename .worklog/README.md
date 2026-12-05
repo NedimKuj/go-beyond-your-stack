@@ -141,6 +141,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as I go
 - **Looking back:** _to fill in at the end_
 
+### D8. Progress raises the profile, and every profile change replans the path
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** the progress check must say when a step is done, what comes next and what happens when the path changes.
+- **Options considered:** keep progress as a checklist separate from the profile; treat a finished step as a new skill level and rebuild the remaining path from the profile each time.
+- **Choice:** finishing a step raises that skill on the profile. Any profile change publishes a `ProfileChangedEvent`; the path service replans, keeps done steps, and records a `PathChange` (steps added, dropped or retargeted, hours and weeks before and after). Steps can't be finished before their prerequisites (409).
+- **Why:** the profile stays the single source of truth, so the gap, the path and the progress never disagree. The event keeps the profile package free of path code. Trade-off: a step done out of order has to wait; the person can raise the skill on the profile instead.
+- **Agent's role:** the agent proposed the event-based replan to avoid a dependency cycle between the two services.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ### Example
