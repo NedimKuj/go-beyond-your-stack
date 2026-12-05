@@ -3,16 +3,16 @@ package com.nedkuj.pathwise.agent.skips;
 import java.util.List;
 
 /**
- * What Claude adds to a head start, in the person's own terms. The facts it builds on (hours, what
- * to skim, what to focus on) come from the curated rule, never from here.
+ * What the AI coach adds to a head start's facts. It never restates them: it explains each topic
+ * the curated rule says to spend the time on, in the person's own terms, and names one habit that
+ * will trip them up.
  *
- * @param carriesOver why what they know carries over, with one concrete example
- * @param differences what is really different and deserves the time
+ * @param focusNotes one note per topic of the rule's focus list, in the same order
  * @param watchOut a habit from the known skill that will trip them up, or {@code null}
  */
-public record CoachNotes(String carriesOver, List<String> differences, String watchOut) {
+public record CoachNotes(List<String> focusNotes, String watchOut) {
 
     public CoachNotes {
-        differences = List.copyOf(differences);
+        focusNotes = List.copyOf(focusNotes);
     }
 }

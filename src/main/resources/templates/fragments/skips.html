@@ -23,7 +23,7 @@
         <span th:unless="${loading}" th:replace="~{fragments/agent :: badge(${skips.provenance()})}"></span>
     </header>
     <p class="muted">What you already know carries over. These hours are already off the estimate. The facts come
-        from Pathwise's head-start rules, and the coach adds what they mean for you.</p>
+        from Pathwise's head-start rules, and the AI coach explains each topic worth your time in your terms.</p>
     <ul class="skip-list">
         <li th:each="item, iter : ${skips.explanations()}" class="skip" th:style="|--i: ${iter.index}|"
             th:with="headStart=${item.headStart()}">
@@ -41,7 +41,7 @@
                 </span>
             </div>
             <p class="skip__why" th:text="${headStart.why()}">Kotlin runs on the JVM…</p>
-            <div class="skip__columns">
+            <div class="skip__columns" th:classappend="${item.hasCoachNotes()} ? 'has-notes'">
                 <div>
                     <h3 class="skip__label">Skim, you know this</h3>
                     <ul class="tick-list">
@@ -51,23 +51,20 @@
                 <div th:unless="${headStart.focus().isEmpty()}">
                     <h3 class="skip__label skip__label--focus">Spend the time on</h3>
                     <ul class="focus-list">
-                        <li th:each="topic : ${headStart.focus()}" th:text="${topic}">Records</li>
+                        <li th:each="topic, t : ${headStart.focus()}">
+                            <span class="focus-list__topic" th:text="${topic}">Records instead of data classes</span>
+                            <span th:if="${item.hasCoachNotes()}" class="focus-list__note"><th:block
+                                    th:replace="~{fragments/agent :: text(${item.coachNotes().focusNotes()[t.index]})}">A
+                                `record Point(int x, int y) {}` gets its constructor and accessors for free.</th:block></span>
+                        </li>
                     </ul>
+                    <div th:if="${loading}" class="skeleton skip__coach-skeleton" aria-hidden="true"><span></span><span></span></div>
                 </div>
             </div>
-
-            <div th:if="${loading}" class="skeleton skip__coach-skeleton" aria-hidden="true"><span></span><span></span></div>
-            <div th:if="${item.hasCoachNotes()}" class="skip__coach" th:with="notes=${item.coachNotes()}">
-                <h3 class="skip__label skip__label--coach"><span class="sparkle" aria-hidden="true">✦</span> In your terms</h3>
-                <p><th:block th:replace="~{fragments/agent :: text(${notes.carriesOver()})}">Classes, lambdas and collections work the same on the JVM.</th:block></p>
-                <h3 class="skip__label skip__label--focus" th:text="|What's really new in ${headStart.skill().name()}|">What's new</h3>
-                <ul class="skip-coach__differences">
-                    <li th:each="difference : ${notes.differences()}"><th:block th:replace="~{fragments/agent :: text(${difference})}">Checked exceptions</th:block></li>
-                </ul>
-                <p th:if="${notes.watchOut()}" class="skip-coach__watch">
-                    <strong>Watch out</strong> <span><th:block th:replace="~{fragments/agent :: text(${notes.watchOut()})}">No null safety in the type system.</th:block></span>
-                </p>
-            </div>
+            <p th:if="${item.hasCoachNotes() and item.coachNotes().watchOut() != null}" class="skip-coach__watch">
+                <strong>Watch out</strong> <span><th:block th:replace="~{fragments/agent :: text(${item.coachNotes().watchOut()})}">Java
+                    types are nullable by default.</th:block></span>
+            </p>
         </li>
     </ul>
     <th:block th:unless="${loading}">
