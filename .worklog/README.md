@@ -162,7 +162,7 @@ Copy the block below once per decision.
 - **Choice:** htmx 2 as a Maven webjar. A `ui` package of `@Controller`s calls the same services as the API. Every action posts, redirects back to a full page, and htmx swaps in the changed parts (`hx-select`) with view transitions; notices travel as flash attributes. Hand-written CSS, no framework.
 - **Why:** the webjar keeps htmx versioned in the pom and works offline for the demo. Full pages mean one template per page, no fragment API to keep in step, and every page works without JavaScript. Trade-off: each action renders a whole page on the server, which is fine at demo scale.
 - **Agent's role:** the agent built the pages and styles to my brief (modern, animated, fully styled) and left a marked slot for the AI coach.
-- **Commits:** _to fill in_
+- **Commits:** `3707492`, `ded26b7`, `c05ba29`
 - **Looking back:** _to fill in at the end_
 
 ---
