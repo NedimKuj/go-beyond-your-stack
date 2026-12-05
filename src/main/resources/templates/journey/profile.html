@@ -50,7 +50,9 @@
                 </ul>
             </section>
 
-            <section class="card reveal" style="--i: 4">
+            <section th:replace="~{fragments/goal-coach :: card}"></section>
+
+            <section class="card reveal" style="--i: 5">
                 <header class="card__header">
                     <h2>Skills you have</h2>
                     <a class="link-arrow" th:href="@{/profiles/{id}/edit(id=${profile.id()})}">Edit</a>
@@ -66,7 +68,7 @@
                 </ul>
             </section>
 
-            <a class="button button--glow button--next reveal" style="--i: 5"
+            <a class="button button--glow button--next reveal" style="--i: 6"
                th:href="@{/profiles/{id}/gaps(id=${profile.id()})}">See what is missing <span aria-hidden="true">→</span></a>
         </div>
         <aside th:replace="~{fragments/journey :: sidebar}"></aside>

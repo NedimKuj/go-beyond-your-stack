@@ -45,7 +45,7 @@ class WebUiTest {
     void everyJourneyPageRendersWithTheAiCoachSlot() {
         var id = createSample();
 
-        page(id, "").contains("Skills you have", "id=\"ai-coach\"");
+        page(id, "").contains("Skills you have", "id=\"ai-coach\"", "Ask the coach", "id=\"goal-coach\"");
         page(id, "/gaps").contains("Skills to learn", "Spring Boot", "What you can skip and why", "id=\"ai-coach\"",
                 "id=\"skip-card\"", "Claude is reading");
         page(id, "/gaps/skips").contains("What you can skip and why", "Spend the time on", "Kotlin", "Built-in rules")
@@ -208,11 +208,36 @@ class WebUiTest {
                 .param("text", "I want to become a DevOps engineer")
                 .exchange();
 
-        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
+        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id);
         assertThat(toast(result).title()).isEqualTo("Goal mapped by keywords");
         assertThat(toast(result).message()).startsWith("The AI coach is switched off");
         assertThat(result.getMvcResult().getFlashMap().get("interpretation")).isNotNull();
         page(id, "").contains("Project goal").doesNotContain("Failure drill");
+    }
+
+    @Test
+    void theCoachAnswersAQuestionInPlaceOnAnyStep() {
+        var id = createSample();
+
+        assertThat(mvc.post().uri("/profiles/{id}/ask", id)
+                        .param("question", "What about Kafka?")
+                        .param("step", "PATH"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("id=\"ai-coach\"", "“What about Kafka?”", "Kafka: not in the catalog", "Built-in rules",
+                        "What could I leave out?")
+                .doesNotContain("journey-main");
+        page(id, "/gaps").doesNotContain("id=\"goal-coach\"");
+    }
+
+    @Test
+    void theCoachAsksForAQuestionWhenTheBoxIsEmpty() {
+        var id = createSample();
+
+        assertThat(mvc.post().uri("/profiles/{id}/ask", id).param("question", " "))
+                .hasStatusOk()
+                .bodyText()
+                .contains("Write a question of up to 300 characters.");
     }
 
     @Test

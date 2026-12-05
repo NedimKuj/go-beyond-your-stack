@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  Ask the coach: the sidebar card on every journey step. Free-text questions about the goal and the
+  path, answered by Claude from the gap analysis, or by the facts alone when Claude can't. Needs
+  profile, step and progress; shows coachAnswer once a question is answered.
+*/-->
+<section th:fragment="card" id="ai-coach" class="card card--coach card--ask reveal" style="--i: 2"
+         hx-target="this" hx-select="#ai-coach" hx-select-oob="unset" hx-swap="outerHTML">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Ask the coach</h2>
+        <th:block th:if="${coachAnswer}">
+            <span th:replace="~{fragments/agent :: badge(${coachAnswer.provenance()})}"></span>
+        </th:block>
+    </header>
+
+    <div th:if="${coachAnswer}" class="coach__result ask__answer" th:with="answer=${coachAnswer}">
+        <p class="coach__quote" th:text="|“${answer.question()}”|">“What about Kafka?”</p>
+        <p class="ask__verdicts" th:if="${answer.notInCatalog() != null or answer.relevance().name() != 'OPEN'}">
+            <span th:if="${answer.subject()}" class="verdict verdict--skill" th:text="${answer.subject().skill().name()}">Docker</span>
+            <span th:if="${answer.notInCatalog()}" class="verdict verdict--other"
+                  th:text="|${answer.notInCatalog()}: not in the catalog|">Kafka: not in the catalog</span>
+            <span th:unless="${answer.relevance().name() == 'OPEN'}" class="verdict"
+                  th:classappend="|verdict--${#strings.toLowerCase(answer.relevance().name())}|"
+                  th:text="${answer.relevance().label()}">Useful, not required</span>
+        </p>
+        <p class="coach__summary" th:text="${answer.reply()}">Kafka is not in Pathwise's catalog…</p>
+        <p th:if="${answer.subject() != null and answer.provenance().byLlm()}" class="ask__fact">
+            <strong>From your path</strong> <span th:text="${answer.subject().detail()}">Docker is on your path…</span>
+        </p>
+        <ul class="chips chips--compact" th:unless="${answer.related().isEmpty()}" aria-label="Related skills">
+            <li th:each="skill : ${answer.related()}" class="chip" th:text="${skill.name()}">Spring Boot</li>
+        </ul>
+        <div th:replace="~{fragments/agent :: provenance(${answer.provenance()})}"></div>
+    </div>
+
+    <p th:unless="${coachAnswer}" class="muted">Ask about your goal or path, or about any skill, even one Pathwise
+        doesn't know. The answer comes from your gap analysis, and says when a skill isn't in the catalog.</p>
+    <p th:if="${askError}" class="coach__why" role="alert" th:text="${askError}">Write a question first.</p>
+
+    <ul class="ask__suggestions" aria-label="Questions to try">
+        <li th:if="${progress.nextStep()}">
+            <form th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
+                <input type="hidden" name="step" th:value="${step}">
+                <input type="hidden" name="question" th:value="|Why do I need ${progress.nextStep().skill().name()}?|">
+                <button class="chip chip--ask" type="submit" th:text="|Why do I need ${progress.nextStep().skill().name()}?|">Why do I need Java?</button>
+            </form>
+        </li>
+        <li th:each="suggestion : ${step.questions()}">
+            <form th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
+                <input type="hidden" name="step" th:value="${step}">
+                <input type="hidden" name="question" th:value="${suggestion}">
+                <button class="chip chip--ask" type="submit" th:text="${suggestion}">What about Kafka?</button>
+            </form>
+        </li>
+    </ul>
+
+    <form class="coach__form" th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
+        <input type="hidden" name="step" th:value="${step}">
+        <label class="sr-only" for="ask-text">Your question for the coach</label>
+        <textarea id="ask-text" class="coach__input" name="question" rows="2" maxlength="300" required
+                  placeholder="What about Kafka?"></textarea>
+        <label th:replace="~{fragments/agent :: drill}"></label>
+        <button class="button button--glow button--block coach__submit" type="submit">
+            <span class="coach__label">Ask the coach</span>
+            <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
+        </button>
+    </form>
+</section>
+</body>
+</html>
