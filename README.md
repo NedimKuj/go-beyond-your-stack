@@ -28,9 +28,18 @@ The free-text goal feature (`POST /api/goals/interpret`) calls Claude with the k
 
 Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
 
+### What the AI coach does
+
+Each task goes through the same guarded call (`LlmGateway`): a timeout, a token cap, the answer checked by code before it is used, one retry with the reason, a shared circuit breaker, and a fallback in plain code that always answers.
+
+| Task | Where | API | When Claude can't answer |
+|---|---|---|---|
+| Read a goal written in your own words | AI coach card | `POST /api/goals/interpret` | Keyword matching on role templates |
+| Argue about the step order: defend it or change it, never breaking a prerequisite | Learning path | `POST /api/profiles/{id}/path/order/discuss`, then `PUT .../path/order` to accept | Moves the step you named as far as prerequisites allow, and says what held it back |
+
 ### When the LLM fails
 
-Every fallback says why, in `fallbackReason` in the API and on the AI coach card. After 3 goals in a row fail to reach Claude, a circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
+Every fallback says why, in `fallbackReason` in the API and on each coach card. After 3 calls in a row fail to reach Claude, a circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
 
 To show each failure on purpose, start the demo profile:
 
@@ -38,7 +47,7 @@ To show each failure on purpose, start the demo profile:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-The AI coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
+Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
 
 ---
 
