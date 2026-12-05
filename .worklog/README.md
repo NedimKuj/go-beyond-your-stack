@@ -1,11 +1,5 @@
 # Work log
 
-Record the decisions that shaped your solution, and why you made them. Pick real choices you had to weigh, not every small step. Judges and reviewers read this alongside your code, demo and agent files.
-
-Keep it short: a few lines per field is enough. Don't put your name or other personal details in this file.
-
-## Linking decisions to your git history
-
 Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the first code that carries it out (or earlier), and every commit that carries it out ends with a `Decision: Dn` trailer. `git log --grep="Decision: D4" --oneline` lists a decision's commits; `git log --oneline -- .worklog/README.md` shows this file growing over the days.
 
 ## About your build
@@ -199,8 +193,6 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Agent's role:** the agent designed the session model and the tone of the messages from my brief.
 - **Commits:** _after merge_
 - **Looking back:** _to fill in at the end_
-
----
 
 ## Anything else
 
