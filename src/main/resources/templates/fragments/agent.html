@@ -3,14 +3,17 @@
 <body>
 <!--/* Shared parts of every AI coach card. */-->
 
-<!--/* Who answered: a Claude or Built-in rules badge. Called with p (Provenance). */-->
+<!--/* Who answered: Claude, the backup model or the built-in rules. Called with p (Provenance). */-->
 <span th:fragment="badge(p)" class="badge" th:classappend="${p.byLlm()} ? 'badge--llm' : 'badge--fallback'"
-      th:text="${p.byLlm()} ? 'Claude' : 'Built-in rules'">Claude</span>
+      th:text="${!p.byLlm()} ? 'Built-in rules' : (${p.byBackup()} ? 'Claude backup' : 'Claude')"
+      th:title="${p.model()}">Claude</span>
 
 <!--/* Why the rules answered, what went wrong on the way, and how long it took. Called with p (Provenance). */-->
 <div th:fragment="provenance(p)" class="agent-provenance">
-    <p th:if="${p.fallbackReason()}" class="coach__why" role="status"
+    <p th:if="${p.fallbackReason() != null and !p.byLlm()}" class="coach__why" role="status"
        th:text="${p.fallbackReason().message()}">Claude took too long, so Pathwise's built-in rules answered.</p>
+    <p th:if="${p.byBackup()}" class="coach__why" role="status"
+       th:text="|The main model could not answer, so the backup model ${p.model()} did.|">The backup model answered.</p>
     <ul class="coach__notices" th:unless="${p.notices().isEmpty()}">
         <li th:each="notice : ${p.notices()}" th:text="${notice}">No key set</li>
     </ul>

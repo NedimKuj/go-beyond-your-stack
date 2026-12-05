@@ -1,6 +1,5 @@
 package com.nedkuj.pathwise.agent.skips;
 
-import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.LlmGateway;
 import com.nedkuj.pathwise.agent.LlmOutcome;
@@ -40,7 +39,7 @@ public class SkipExplainer {
         var profile = profiles.get(profileId);
         var headStarts = analyzer.analyze(profile).headStarts();
         if (headStarts.isEmpty()) {
-            return new SkipExplanations(List.of(), new Provenance(AnswerSource.FALLBACK, null, List.of(), 0));
+            return new SkipExplanations(List.of(), Provenance.rulesOnly());
         }
         var key = new Key(profileId, headStarts);
         if (drill == FailureDrill.NONE && written.containsKey(key)) {

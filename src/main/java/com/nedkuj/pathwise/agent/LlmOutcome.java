@@ -17,18 +17,30 @@ public sealed interface LlmOutcome<R> {
     /** Who answered and why, ready to put on a response. */
     Provenance provenance();
 
-    record Answered<R>(R value, List<String> notices, long durationMillis) implements LlmOutcome<R> {
+    /**
+     * A model answered.
+     *
+     * @param source {@link AnswerSource#LLM} for the main model, {@link AnswerSource#BACKUP_LLM} for the backup
+     * @param missedBecause why the main model did not answer when the backup did; {@code null} otherwise
+     */
+    record Answered<R>(
+            R value, AnswerSource source, String model, FallbackReason missedBecause, List<String> notices,
+            long durationMillis) implements LlmOutcome<R> {
 
         public Answered {
+            if (source == AnswerSource.FALLBACK) {
+                throw new IllegalArgumentException("A model answer cannot come from the fallback");
+            }
             notices = List.copyOf(notices);
         }
 
         @Override
         public Provenance provenance() {
-            return new Provenance(AnswerSource.LLM, null, notices, durationMillis);
+            return new Provenance(source, model, missedBecause, notices, durationMillis);
         }
     }
 
+    /** No model gave a usable answer; {@code reason} is why the main model did not. */
     record FellBack<R>(FallbackReason reason, List<String> notices, long durationMillis) implements LlmOutcome<R> {
 
         public FellBack {
@@ -37,7 +49,7 @@ public sealed interface LlmOutcome<R> {
 
         @Override
         public Provenance provenance() {
-            return new Provenance(AnswerSource.FALLBACK, reason, notices, durationMillis);
+            return new Provenance(AnswerSource.FALLBACK, null, reason, notices, durationMillis);
         }
     }
 }

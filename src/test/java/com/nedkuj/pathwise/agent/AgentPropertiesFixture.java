@@ -2,13 +2,18 @@ package com.nedkuj.pathwise.agent;
 
 import java.time.Duration;
 
-/** Agent settings for unit tests: a short timeout, a 300-token cap and a breaker that trips after 3 goals. */
+/** Agent settings for unit tests: a short timeout, a 300-token cap, a breaker that trips after 3 calls, no backup model. */
 public final class AgentPropertiesFixture {
 
     private AgentPropertiesFixture() {
     }
 
     public static AgentProperties properties(boolean enabled, boolean drills) {
+        return properties(enabled, drills, "");
+    }
+
+    /** Like {@link #properties(boolean, boolean)}, with a backup model asked after the main one. */
+    public static AgentProperties properties(boolean enabled, boolean drills, String backupModel) {
         return new AgentProperties(
                 enabled,
                 Duration.ofMillis(500),
@@ -16,6 +21,7 @@ public final class AgentPropertiesFixture {
                 300,
                 10,
                 drills,
-                new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60)));
+                new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60)),
+                backupModel);
     }
 }

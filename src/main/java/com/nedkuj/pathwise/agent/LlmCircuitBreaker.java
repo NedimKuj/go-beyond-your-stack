@@ -3,7 +3,6 @@ package com.nedkuj.pathwise.agent;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import org.springframework.stereotype.Component;
 
 /**
  * Stops calling the LLM after a run of failed goals, so people get the fallback at once instead of
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Component;
  * <p>Only failures to reach a working model count (timeouts, provider errors, a rejected key). A
  * model that answers badly is up, so its answer counts as a success here.
  */
-@Component
 class LlmCircuitBreaker {
 
     enum State {
