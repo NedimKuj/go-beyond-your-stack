@@ -17,12 +17,14 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Keeps each profile's learning path: builds it from the gap, marks steps done, and replans
  * whenever the profile changes, recording what the change did to the remaining path.
  */
 @Service
+@Transactional
 public class LearningPathService {
 
     private final ProfileService profiles;

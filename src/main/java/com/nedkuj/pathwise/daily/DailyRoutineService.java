@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The "minutes a day before standup" mode. The path is cut into short sessions on workdays, and each
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
  * and the finish date moves out.
  */
 @Service
+@Transactional
 public class DailyRoutineService {
 
     private static final int WORKDAYS_PER_WEEK = 5;
