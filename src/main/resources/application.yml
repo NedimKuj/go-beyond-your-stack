@@ -1,9 +1,18 @@
 spring:
   application:
     name: pathwise
+  mvc:
+    problemdetails:
+      enabled: true
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+pathwise:
+  skill-graph: classpath:skills.json
+  skill-catalog: classpath:catalog/skill-catalog.json
+  role-templates: classpath:catalog/role-templates.json
+  default-hours-per-week: 8
