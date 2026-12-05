@@ -9,6 +9,7 @@ import com.nedkuj.pathwise.agent.LlmOutcome;
 import com.nedkuj.pathwise.agent.StubChatModel;
 import com.nedkuj.pathwise.agent.TestGateways;
 import com.nedkuj.pathwise.skill.SkillRef;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +60,19 @@ class CoachQuestionTaskTest {
         assertThat(model.prompts().getFirst().getUserMessage().getText())
                 .contains("- Docker (id 13), ON_PATH: Docker is on your path", "Knows: Kotlin (advanced), Git (intermediate)");
         assertThat(model.prompts().getFirst().getSystemMessage().getText()).contains("13: Docker", "80: Spring Boot");
+    }
+
+    @Test
+    void readsAFollowUpAgainstTheEarlierQuestions() {
+        model.answers(KAFKA);
+        var earlier = List.of(new Exchange("What about Kafka?", "Kafka is not in the catalog. <b>Useful</b> later."));
+        var question = "And what should I learn first for it?";
+
+        gateway.ask(new CoachQuestionTask(question, AskFixtures.FACTS, List.of(), earlier), FailureDrill.NONE);
+
+        assertThat(model.prompts().getFirst().getUserMessage().getText())
+                .contains("<earlier>\nQ: What about Kafka?\nA: Kafka is not in the catalog. ‹b›Useful‹/b› later.\n</earlier>")
+                .contains("<question>\nAnd what should I learn first for it?");
     }
 
     @Test
