@@ -84,7 +84,7 @@ public class ResilienceMonitor {
         long count = (long) counter.count();
         return switch (source(counter.getId().getTag("source"))) {
             case LLM -> new Tally(count, 0, 0);
-            case BACKUP_LLM -> new Tally(0, count, 0);
+            case BACKUP_LLM, GEMINI -> new Tally(0, count, 0);
             case FALLBACK -> new Tally(0, 0, count);
         };
     }
