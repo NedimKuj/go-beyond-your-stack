@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Today')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section th:replace="~{fragments/journey :: hero}"></section>
+    <div class="journey-grid">
+        <div id="journey-main" class="journey-main" hx-target="#journey-main" hx-select="#journey-main"
+             hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+
+            <!--/* No routine yet: pick a session length. */-->
+            <section th:unless="${bite}" class="card card--routine reveal" style="--i: 0">
+                <header class="card__header">
+                    <span class="sun" aria-hidden="true">☀</span>
+                    <h2>A few minutes a day, before standup</h2>
+                </header>
+                <p class="routine__lead">Pick how long you have each workday. Pathwise cuts your path into bites that size,
+                    tells you what to do in each one and where to learn it. Miss a day and nothing piles up:
+                    the next bite is the same size and the finish date simply moves.</p>
+                <form method="post" class="routine__form"
+                      th:action="@{/profiles/{id}/routine(id=${profile.id()})}"
+                      th:hx-post="@{/profiles/{id}/routine(id=${profile.id()})}">
+                    <fieldset class="minute-picker">
+                        <legend class="sr-only">Minutes a day</legend>
+                        <label th:each="minutes : ${minuteOptions}" class="minute-option">
+                            <input type="radio" name="minutesPerDay" th:value="${minutes}" th:checked="${minutes == 25}">
+                            <span><strong th:text="${minutes}">25</strong> min</span>
+                        </label>
+                    </fieldset>
+                    <button class="button button--glow" type="submit">Start my mornings <span aria-hidden="true">→</span></button>
+                </form>
+            </section>
+
+            <th:block th:if="${bite}">
+                <div class="routine-note reveal" style="--i: 0"
+                     th:classappend="${bite.missedWorkdays() > 0} ? 'routine-note--welcome' : (${bite.doneToday()} ? 'routine-note--done' : '')">
+                    <span class="routine-note__icon" aria-hidden="true"
+                          th:text="${bite.missedWorkdays() > 0} ? '👋' : (${bite.doneToday()} ? '✓' : '☀')">☀</span>
+                    <p th:text="${bite.message()}">Session 3 of 40 on Java.</p>
+                </div>
+
+                <section th:if="${bite.finished()}" class="card card--progress is-finished reveal" style="--i: 1">
+                    <div class="progress__text">
+                        <p class="eyebrow">Goal reached</p>
+                        <p class="progress__summary" th:text="${bite.message()}">Every step is done.</p>
+                    </div>
+                    <div class="confetti" aria-hidden="true">
+                        <span th:each="n : ${#numbers.sequence(1, 18)}" th:style="|--n: ${n}|"></span>
+                    </div>
+                </section>
+
+                <section th:unless="${bite.finished()}" class="card card--bite reveal" style="--i: 1"
+                         th:classappend="${justLogged} ? 'just-logged'">
+                    <div class="timer" th:attr="data-minutes=${bite.minutesPerDay()}" style="--p: 0">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="timer-gradient" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0" stop-color="#fbbf24"/>
+                                    <stop offset=".5" stop-color="#f472b6"/>
+                                    <stop offset="1" stop-color="#a78bfa"/>
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring__track" cx="60" cy="60" r="52"/>
+                            <circle class="timer__value" cx="60" cy="60" r="52" pathLength="100" stroke="url(#timer-gradient)"/>
+                        </svg>
+                        <span class="timer__label">
+                            <strong class="timer__time" th:text="|${bite.minutesPerDay()}:00|">25:00</strong>
+                            <small>minutes</small>
+                        </span>
+                        <button class="button button--small button--ghost timer__toggle" type="button" hidden>Start timer</button>
+                    </div>
+                    <div class="bite__body">
+                        <p class="eyebrow">
+                            Today's bite ·
+                            <span th:text="|session ${bite.session()} of ${bite.sessionsInStep()}|">session 3 of 40</span>
+                        </p>
+                        <h2 class="bite__skill">
+                            <span th:text="${bite.step().skill().name()}">Java</span>
+                            <span class="muted bite__levels"
+                                  th:text="|${#strings.toLowerCase(bite.step().fromLevel())} → ${#strings.toLowerCase(bite.step().targetLevel())}|">none → beginner</span>
+                        </h2>
+                        <p class="bite__focus" th:text="${bite.focus()}">Records instead of data classes.</p>
+                        <div class="bite__track" th:style="|--w: ${(bite.session() - 1) * 100 / bite.sessionsInStep()}%|"
+                             th:attr="aria-label=|Session ${bite.session()} of ${bite.sessionsInStep()}|">
+                            <span class="bite__fill"></span>
+                        </div>
+                        <a th:if="${bite.resource()}" class="learn__link bite__resource" th:href="${bite.resource().url()}"
+                           target="_blank" rel="noopener" hx-boost="false">
+                            <span class="kind" th:classappend="|kind--${#strings.toLowerCase(bite.resource().kind())}|"
+                                  th:text="${#strings.toLowerCase(bite.resource().kind())}">docs</span>
+                            <span class="learn__title" th:text="${bite.resource().title()}">Learn Java</span>
+                            <span class="learn__meta">
+                                <span th:text="${bite.resource().provider()}">Dev.java</span>
+                                <span class="learn__free" th:if="${bite.resource().free()}">free</span>
+                                <span class="learn__paid" th:unless="${bite.resource().free()}">paid</span>
+                            </span>
+                            <span class="learn__arrow" aria-hidden="true">↗</span>
+                        </a>
+                        <form method="post" class="bite__actions"
+                              th:action="@{/profiles/{id}/today/done(id=${profile.id()})}"
+                              th:hx-post="@{/profiles/{id}/today/done(id=${profile.id()})}">
+                            <button class="button" type="submit"
+                                    th:classappend="${bite.doneToday()} ? 'button--ghost' : 'button--glow bite__done'"
+                                    th:utext="${bite.doneToday()} ? 'Log a bonus bite' : 'Done for today <span aria-hidden=&quot;true&quot;>✓</span>'">
+                                Done for today ✓
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <div class="tiles">
+                    <div class="tile reveal" style="--i: 2">
+                        <span class="tile__label">Each workday</span>
+                        <strong class="tile__value" th:text="${bite.minutesPerDay()}">25</strong>
+                        <span class="tile__unit">minutes, Monday to Friday</span>
+                    </div>
+                    <div class="tile reveal" style="--i: 3">
+                        <span class="tile__label">Bites left</span>
+                        <strong class="tile__value" th:text="${bite.sessionsLeft()}">160</strong>
+                        <span class="tile__unit">for the whole path</span>
+                    </div>
+                    <div class="tile reveal" style="--i: 4">
+                        <span class="tile__label">Bites done</span>
+                        <strong class="tile__value" th:text="${routine.sessionsDone()}">12</strong>
+                        <span class="tile__unit">and counting</span>
+                    </div>
+                    <div class="tile tile--accent reveal" style="--i: 5">
+                        <span class="tile__label">Done by</span>
+                        <strong class="tile__value tile__value--date"
+                                th:text="${#temporals.format(bite.finishOn(), 'EEE d MMM yyyy')}">Fri 16 Jul 2027</strong>
+                        <span class="tile__unit">moves with you, never against you</span>
+                    </div>
+                </div>
+
+                <section class="card card--form reveal" style="--i: 6">
+                    <header class="card__header">
+                        <h2>Change the pace</h2>
+                        <form method="post" th:action="@{/profiles/{id}/routine/stop(id=${profile.id()})}"
+                              th:hx-post="@{/profiles/{id}/routine/stop(id=${profile.id()})}">
+                            <button class="button button--small button--ghost" type="submit">Turn daily mode off</button>
+                        </form>
+                    </header>
+                    <form method="post" class="routine__form routine__form--compact"
+                          th:action="@{/profiles/{id}/routine(id=${profile.id()})}"
+                          th:hx-post="@{/profiles/{id}/routine(id=${profile.id()})}">
+                        <fieldset class="minute-picker">
+                            <legend class="sr-only">Minutes a day</legend>
+                            <label th:each="minutes : ${minuteOptions}" class="minute-option">
+                                <input type="radio" name="minutesPerDay" th:value="${minutes}"
+                                       th:checked="${minutes == bite.minutesPerDay()}">
+                                <span><strong th:text="${minutes}">25</strong> min</span>
+                            </label>
+                        </fieldset>
+                        <button class="button button--small" type="submit">Replan</button>
+                    </form>
+                </section>
+            </th:block>
+        </div>
+        <aside th:replace="~{fragments/journey :: sidebar}"></aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>
