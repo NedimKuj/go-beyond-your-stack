@@ -11,6 +11,7 @@ import com.nedkuj.pathwise.path.LearningPlanRepository;
 import com.nedkuj.pathwise.path.PathChange;
 import com.nedkuj.pathwise.path.PathStep;
 import com.nedkuj.pathwise.path.Prerequisite;
+import com.nedkuj.pathwise.path.StepOrder;
 import com.nedkuj.pathwise.path.StepStatus;
 import com.nedkuj.pathwise.profile.GoalAdjustments;
 import com.nedkuj.pathwise.profile.Profile;
@@ -47,7 +48,7 @@ class PersistenceRoundTripTest {
     }
 
     @Test
-    void planComesBackWithStepsPrerequisitesAndLastChange() {
+    void planComesBackWithStepsPrerequisitesLastChangeAndOrder() {
         var profile = profiles.save(new Profile(
                 null, "Planner", 0, List.of(), new ProjectGoal("API", List.of(new Requirement(80, Level.BEGINNER))),
                 GoalAdjustments.none(), 8));
@@ -61,7 +62,9 @@ class PersistenceRoundTripTest {
         var change = new PathChange("Goal changed", Instant.parse("2026-12-05T11:00:00Z"),
                 List.of(java), List.of(), List.of(), 10, 40, 2, 5);
 
-        var saved = plans.save(new LearningPlan(null, profile.id(), List.of(done, todo), 8, change));
+        var order = new StepOrder(List.of(80), Instant.parse("2026-12-05T12:00:00Z"));
+
+        var saved = plans.save(new LearningPlan(null, profile.id(), List.of(done, todo), 8, change, order));
 
         assertThat(plans.findByProfileId(profile.id())).contains(saved);
     }
