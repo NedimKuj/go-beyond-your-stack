@@ -11,10 +11,10 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.gobeyond</groupId>
-    <artifactId>learning-path-service</artifactId>
+    <groupId>com.nedkuj</groupId>
+    <artifactId>pathwise</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>learning-path-service</name>
+    <name>pathwise</name>
     <description>Personal learning paths built on a skill graph</description>
 
     <properties>

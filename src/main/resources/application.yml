@@ -1,6 +1,6 @@
 spring:
   application:
-    name: learning-path-service
+    name: pathwise
 
 management:
   endpoints:

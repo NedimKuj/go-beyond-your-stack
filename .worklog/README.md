@@ -81,6 +81,18 @@ Copy the block below once per decision.
 - **Commits:** `97cf61e`
 - **Looking back:** _to fill in at the end_
 
+### D3. Name the project Pathwise
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** the skeleton used a placeholder name and package; the name shows up in the package, the README and the demo video.
+- **Options considered:** LvlUp; SkillPath; Pathwise.
+- **Choice:** Pathwise, package `com.nedkuj.pathwise`.
+- **Why:** it says what the service does (a path, chosen wisely) without the gamified tone of LvlUp, and it reads well as a video title. Trade-off: none worth noting.
+- **Agent's role:** the agent suggested SkillPath and Pathwise as alternatives to my LvlUp idea; I picked Pathwise and the package, and it renamed the skeleton.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ### Example
