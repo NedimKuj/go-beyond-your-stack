@@ -77,6 +77,24 @@ public class ProfileService {
                 "Removed %s from the goal".formatted(graph.get(skillId).name()));
     }
 
+    /** Undoes {@link #removeGoalSkill} for a skill that came with the goal. */
+    public Profile restoreGoalSkill(UUID id, int skillId) {
+        graph.get(skillId);
+        var profile = get(id);
+        return save(
+                profile.withAdjustments(profile.adjustments().withRestored(skillId)),
+                "Restored %s to the goal".formatted(graph.get(skillId).name()));
+    }
+
+    /** Undoes {@link #removeGoalSkill} for a skill the person had added by hand, at the level they had chosen. */
+    public Profile restoreGoalSkill(UUID id, Requirement requirement) {
+        graph.get(requirement.skillId());
+        var profile = get(id);
+        return save(
+                profile.withAdjustments(profile.adjustments().withAdded(requirement)),
+                "Restored %s to the goal".formatted(graph.get(requirement.skillId()).name()));
+    }
+
     /** Changes only the weekly time budget, for example when a daily routine sets the pace. */
     public Profile changeHoursPerWeek(UUID id, int hoursPerWeek, String cause) {
         return save(get(id).withHoursPerWeek(hoursPerWeek), cause);

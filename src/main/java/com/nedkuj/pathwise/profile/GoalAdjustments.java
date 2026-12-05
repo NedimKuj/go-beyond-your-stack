@@ -38,6 +38,13 @@ public record GoalAdjustments(List<Requirement> added, List<Integer> removed) {
         return new GoalAdjustments(newAdded, newRemoved);
     }
 
+    /** Takes a removal back, so the goal asks for the skill again as it did before. */
+    public GoalAdjustments withRestored(int skillId) {
+        var newRemoved = new ArrayList<>(removed);
+        newRemoved.remove(Integer.valueOf(skillId));
+        return new GoalAdjustments(added, newRemoved);
+    }
+
     public boolean isRemoved(int skillId) {
         return removed.contains(skillId);
     }
