@@ -2,6 +2,7 @@ package com.nedkuj.pathwise.web;
 
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
+import com.nedkuj.pathwise.agent.quiz.QuizNotFoundException;
 import com.nedkuj.pathwise.daily.RoutineNotStartedException;
 import com.nedkuj.pathwise.goal.UnknownRoleException;
 import com.nedkuj.pathwise.path.InvalidStepOrderException;
@@ -19,7 +20,12 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 class ApiExceptionHandler {
 
-    @ExceptionHandler({ProfileNotFoundException.class, StepNotFoundException.class, RoutineNotStartedException.class})
+    @ExceptionHandler({
+        ProfileNotFoundException.class,
+        StepNotFoundException.class,
+        RoutineNotStartedException.class,
+        QuizNotFoundException.class
+    })
     ProblemDetail notFound(RuntimeException e) {
         return problem(HttpStatus.NOT_FOUND, "Not found", e);
     }
