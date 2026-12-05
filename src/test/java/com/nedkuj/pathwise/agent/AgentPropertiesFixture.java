@@ -3,12 +3,12 @@ package com.nedkuj.pathwise.agent;
 import java.time.Duration;
 
 /** Agent settings for unit tests: a short timeout, a 300-token cap and a breaker that trips after 3 goals. */
-final class AgentPropertiesFixture {
+public final class AgentPropertiesFixture {
 
     private AgentPropertiesFixture() {
     }
 
-    static AgentProperties properties(boolean enabled, boolean drills) {
+    public static AgentProperties properties(boolean enabled, boolean drills) {
         return new AgentProperties(
                 enabled,
                 Duration.ofMillis(500),
