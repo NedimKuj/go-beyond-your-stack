@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.order.OrderProposal;
+import com.nedkuj.pathwise.agent.quiz.Quiz;
 import com.nedkuj.pathwise.path.LearningPathService;
 import com.nedkuj.pathwise.path.PathStep;
 import com.nedkuj.pathwise.skill.Level;
@@ -250,6 +251,25 @@ class WebUiTest {
         undo.fields().forEach(undone::param);
         assertThat(undone.exchange()).hasStatus(HttpStatus.FOUND);
         assertThat(todoIds(id)).isEqualTo(before);
+    }
+
+    @Test
+    void checkInAsksBeforeAStepIsMarkedDone() {
+        var id = createSample();
+        var next = paths.todo(id).getFirst().skill();
+        page(id, "/path").contains("Check in");
+
+        var started = mvc.post().uri("/profiles/{id}/steps/{skill}/quiz", id, next.id()).exchange();
+        assertThat(started).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/path");
+        var quiz = (Quiz) started.getMvcResult().getFlashMap().get("quiz");
+        assertThat(quiz.questions()).hasSize(3);
+
+        var answered = mvc.post().uri("/profiles/{id}/quizzes/{quiz}", id, quiz.quizId())
+                .param("answers", "", "", "")
+                .exchange();
+
+        assertThat(toast(answered).title()).isEqualTo("Not quite yet");
+        assertThat(paths.todo(id).getFirst().skill()).isEqualTo(next);
     }
 
     @Test
