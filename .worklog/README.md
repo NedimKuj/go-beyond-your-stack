@@ -117,6 +117,18 @@ Copy the block below once per decision.
 - **Commits:** filled in as I go
 - **Looking back:** _to fill in at the end_
 
+### D6. Goals as a sealed type, resolved through hand-made role templates
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** a goal can be a role, a new stack or a project, and the graph has no roles in it.
+- **Options considered:** one goal class with a type string and optional fields; a sealed `Goal` interface with one record per kind; map every goal through an LLM.
+- **Choice:** `sealed interface Goal permits RoleGoal, StackGoal, ProjectGoal`, read from JSON by a `type` field and resolved with a pattern-matching `switch`. Nine role templates (`catalog/role-templates.json`) list the skills and levels each role needs.
+- **Why:** the compiler checks every `switch` covers all goal kinds, with no nullable fields. The templates make goals work without an LLM and become the fallback when the LLM step maps free text to skills. Trade-off: nine roles only cover the common cases; the project goal lets people list skills by hand for the rest.
+- **Agent's role:** the agent drafted the role templates and the sealed hierarchy.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ### Example
