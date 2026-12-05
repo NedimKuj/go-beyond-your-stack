@@ -34,6 +34,8 @@
                 </div>
             </div>
 
+            <th:block th:replace="~{fragments/quiz :: check-in}"></th:block>
+
             <section th:replace="~{fragments/change :: change(${path.lastChange()})}"></section>
 
             <section th:replace="~{fragments/order :: order-coach}"></section>
@@ -82,10 +84,13 @@
                             <details th:replace="~{fragments/learn :: learn(${entry.resources()})}"></details>
                         </div>
                         <form th:unless="${entry.step().isDone() or entry.locked()}" class="timeline__action" method="post"
-                              th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${entry.step().skill().id()},returnTo='PATH')}"
-                              th:hx-post="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${entry.step().skill().id()},returnTo='PATH')}">
-                            <button class="button button--small" th:classappend="${entry.next()} ? 'button--glow' : 'button--ghost'"
-                                    type="submit">Mark done</button>
+                              th:action="@{/profiles/{id}/steps/{skill}/quiz(id=${profile.id()},skill=${entry.step().skill().id()})}"
+                              th:hx-post="@{/profiles/{id}/steps/{skill}/quiz(id=${profile.id()},skill=${entry.step().skill().id()})}">
+                            <button class="button button--small coach__submit" th:classappend="${entry.next()} ? 'button--glow' : 'button--ghost'"
+                                    type="submit" title="Answer three quick questions, then the step is marked done">
+                                <span class="coach__label">Check in</span>
+                                <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Asking…</span>
+                            </button>
                         </form>
                     </li>
                 </ol>
