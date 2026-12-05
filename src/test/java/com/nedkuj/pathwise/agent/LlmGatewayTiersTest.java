@@ -1,14 +1,13 @@
 package com.nedkuj.pathwise.agent;
 
+import static com.nedkuj.pathwise.agent.ProviderErrors.overloaded;
+import static com.nedkuj.pathwise.agent.ProviderErrors.unauthorized;
+import static com.nedkuj.pathwise.agent.WordTask.GOOD;
+import static com.nedkuj.pathwise.agent.WordTask.INVENTED;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.anthropic.core.JsonValue;
-import com.anthropic.core.http.Headers;
-import com.anthropic.errors.OverloadedException;
-import com.anthropic.errors.UnauthorizedException;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
@@ -18,8 +17,6 @@ import org.junit.jupiter.api.Test;
 class LlmGatewayTiersTest {
 
     private static final String BACKUP = "claude-haiku-4-5";
-    private static final String GOOD = "{\"word\": \"record\"}";
-    private static final String INVENTED = "{\"word\": \"invented\"}";
 
     private final StubChatModel model = new StubChatModel();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
@@ -95,7 +92,7 @@ class LlmGatewayTiersTest {
         assertThat(outcome.provenance().fallbackReason()).isEqualTo(FallbackReason.PROVIDER_ERROR);
         assertThat(outcome.notices()).hasSize(5);
         assertThat(outcome.notices().get(2)).startsWith("Backup model claude-haiku-4-5: LLM attempt 1 of 2 failed");
-        assertThat(outcome.notices()).last().isEqualTo("Used the word list instead.");
+        assertThat(outcome.notices()).last().isEqualTo(WordTask.FALLBACK_NOTE);
     }
 
     @Test
@@ -134,7 +131,7 @@ class LlmGatewayTiersTest {
         var outcome = gateway(true).ask(new WordTask(), FailureDrill.ALL_MODELS_OVERLOADED);
 
         assertThat(outcome.provenance().source()).isEqualTo(AnswerSource.FALLBACK);
-        assertThat(outcome.notices()).hasSize(5).last().isEqualTo("Used the word list instead.");
+        assertThat(outcome.notices()).hasSize(5).last().isEqualTo(WordTask.FALLBACK_NOTE);
         assertThat(model.prompts()).isEmpty();
     }
 
@@ -151,69 +148,5 @@ class LlmGatewayTiersTest {
     private LlmGateway gateway(boolean withBackup) {
         var properties = AgentPropertiesFixture.properties(true, true, withBackup ? BACKUP : "");
         return TestGateways.gateway(model, executor, properties, "test-key", clock, meters);
-    }
-
-    private static OverloadedException overloaded() {
-        return OverloadedException.builder()
-                .statusCode(529)
-                .headers(Headers.builder().build())
-                .body(error("overloaded_error", "Overloaded"))
-                .build();
-    }
-
-    private static UnauthorizedException unauthorized() {
-        return UnauthorizedException.builder()
-                .headers(Headers.builder().build())
-                .body(error("authentication_error", "invalid x-api-key"))
-                .build();
-    }
-
-    private static JsonValue error(String type, String message) {
-        return JsonValue.from(Map.of("type", "error", "error", Map.of("type", type, "message", message)));
-    }
-
-    /** The smallest task there is: name one word, and never the word {@code invented}. */
-    record WordAnswer(String word) {
-    }
-
-    private static final class WordTask implements LlmTask<WordAnswer, String> {
-
-        @Override
-        public String name() {
-            return "word";
-        }
-
-        @Override
-        public Class<WordAnswer> answerType() {
-            return WordAnswer.class;
-        }
-
-        @Override
-        public String instructions() {
-            return "Name one Java keyword.";
-        }
-
-        @Override
-        public String input() {
-            return "<request>any</request>";
-        }
-
-        @Override
-        public String check(WordAnswer answer) {
-            if ("invented".equals(answer.word())) {
-                throw new InvalidLlmOutputException("\"invented\" is not a real word");
-            }
-            return answer.word();
-        }
-
-        @Override
-        public String inventedAnswer() {
-            return INVENTED;
-        }
-
-        @Override
-        public String fallbackNote() {
-            return "Used the word list instead.";
-        }
     }
 }
