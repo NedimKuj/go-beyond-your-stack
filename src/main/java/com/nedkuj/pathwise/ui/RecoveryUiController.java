@@ -62,12 +62,13 @@ class RecoveryUiController {
             @RequestParam(defaultValue = "") List<Integer> drop,
             @RequestParam(defaultValue = "") List<String> lower,
             RedirectAttributes redirect) {
-        var lowered = lower.stream()
-                .filter(value -> value.contains(":"))
-                .map(value -> new Requirement(
-                        Integer.parseInt(value.substring(0, value.indexOf(':'))),
-                        Level.valueOf(value.substring(value.indexOf(':') + 1))))
-                .toList();
+        List<Requirement> lowered;
+        try {
+            lowered = lower.stream().filter(value -> value.contains(":")).map(RecoveryUiController::lowered).toList();
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("toast", Toast.error("Plan not applied", "The plan came back garbled. Ask the coach again."));
+            return redirectToProgress(id);
+        }
         var started = clock.instant();
         try {
             coach.apply(id, new RecoveryApply(drop, lowered));
@@ -83,6 +84,12 @@ class RecoveryUiController {
             redirect.addFlashAttribute("toast", Toast.error("Plan not applied", e.getMessage()));
         }
         return redirectToProgress(id);
+    }
+
+    /** Reads one {@code skillId:LEVEL} pair; throws {@link IllegalArgumentException} (or its {@link NumberFormatException}) on anything else. */
+    private static Requirement lowered(String value) {
+        var colon = value.indexOf(':');
+        return new Requirement(Integer.parseInt(value.substring(0, colon)), Level.valueOf(value.substring(colon + 1)));
     }
 
     @PostMapping("/undo")
