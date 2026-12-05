@@ -17,7 +17,7 @@ import java.util.Objects;
 record QuestionsTask(PathStep step, List<Lesson> lessons) implements LlmTask<LlmQuizQuestions, List<QuizQuestion>> {
 
     static final int QUESTIONS = 3;
-    private static final int MAX_QUESTION = 220;
+    private static final int MAX_QUESTION = 320;
     private static final int MAX_KEY_POINT = 80;
     private static final int MAX_KEY_POINTS = 4;
 

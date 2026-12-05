@@ -19,8 +19,8 @@ record RecoveryTask(RecoveryOptions options, int missedWeeks, String note)
         implements LlmTask<LlmRecoveryAnswer, RecoveryDraft> {
 
     static final int MAX_ACTIONS = 4;
-    private static final int MAX_WHY = 200;
-    private static final int MAX_MESSAGE = 360;
+    private static final int MAX_WHY = 280;
+    private static final int MAX_MESSAGE = 500;
 
     private static final String RULES = """
             You are a learning coach. A developer missed time on their learning path and wants a
