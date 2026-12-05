@@ -16,7 +16,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 | Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
 | Coding agent(s) and model(s) | |
 | LLM used in the agent feature | Claude Haiku 5.5 (Anthropic), through Spring AI 2.1 |
-| Extensions built, if any | What you can skip (head starts) |
+| Extensions built, if any | What you can skip (head starts); where to learn each skill |
 
 ## Decisions
 
@@ -173,6 +173,18 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Choice:** `catalog/head-starts.json`, 43 rules: known skill and minimum level, target skill, the level it counts as (`startsAt`), the share of the remaining effort it saves (capped at 90%), plus why, what to skim and what to focus on. The gap analysis applies the rule that saves the most; a head start that reaches the target skips the step. Gaps report `headStarts` and `hoursSaved`; path steps keep their head start in a JSON column.
 - **Why:** deterministic, explainable and testable, and it works offline like the rest of the core. Trade-off: the percentages are my estimates, and pairs outside the file get nothing.
 - **Agent's role:** the agent drafted the rules and the "skim" and "focus" lists for my review.
+- **Commits:** _after merge_
+- **Looking back:** _to fill in at the end_
+
+### D14. Where to learn: a curated, link-checked resource catalog
+
+- **When:** day 1
+- **Area:** extension
+- **Context:** a path says what to learn, not where. Learners need a trustworthy next click for every step.
+- **Options considered:** let the LLM suggest links at runtime; search an API; a hand-curated catalog.
+- **Choice:** `catalog/resources.json`: per skill, one to three resources (official docs first, then free tutorials, courses and books) with kind, provider and a free flag. Every link was opened and its page title checked before it went in; the loader rejects unknown skills and non-https links. `GET /api/skills/{id}/resources` and `GET /api/profiles/{id}/path/resources`; the path and progress pages fold the links out per step.
+- **Why:** LLMs invent plausible URLs, and a dead link in a demo costs more than a short list. Official sources move rarely. Trade-off: the list ages and needs a periodic link check; skills without an entry show none.
+- **Agent's role:** the agent proposed the sources and checked every link; I asked for "where to learn" to be part of the path.
 - **Commits:** _after merge_
 - **Looking back:** _to fill in at the end_
 
