@@ -17,9 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * The AI coach card: turns a goal written in plain words into skills and makes it the profile's
- * goal, then shows the new gap together with how the goal was read (LLM or keyword fallback). In
- * the demo profile the card also offers failure drills, to show the fallback on purpose.
+ * The "set the goal in your own words" card on the profile step: turns a goal written in plain words
+ * into skills and makes it the profile's goal, then shows how the goal was read (LLM or keyword
+ * fallback) next to the new goal. In the demo profile the card also offers failure drills, to show
+ * the fallback on purpose.
  */
 @Controller
 class CoachController {
@@ -53,7 +54,7 @@ class CoachController {
                 case FALLBACK -> Toast.info("Goal mapped by keywords", interpretation.fallbackReason().message());
             };
             redirect.addFlashAttribute("toast", toast);
-            return "redirect:/profiles/" + id + JourneyStep.GAPS.pagePath();
+            return "redirect:/profiles/" + id;
         } catch (GoalNotUnderstoodException e) {
             redirect.addFlashAttribute("coachText", request.text());
             redirect.addFlashAttribute("toast", Toast.error("Goal not understood", e.getMessage()));
