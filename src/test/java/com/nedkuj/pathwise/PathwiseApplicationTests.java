@@ -1,4 +1,4 @@
-package com.gobeyond.learningpath;
+package com.nedkuj.pathwise;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,7 +11,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class LearningPathApplicationTests {
+class PathwiseApplicationTests {
 
     @Autowired
     private MockMvcTester mvc;
