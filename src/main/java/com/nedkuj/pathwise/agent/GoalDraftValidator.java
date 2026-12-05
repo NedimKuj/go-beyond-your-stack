@@ -35,13 +35,12 @@ class GoalDraftValidator {
             if (drafted == null) {
                 continue;
             }
-            var skill = graph.find(drafted.skillId());
-            if (skill.isEmpty()) {
+            if (!graph.contains(drafted.skillId())) {
                 notices.add("Dropped skill id %d from the LLM answer: it is not in the skill graph."
                         .formatted(drafted.skillId()));
                 continue;
             }
-            var name = skill.get().name();
+            var name = graph.get(drafted.skillId()).name();
             var level = parseLevel(drafted.level());
             if (level == null) {
                 notices.add("Dropped %s from the LLM answer: '%s' is not a level.".formatted(name, drafted.level()));

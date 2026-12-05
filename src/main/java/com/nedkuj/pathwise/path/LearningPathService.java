@@ -70,17 +70,10 @@ public class LearningPathService {
      */
     public ProgressReport completeStep(UUID profileId, int skillId) {
         var plan = planFor(profiles.get(profileId));
-        var step = plan.todo().stream()
-                .filter(candidate -> candidate.skill().id() == skillId)
-                .findFirst();
-        if (step.isEmpty()) {
-            if (plan.done().stream().anyMatch(done -> done.skill().id() == skillId)) {
-                return report(plan, null);
-            }
-            throw new StepNotFoundException(skillId);
+        if (plan.done().stream().anyMatch(done -> done.skill().id() == skillId)) {
+            return report(plan, null);
         }
-
-        var todo = step.get();
+        var todo = todoStep(plan, skillId);
         requirePrerequisitesDone(plan, todo);
 
         plans.save(plan.replaceStep(todo, todo.markDone(clock.instant())));
@@ -119,12 +112,16 @@ public class LearningPathService {
      */
     public PathStep stepReadyToComplete(UUID profileId, int skillId) {
         var plan = planFor(profiles.get(profileId));
-        var step = plan.todo().stream()
+        var step = todoStep(plan, skillId);
+        requirePrerequisitesDone(plan, step);
+        return step;
+    }
+
+    private static PathStep todoStep(LearningPlan plan, int skillId) {
+        return plan.todo().stream()
                 .filter(candidate -> candidate.skill().id() == skillId)
                 .findFirst()
                 .orElseThrow(() -> new StepNotFoundException(skillId));
-        requirePrerequisitesDone(plan, step);
-        return step;
     }
 
     private static void requirePrerequisitesDone(LearningPlan plan, PathStep step) {
@@ -147,13 +144,14 @@ public class LearningPathService {
     }
 
     private LearningPlan replan(Profile profile, String cause) {
-        var existing = plans.findByProfileId(profile.id());
-        var preferred = existing.map(LearningPlan::preferredOrder).orElse(List.of());
-        var todo = planner.plan(analyzer.analyze(profile), preferred);
-        if (existing.isEmpty()) {
-            return plans.save(LearningPlan.create(profile.id(), todo, profile.hoursPerWeek()));
-        }
-        var old = existing.get();
+        return plans.findByProfileId(profile.id())
+                .map(existing -> replan(existing, profile, cause))
+                .orElseGet(() -> plans.save(LearningPlan.create(
+                        profile.id(), planner.plan(analyzer.analyze(profile), List.of()), profile.hoursPerWeek())));
+    }
+
+    private LearningPlan replan(LearningPlan old, Profile profile, String cause) {
+        var todo = planner.plan(analyzer.analyze(profile), old.preferredOrder());
         var change = compare(old, todo, profile.hoursPerWeek(), cause);
         var lastChange = change.changesSteps() || change.changesTime() ? change : old.lastChange();
         var steps = Stream.concat(old.done().stream(), todo.stream()).toList();
@@ -221,24 +219,23 @@ public class LearningPathService {
             text.append("%s done, you are now %s. ".formatted(
                     justCompleted.skill().name(), prose(justCompleted.targetLevel())));
         }
-        var next = plan.nextStep();
-        if (next.isEmpty()) {
-            return text.append(plan.steps().isEmpty()
-                    ? "You already have every skill this goal needs."
-                    : "All %d steps are done: you have reached your goal.".formatted(plan.steps().size()))
-                    .toString();
-        }
-        var step = next.get();
-        return text.append("Next: %s, from %s to %s, about %d h. %d h left, about %d weeks at %d h a week."
-                        .formatted(
-                                step.skill().name(),
-                                prose(step.fromLevel()),
-                                prose(step.targetLevel()),
-                                step.estimatedHours(),
-                                plan.remainingHours(),
-                                plan.weeksRemaining(),
-                                plan.hoursPerWeek()))
+        return text.append(plan.nextStep()
+                        .map(step -> nextStepSummary(plan, step))
+                        .orElseGet(() -> plan.steps().isEmpty()
+                                ? "You already have every skill this goal needs."
+                                : "All %d steps are done: you have reached your goal.".formatted(plan.steps().size())))
                 .toString();
+    }
+
+    private static String nextStepSummary(LearningPlan plan, PathStep step) {
+        return "Next: %s, from %s to %s, about %d h. %d h left, about %d weeks at %d h a week.".formatted(
+                step.skill().name(),
+                prose(step.fromLevel()),
+                prose(step.targetLevel()),
+                step.estimatedHours(),
+                plan.remainingHours(),
+                plan.weeksRemaining(),
+                plan.hoursPerWeek());
     }
 
     private static String prose(Level level) {
