@@ -7,3 +7,7 @@ spring:
 pathwise:
   agent:
     enabled: false
+    # The API tests share one application context, so drilled failures from one test class must not
+    # trip the shared circuit breaker for the next. The breaker's own tests build it directly.
+    circuit-breaker:
+      failure-threshold: 1000
