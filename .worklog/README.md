@@ -54,7 +54,7 @@ Copy the block below once per decision.
 - **Choice:** Java.
 - **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
 - **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
-- **Commits:** filled in as I go
+- **Commits:** `3f8b736`, `97cf61e`
 - **Looking back:** _to fill in at the end_
 
 ### D1. Title of the decision
@@ -78,7 +78,7 @@ Copy the block below once per decision.
 - **Choice:** Java 21, Spring Boot 4.2 (current release), Maven with the wrapper committed.
 - **Why:** Java 21 already has records, sealed types, pattern matching and virtual threads, which is all the language I need, and every tool supports it. Maven is the most common Java build and keeps Kotlin out of the repo, which a Gradle Kotlin DSL would bring back in. Boot 4.2 is current and lines up with Spring AI 2.x for the LLM step. Trade-off: Maven XML is verbose, and Boot 4 is new enough that some older examples online no longer apply.
 - **Agent's role:** the agent proposed the versions and build tool and generated the skeleton. Its first test injected `RestClient.Builder`, which Boot 4 no longer auto-configures without the restclient starter; it switched to Boot 4's `MockMvcTester` with AssertJ, which reads more idiomatically anyway.
-- **Commits:** filled in as I go
+- **Commits:** `97cf61e`
 - **Looking back:** _to fill in at the end_
 
 ---
