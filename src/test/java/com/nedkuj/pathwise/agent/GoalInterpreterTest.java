@@ -1,0 +1,240 @@
+package com.nedkuj.pathwise.agent;
+
+import static com.nedkuj.pathwise.support.TestCatalog.GRAPH;
+import static com.nedkuj.pathwise.support.TestCatalog.JAVA;
+import static com.nedkuj.pathwise.support.TestCatalog.KOTLIN;
+import static com.nedkuj.pathwise.support.TestCatalog.ROLES;
+import static com.nedkuj.pathwise.support.TestCatalog.SPRING_BOOT;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.anthropic.core.JsonValue;
+import com.anthropic.core.http.Headers;
+import com.anthropic.errors.OverloadedException;
+import com.anthropic.errors.UnauthorizedException;
+import com.nedkuj.pathwise.goal.Requirement;
+import com.nedkuj.pathwise.skill.Level;
+import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.MessageType;
+import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
+
+class GoalInterpreterTest {
+
+    private static final String GOAL = "Backend developer at a fintech, coming from Kotlin";
+    private static final String GOOD_ANSWER = """
+            {"summary": "A Spring backend role for a Kotlin developer.",
+             "skills": [
+               {"skillId": 56, "level": "ADVANCED", "reason": "Main language of the role"},
+               {"skillId": 80, "level": "INTERMEDIATE", "reason": "Standard framework"}
+             ]}
+            """;
+
+    private final StubChatModel model = new StubChatModel();
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+    @AfterEach
+    void closeExecutor() {
+        executor.close();
+    }
+
+    @Test
+    void usesTheLlmAnswerWhenItIsValid() {
+        model.answers(GOOD_ANSWER);
+
+        var result = interpreter().interpret("  " + GOAL + "  ");
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.text()).isEqualTo(GOAL);
+        assertThat(result.summary()).isEqualTo("A Spring backend role for a Kotlin developer.");
+        assertThat(result.goal().description()).isEqualTo(GOAL);
+        assertThat(result.goal().requirements()).containsExactly(
+                new Requirement(JAVA, Level.ADVANCED), new Requirement(SPRING_BOOT, Level.INTERMEDIATE));
+        assertThat(result.notices()).isEmpty();
+    }
+
+    @Test
+    void sendsTheCatalogAndATokenCapWithEveryCall() {
+        model.answers(GOOD_ANSWER);
+
+        interpreter().interpret(GOAL);
+
+        var prompt = model.prompts().getFirst();
+        assertThat(prompt.getOptions().getMaxTokens()).isEqualTo(300);
+        assertThat(prompt.getInstructions())
+                .filteredOn(message -> message.getMessageType() == MessageType.SYSTEM)
+                .singleElement()
+                .satisfies(system -> assertThat(system.getText()).contains("56: Java", "80: Spring Boot"));
+    }
+
+    @Test
+    void retriesOnceWithTheReasonWhenTheAnswerIsNotJson() {
+        model.answers("Sure! Here are some skills: Java, Spring").answers(GOOD_ANSWER);
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.notices()).singleElement().asString()
+                .startsWith("LLM attempt 1 of 2 failed: the answer is not valid JSON");
+        assertThat(model.prompts()).hasSize(2);
+        assertThat(model.prompts().get(1).getUserMessage().getText())
+                .contains("Your previous answer was rejected: the answer is not valid JSON");
+    }
+
+    @Test
+    void fallsBackWhenEveryAnswerNamesOnlyUnknownSkills() {
+        var invented = """
+                {"summary": "x", "skills": [{"skillId": 424242, "level": "EXPERT", "reason": "made up"}]}
+                """;
+        model.answers(invented).answers(invented);
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.goal().requirements())
+                .containsAll(ROLES.get("java-backend").requirements())
+                .contains(new Requirement(KOTLIN, Level.INTERMEDIATE));
+        assertThat(result.notices()).containsExactly(
+                "LLM attempt 1 of 2 failed: none of its skills are in the skill graph.",
+                "LLM attempt 2 of 2 failed: none of its skills are in the skill graph.",
+                "Matched your goal by keywords instead.");
+    }
+
+    @Test
+    void fallsBackWhenTheProviderKeepsFailing() {
+        model.fails(new IllegalStateException("529 overloaded")).fails(new IllegalStateException("529 overloaded"));
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.notices()).first().asString()
+                .isEqualTo("LLM attempt 1 of 2 failed: IllegalStateException: 529 overloaded.");
+        assertThat(model.prompts()).hasSize(2);
+    }
+
+    @Test
+    void retriesWhenTheApiIsOverloaded() {
+        model.fails(overloaded()).answers(GOOD_ANSWER);
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.notices()).singleElement().asString()
+                .isEqualTo("LLM attempt 1 of 2 failed: the Anthropic API answered 529 (Overloaded).");
+    }
+
+    @Test
+    void doesNotRetryWhenTheApiRejectsTheKey() {
+        model.fails(unauthorized());
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.notices()).containsExactly(
+                "LLM attempt 1 of 2 failed: the Anthropic API answered 401 (invalid x-api-key).",
+                "Matched your goal by keywords instead.");
+        assertThat(model.prompts()).hasSize(1);
+    }
+
+    @Test
+    void skipsTheLlmWhenNoApiKeyIsSet() {
+        var result = interpreter(true, "").interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.notices()).containsExactly("No ANTHROPIC_API_KEY is set, so your goal was matched by keywords.");
+        assertThat(model.prompts()).isEmpty();
+    }
+
+    @Test
+    void recoversWhenTheSecondAttemptSucceeds() {
+        model.fails(new IllegalStateException("connection reset")).answers(GOOD_ANSWER);
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.notices()).hasSize(1);
+        assertThat(model.prompts().get(1).getUserMessage().getText()).doesNotContain("rejected");
+    }
+
+    @Test
+    void givesUpOnASlowModelAtTheTimeoutWithoutRetrying() {
+        model.hangsFor(Duration.ofSeconds(5));
+
+        long started = System.nanoTime();
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2));
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.notices()).first().asString().contains("no answer within");
+        assertThat(model.prompts()).hasSize(1);
+    }
+
+    @Test
+    void treatsAnAnswerCutOffAtTheTokenCapAsInvalid() {
+        model.answersTruncated("{\"summary\": \"A Spring backend").answers(GOOD_ANSWER);
+
+        var result = interpreter().interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.notices()).singleElement().asString().contains("hit the 300-token cap");
+    }
+
+    @Test
+    void skipsTheLlmWhenItIsSwitchedOff() {
+        var result = interpreter(false, "test-key").interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.notices()).containsExactly("The LLM is switched off, so your goal was matched by keywords.");
+        assertThat(model.prompts()).isEmpty();
+    }
+
+    @Test
+    void reportsAGoalNeitherSideUnderstands() {
+        model.fails(new IllegalStateException("down")).fails(new IllegalStateException("down"));
+
+        assertThatThrownBy(() -> interpreter().interpret("become a better baker"))
+                .isInstanceOfSatisfying(GoalNotUnderstoodException.class, e -> assertThat(e.notices()).hasSize(3))
+                .hasMessageContaining("become a better baker");
+    }
+
+    private GoalInterpreter interpreter() {
+        return interpreter(true, "test-key");
+    }
+
+    private GoalInterpreter interpreter(boolean enabled, String apiKey) {
+        var properties = new AgentProperties(enabled, Duration.ofMillis(500), 2, 300, 10);
+        var connection = new AnthropicConnectionProperties();
+        connection.setApiKey(apiKey);
+        var mapper = new LlmGoalMapper(ChatClient.builder(model), connection, GRAPH, properties);
+        return new GoalInterpreter(
+                mapper,
+                new GoalDraftValidator(GRAPH, properties),
+                new KeywordGoalMatcher(GRAPH, ROLES),
+                properties,
+                executor);
+    }
+
+    private static UnauthorizedException unauthorized() {
+        return UnauthorizedException.builder()
+                .headers(Headers.builder().build())
+                .body(JsonValue.from(Map.of(
+                        "type", "error",
+                        "error", Map.of("type", "authentication_error", "message", "invalid x-api-key"))))
+                .build();
+    }
+
+    private static OverloadedException overloaded() {
+        return OverloadedException.builder()
+                .statusCode(529)
+                .headers(Headers.builder().build())
+                .body(JsonValue.from(Map.of(
+                        "type", "error",
+                        "error", Map.of("type", "overloaded_error", "message", "Overloaded"))))
+                .build();
+    }
+}
