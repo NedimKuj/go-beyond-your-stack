@@ -26,7 +26,7 @@
                   th:classappend="|verdict--${#strings.toLowerCase(answer.relevance().name())}|"
                   th:text="${answer.relevance().label()}">Useful, not required</span>
         </p>
-        <p class="coach__summary" th:text="${answer.reply()}">Kafka is not in Pathwise's catalog…</p>
+        <div class="coach__summary ask__reply"><th:block th:replace="~{fragments/agent :: text(${answer.reply()})}">Kafka is not in Pathwise's catalog…</th:block></div>
         <p th:if="${answer.subject() != null and answer.provenance().byLlm()}" class="ask__fact">
             <strong>From your path</strong> <span th:text="${answer.subject().detail()}">Docker is on your path…</span>
         </p>
