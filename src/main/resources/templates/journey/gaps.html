@@ -33,6 +33,48 @@
                 </div>
             </div>
 
+            <section class="card card--skip reveal" style="--i: 4" th:unless="${gap.headStarts().isEmpty()}">
+                <header class="card__header">
+                    <span class="skip-icon" aria-hidden="true">⤼</span>
+                    <h2>What you can skip</h2>
+                    <span class="skip-total" th:text="|−${gap.hoursSaved()} h|">−60 h</span>
+                </header>
+                <p class="muted">What you already know carries over. These hours are already off the estimate, and the path
+                    tells you what to skim and where to spend the time.</p>
+                <ul class="skip-list">
+                    <li th:each="headStart, iter : ${gap.headStarts()}" class="skip" th:style="|--i: ${iter.index}|">
+                        <div class="skip__head">
+                            <strong th:text="${headStart.skill().name()}">Java</strong>
+                            <span class="skip__via">
+                                thanks to <strong th:text="${headStart.from().name()}">Kotlin</strong>
+                                <span th:replace="~{fragments/layout :: level(${headStart.fromLevel()})}"></span>
+                            </span>
+                            <span class="badge badge--skip" th:if="${headStart.skipped()}">Skip the step</span>
+                            <span class="skip__hours">
+                                <s th:text="|${headStart.hoursSaved() + headStart.hoursLeft()} h|">120 h</s>
+                                <span aria-hidden="true">→</span>
+                                <strong th:text="|${headStart.hoursLeft()} h|">60 h</strong>
+                            </span>
+                        </div>
+                        <p class="skip__why" th:text="${headStart.why()}">Kotlin runs on the JVM…</p>
+                        <div class="skip__columns">
+                            <div>
+                                <h3 class="skip__label">Skim, you know this</h3>
+                                <ul class="tick-list">
+                                    <li th:each="topic : ${headStart.skip()}" th:text="${topic}">Collections</li>
+                                </ul>
+                            </div>
+                            <div th:unless="${headStart.focus().isEmpty()}">
+                                <h3 class="skip__label skip__label--focus">Spend the time on</h3>
+                                <ul class="focus-list">
+                                    <li th:each="topic : ${headStart.focus()}" th:text="${topic}">Records</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
             <section class="card reveal" style="--i: 4">
                 <header class="card__header">
                     <h2>What stands between you and the goal</h2>
@@ -51,6 +93,9 @@
                             <strong class="gap__name" th:text="${item.skill().name()}">Spring Boot</strong>
                             <span class="badge" th:classappend="|badge--${#strings.toLowerCase(item.reason())}|"
                                   th:text="${#strings.capitalize(#strings.toLowerCase(item.reason()))}">Goal</span>
+                            <span class="head-start-chip" th:if="${item.headStart()}"
+                                  th:title="${item.headStart().why()}"
+                                  th:text="|⤼ −${item.headStart().hoursSaved()} h via ${item.headStart().from().name()}|">⤼ −60 h via Kotlin</span>
                             <form class="gap__remove" method="post"
                                   th:action="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}"
                                   th:hx-post="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}">

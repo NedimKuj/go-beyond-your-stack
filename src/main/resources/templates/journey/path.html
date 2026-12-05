@@ -57,6 +57,9 @@
                                 <span class="badge badge--next" th:if="${entry.next()}">Up next</span>
                                 <span class="badge" th:classappend="|badge--${#strings.toLowerCase(entry.step().reason())}|"
                                       th:text="${#strings.capitalize(#strings.toLowerCase(entry.step().reason()))}">Goal</span>
+                                <span class="head-start-chip" th:if="${entry.step().headStart()}"
+                                      th:title="${entry.step().headStart().why()}"
+                                      th:text="|⤼ −${entry.step().headStart().hoursSaved()} h via ${entry.step().headStart().from().name()}|">⤼ −60 h via Kotlin</span>
                             </div>
                             <div class="timeline__meta">
                                 <span th:replace="~{fragments/layout :: pips(${entry.step().fromLevel()}, ${entry.step().targetLevel()})}"></span>
@@ -66,6 +69,10 @@
                                     · <span th:text="|${entry.step().estimatedHours()} h|">60 h</span>
                                 </span>
                             </div>
+                            <p class="timeline__focus small" th:if="${entry.step().headStart() != null and !entry.step().isDone()}">
+                                <span class="muted">Focus on</span>
+                                <span th:each="topic : ${entry.step().headStart().focus()}" class="mini-chip" th:text="${topic}">Records</span>
+                            </p>
                             <p class="muted small" th:if="${entry.locked()}"
                                th:text="|Unlocks after ${#strings.listJoin(entry.blockedBy(), ', ')}|">Unlocks after Java</p>
                             <p class="muted small" th:if="${entry.step().isDone()}"
