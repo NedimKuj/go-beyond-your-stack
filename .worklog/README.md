@@ -54,7 +54,7 @@ Copy the block below once per decision.
 - **Choice:** Java.
 - **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
 - **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
-- **Commits:** `3f8b736`, `97cf61e`
+- **Commits:** `0489b67`
 - **Looking back:** _to fill in at the end_
 
 ### D1. Title of the decision
@@ -78,7 +78,7 @@ Copy the block below once per decision.
 - **Choice:** Java 21, Spring Boot 4.2 (current release), Maven with the wrapper committed.
 - **Why:** Java 21 already has records, sealed types, pattern matching and virtual threads, which is all the language I need, and every tool supports it. Maven is the most common Java build and keeps Kotlin out of the repo, which a Gradle Kotlin DSL would bring back in. Boot 4.2 is current and lines up with Spring AI 2.x for the LLM step. Trade-off: Maven XML is verbose, and Boot 4 is new enough that some older examples online no longer apply.
 - **Agent's role:** the agent proposed the versions and build tool and generated the skeleton. Its first test injected `RestClient.Builder`, which Boot 4 no longer auto-configures without the restclient starter; it switched to Boot 4's `MockMvcTester` with AssertJ, which reads more idiomatically anyway.
-- **Commits:** `97cf61e`
+- **Commits:** `d902f0a`
 - **Looking back:** _to fill in at the end_
 
 ### D3. Name the project Pathwise
@@ -90,7 +90,7 @@ Copy the block below once per decision.
 - **Choice:** Pathwise, package `com.nedkuj.pathwise`.
 - **Why:** it says what the service does (a path, chosen wisely) without the gamified tone of LvlUp, and it reads well as a video title. Trade-off: none worth noting.
 - **Agent's role:** the agent suggested SkillPath and Pathwise as alternatives to my LvlUp idea; I picked Pathwise and the package, and it renamed the skeleton.
-- **Commits:** filled in as I go
+- **Commits:** `0a266e9`
 - **Looking back:** _to fill in at the end_
 
 ### D4. REST API first, with a Thymeleaf and htmx demo UI on top
@@ -102,7 +102,7 @@ Copy the block below once per decision.
 - **Choice:** a JSON REST API under `/api` for every capability, plus a modern, animated demo UI built with Thymeleaf, htmx and hand-written CSS.
 - **Why:** the API keeps the domain testable and demoable on its own, and Thymeleaf with htmx keeps the UI inside the Java codebase instead of adding a second stack to judge. Trade-off: fewer ready-made UI components than React, so the polish has to come from CSS.
 - **Agent's role:** I set the bar for the UI (fully styled and animated, not a minimal page) and picked Thymeleaf with htmx to stay Java-first; the agent builds the API first so the UI can follow.
-- **Commits:** filled in as I go
+- **Commits:** `27e6cf6`
 - **Looking back:** _to fill in at the end_
 
 ### D5. Our own levels, hours and prerequisites, layered on the kit's skill graph
@@ -114,7 +114,7 @@ Copy the block below once per decision.
 - **Choice:** a catalog file (`catalog/skill-catalog.json`) with base hours and prerequisites for all 100 skills, read together with the untouched `skills.json` into one immutable `SkillGraph`, checked for unknown ids and cycles at startup. Five levels, `NONE` to `EXPERT`, with cumulative effort of 0, 1, 3, 6 and 10 times a skill's base hours. Working towards `ADVANCED` or `EXPERT` needs prerequisites at `INTERMEDIATE`, lower levels need them at `BEGINNER`. Estimates shrink by 10% from 2 years of experience and 20% from 5.
 - **Why:** deterministic data makes the four core capabilities testable and keeps working when the LLM is down. Categories as prerequisites would give nonsense such as "learn Android before Kotlin". Trade-off: the hours are my estimates, not measured, and the catalog has to be kept in step with the graph.
 - **Agent's role:** the agent drafted hours and prerequisites for every skill and the loader's startup checks; the numbers are open for my review.
-- **Commits:** filled in as I go
+- **Commits:** `e5564c7`, `c54e665`
 - **Looking back:** _to fill in at the end_
 
 ### D6. Goals as a sealed type, resolved through hand-made role templates
@@ -126,7 +126,7 @@ Copy the block below once per decision.
 - **Choice:** `sealed interface Goal permits RoleGoal, StackGoal, ProjectGoal`, read from JSON by a `type` field and resolved with a pattern-matching `switch`. Nine role templates (`catalog/role-templates.json`) list the skills and levels each role needs.
 - **Why:** the compiler checks every `switch` covers all goal kinds, with no nullable fields. The templates make goals work without an LLM and become the fallback when the LLM step maps free text to skills. Trade-off: nine roles only cover the common cases; the project goal lets people list skills by hand for the rest.
 - **Agent's role:** the agent drafted the role templates and the sealed hierarchy.
-- **Commits:** filled in as I go
+- **Commits:** `0610856`
 - **Looking back:** _to fill in at the end_
 
 ### D7. Keep profiles and paths in memory behind repository interfaces
@@ -138,7 +138,7 @@ Copy the block below once per decision.
 - **Choice:** in-memory stores behind `ProfileRepository`-style interfaces named like Spring Data's (`save`, `findById`, `findAll`).
 - **Why:** the domain stays plain records with no entity mapping, tests run fast, and the demo has nothing to set up. Trade-off: data is gone on restart; a JDBC store can replace the interface later without touching the services.
 - **Agent's role:** the agent proposed this to keep day 1 on the capabilities; it is the first thing to revisit if time allows.
-- **Commits:** filled in as I go
+- **Commits:** `27e6cf6`
 - **Looking back:** _to fill in at the end_
 
 ### D8. Progress raises the profile, and every profile change replans the path
@@ -150,7 +150,7 @@ Copy the block below once per decision.
 - **Choice:** finishing a step raises that skill on the profile. Any profile change publishes a `ProfileChangedEvent`; the path service replans, keeps done steps, and records a `PathChange` (steps added, dropped or retargeted, hours and weeks before and after). Steps can't be finished before their prerequisites (409).
 - **Why:** the profile stays the single source of truth, so the gap, the path and the progress never disagree. The event keeps the profile package free of path code. Trade-off: a step done out of order has to wait; the person can raise the skill on the profile instead.
 - **Agent's role:** the agent proposed the event-based replan to avoid a dependency cycle between the two services.
-- **Commits:** filled in as I go
+- **Commits:** `3a45207`
 - **Looking back:** _to fill in at the end_
 
 ---
