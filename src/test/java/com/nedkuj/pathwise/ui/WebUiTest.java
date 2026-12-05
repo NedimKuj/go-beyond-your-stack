@@ -301,6 +301,18 @@ class WebUiTest {
     }
 
     @Test
+    void aGarbledMissedWeekPlanIsRefusedWithAToast() {
+        var id = createSample();
+        var before = todoIds(id);
+
+        var applied = mvc.post().uri("/profiles/{id}/recovery/apply", id).param("lower", "java:EXPERT").exchange();
+
+        assertThat(applied).hasStatus(HttpStatus.FOUND);
+        assertThat(toast(applied).title()).isEqualTo("Plan not applied");
+        assertThat(todoIds(id)).isEqualTo(before);
+    }
+
+    @Test
     void unknownProfileRendersAnHtmlPage() {
         assertThat(mvc.get().uri("/profiles/{id}", UUID.randomUUID()))
                 .hasStatus(HttpStatus.NOT_FOUND)
