@@ -63,6 +63,10 @@ public record Profile(
         return new Profile(id, name, yearsOfExperience, skills, newGoal, GoalAdjustments.none(), hoursPerWeek);
     }
 
+    public Profile withHoursPerWeek(int newHoursPerWeek) {
+        return new Profile(id, name, yearsOfExperience, skills, goal, adjustments, newHoursPerWeek);
+    }
+
     public Profile withAdjustments(GoalAdjustments newAdjustments) {
         return new Profile(id, name, yearsOfExperience, skills, goal, newAdjustments, hoursPerWeek);
     }

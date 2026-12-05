@@ -50,3 +50,13 @@ CREATE TABLE IF NOT EXISTS path_step_prerequisite (
     PRIMARY KEY (plan_id, position, prerequisite_position),
     FOREIGN KEY (plan_id, position) REFERENCES path_step (plan_id, position) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS daily_routine (
+    id                UUID PRIMARY KEY,
+    profile_id        UUID NOT NULL UNIQUE REFERENCES profile (id) ON DELETE CASCADE,
+    minutes_per_day   INT  NOT NULL,
+    step_skill_id     INT  NOT NULL,
+    minutes_into_step INT  NOT NULL,
+    last_session_on   DATE,
+    sessions_done     INT  NOT NULL
+);
