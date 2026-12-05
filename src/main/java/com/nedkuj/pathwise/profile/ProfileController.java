@@ -60,4 +60,10 @@ class ProfileController {
     Profile removeGoalSkill(@PathVariable UUID id, @PathVariable int skillId) {
         return profiles.removeGoalSkill(id, skillId);
     }
+
+    /** Takes back the removal of a skill that came with the goal. */
+    @PostMapping("/{id}/goal/skills/{skillId}/restore")
+    Profile restoreGoalSkill(@PathVariable UUID id, @PathVariable int skillId) {
+        return profiles.restoreGoalSkill(id, skillId);
+    }
 }

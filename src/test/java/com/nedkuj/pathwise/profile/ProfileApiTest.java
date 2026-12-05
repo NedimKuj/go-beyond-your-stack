@@ -108,6 +108,13 @@ class ProfileApiTest {
                 .extractingPath("$.adjustments.removed")
                 .asArray()
                 .containsExactly(71);
+
+        assertThat(mvc.post().uri(location + "/goal/skills/71/restore"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.adjustments.removed")
+                .asArray()
+                .isEmpty();
     }
 
     @Test
