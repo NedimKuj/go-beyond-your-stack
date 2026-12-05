@@ -61,16 +61,16 @@ public class GoalInterpreter {
         var outcome = llm.ask(new GoalMappingTask(instructions, goalText, validator), drill);
         return switch (outcome) {
             case LlmOutcome.Answered<SkillSelection> answered -> result(goalText, outcome.provenance(), answered.value());
-            case LlmOutcome.FellBack<SkillSelection> fellBack -> {
-                var fromKeywords = fallback.match(goalText);
-                if (fromKeywords.isEmpty()) {
-                    count(AnswerSource.FALLBACK, fellBack.reason(), "not_understood");
-                    log.info("Goal not understood by LLM or keywords ({}): {}", fellBack.reason(), fellBack.notices());
-                    throw new GoalNotUnderstoodException(goalText, fellBack.notices());
-                }
-                yield result(goalText, outcome.provenance(), fromKeywords.get());
-            }
+            case LlmOutcome.FellBack<SkillSelection> fellBack -> fallback.match(goalText)
+                    .map(selection -> result(goalText, outcome.provenance(), selection))
+                    .orElseThrow(() -> notUnderstood(goalText, fellBack));
         };
+    }
+
+    private GoalNotUnderstoodException notUnderstood(String goalText, LlmOutcome.FellBack<SkillSelection> fellBack) {
+        count(AnswerSource.FALLBACK, fellBack.reason(), "not_understood");
+        log.info("Goal not understood by LLM or keywords ({}): {}", fellBack.reason(), fellBack.notices());
+        return new GoalNotUnderstoodException(goalText, fellBack.notices());
     }
 
     private GoalInterpretation result(String text, Provenance provenance, SkillSelection selection) {
