@@ -32,6 +32,8 @@
     --amber: #fbbf24;
     --red: #f87171;
     --gradient: linear-gradient(120deg, var(--violet), var(--cyan) 55%, var(--pink));
+    /* Starts and ends on the same colour, so a 200%-wide copy can slide by a full width with no seam. */
+    --gradient-loop: linear-gradient(90deg, var(--violet), var(--cyan), var(--pink), var(--violet));
     --radius: 18px;
     --radius-small: 10px;
     --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -130,7 +132,7 @@ a:hover {
 }
 
 .gradient-text {
-    background: var(--gradient);
+    background: var(--gradient-loop);
     background-size: 200% auto;
     -webkit-background-clip: text;
     background-clip: text;
@@ -340,8 +342,8 @@ a:hover {
 
 .button--glow {
     border-color: transparent;
-    background: linear-gradient(120deg, #7c3aed, #0891b2 60%, #db2777);
-    background-size: 180% 100%;
+    background: linear-gradient(90deg, #7c3aed, #0891b2, #db2777, #7c3aed);
+    background-size: 200% 100%;
     box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     animation: shimmer 10s linear infinite;
 }
