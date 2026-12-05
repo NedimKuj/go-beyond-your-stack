@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Where to learn a skill: a fold-out list of curated links. Called with resources (List<LearningResource>). */-->
+<details th:fragment="learn(resources)" class="learn" th:unless="${resources.isEmpty()}">
+    <summary class="learn__toggle">
+        <span class="learn__icon" aria-hidden="true">📚</span>
+        Where to learn
+        <span class="learn__count" th:text="${resources.size()}">3</span>
+    </summary>
+    <ul class="learn__list">
+        <li th:each="resource : ${resources}" class="learn__item">
+            <a class="learn__link" th:href="${resource.url()}" target="_blank" rel="noopener" hx-boost="false">
+                <span class="kind" th:classappend="|kind--${#strings.toLowerCase(resource.kind())}|"
+                      th:text="${#strings.toLowerCase(resource.kind())}">docs</span>
+                <span class="learn__title" th:text="${resource.title()}">Learn Java</span>
+                <span class="learn__meta">
+                    <span th:text="${resource.provider()}">Dev.java</span>
+                    <span class="learn__free" th:if="${resource.free()}">free</span>
+                    <span class="learn__paid" th:unless="${resource.free()}">paid</span>
+                </span>
+                <span class="learn__arrow" aria-hidden="true">↗</span>
+            </a>
+        </li>
+    </ul>
+</details>
+</body>
+</html>

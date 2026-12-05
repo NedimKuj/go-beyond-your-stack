@@ -12,6 +12,8 @@ import com.nedkuj.pathwise.path.StepNotFoundException;
 import com.nedkuj.pathwise.profile.Profile;
 import com.nedkuj.pathwise.profile.ProfileRequest;
 import com.nedkuj.pathwise.profile.ProfileService;
+import com.nedkuj.pathwise.resource.LearningResource;
+import com.nedkuj.pathwise.resource.ResourceCatalog;
 import com.nedkuj.pathwise.skill.Level;
 import com.nedkuj.pathwise.skill.SkillGraph;
 import com.nedkuj.pathwise.skill.SkillRef;
@@ -50,6 +52,7 @@ class JourneyController {
     private final GoalLabels goalLabels;
     private final SkillGraph graph;
     private final SkillOptions skillOptions;
+    private final ResourceCatalog resources;
     private final Clock clock;
 
     JourneyController(
@@ -60,6 +63,7 @@ class JourneyController {
             GoalLabels goalLabels,
             SkillGraph graph,
             SkillOptions skillOptions,
+            ResourceCatalog resources,
             Clock clock) {
         this.profiles = profiles;
         this.gaps = gaps;
@@ -68,6 +72,7 @@ class JourneyController {
         this.goalLabels = goalLabels;
         this.graph = graph;
         this.skillOptions = skillOptions;
+        this.resources = resources;
         this.clock = clock;
     }
 
@@ -119,7 +124,9 @@ class JourneyController {
     }
 
     @GetMapping("/progress")
-    String progress(Model model) {
+    String progress(@PathVariable UUID id, Model model) {
+        var next = paths.progress(id).nextStep();
+        model.addAttribute("nextResources", next == null ? List.of() : resources.forSkill(next.skill().id()));
         return page(model, JourneyStep.PROGRESS);
     }
 
@@ -178,7 +185,7 @@ class JourneyController {
         return "redirect:/profiles/" + id + pagePath;
     }
 
-    private static List<TimelineStep> timeline(List<PathStep> steps) {
+    private List<TimelineStep> timeline(List<PathStep> steps) {
         Set<Integer> pending = steps.stream()
                 .filter(step -> !step.isDone())
                 .map(step -> step.skill().id())
@@ -193,7 +200,8 @@ class JourneyController {
                                     .filter(prerequisite -> pending.contains(prerequisite.id()))
                                     .map(Prerequisite::name)
                                     .toList();
-                    return new TimelineStep(i + 1, step, next.filter(step::equals).isPresent(), blockedBy);
+                    return new TimelineStep(i + 1, step, next.filter(step::equals).isPresent(), blockedBy,
+                            resources.forSkill(step.skill().id()));
                 })
                 .toList();
     }
@@ -210,11 +218,14 @@ class JourneyController {
      * A path step as the timeline shows it.
      *
      * @param blockedBy names of prerequisites still to do; the step can't be marked done until empty
+     * @param resources where to learn the step's skill
      */
-    record TimelineStep(int number, PathStep step, boolean next, List<String> blockedBy) {
+    record TimelineStep(
+            int number, PathStep step, boolean next, List<String> blockedBy, List<LearningResource> resources) {
 
         TimelineStep {
             blockedBy = List.copyOf(blockedBy);
+            resources = List.copyOf(resources);
         }
 
         public boolean locked() {

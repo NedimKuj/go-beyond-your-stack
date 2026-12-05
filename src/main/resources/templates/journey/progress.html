@@ -69,6 +69,7 @@
                         <button class="button button--glow" type="submit">Mark done <span aria-hidden="true">✓</span></button>
                     </form>
                 </div>
+                <details th:replace="~{fragments/learn :: learn(${nextResources})}"></details>
             </section>
 
             <section th:replace="~{fragments/change :: change(${progress.lastChange()})}"></section>
