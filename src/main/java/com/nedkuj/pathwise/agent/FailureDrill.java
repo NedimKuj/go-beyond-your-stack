@@ -8,15 +8,15 @@ package com.nedkuj.pathwise.agent;
  */
 public enum FailureDrill {
     /** No drill: call the LLM for real. */
-    NONE("No drill: call Claude"),
+    NONE("No drill: ask the AI coach"),
     /** The model hangs past the timeout. */
     TIMEOUT("Model too slow (timeout)"),
     /** The provider rejects the API key with 401. */
     BAD_KEY("API key rejected (401)"),
     /** The main model is overloaded (529) on every attempt; a backup model, if set, is asked for real. */
-    OVERLOADED("Provider overloaded (529)"),
+    OVERLOADED("Main model overloaded (529)"),
     /** Both Claude models are overloaded (529), so Gemini, if its key is set, is asked for real. */
-    CLAUDE_DOWN("Both Claude models overloaded (529)"),
+    CLAUDE_DOWN("Main provider overloaded (529)"),
     /** Every model, the backups included, is overloaded (529), so the built-in rules answer. */
     ALL_MODELS_OVERLOADED("Every model overloaded (529)"),
     /** The model answers in prose instead of JSON. */

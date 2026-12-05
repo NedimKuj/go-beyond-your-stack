@@ -56,7 +56,7 @@
         </form>
     </div>
 
-    <p th:unless="${recovery}" class="muted">Lost some time? Instead of a later finish, Claude proposes what to drop
+    <p th:unless="${recovery}" class="muted">Lost some time? Instead of a later finish, the AI coach proposes what to drop
         or aim lower on to win the hours back. Nothing changes until you accept.</p>
     <form class="coach__form recovery__form" method="post"
           th:action="@{/profiles/{id}/recovery(id=${profile.id()})}"
