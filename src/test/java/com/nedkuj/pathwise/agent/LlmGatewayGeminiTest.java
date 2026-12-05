@@ -7,7 +7,6 @@ import static com.nedkuj.pathwise.agent.ProviderErrors.unauthorized;
 import static com.nedkuj.pathwise.agent.WordTask.GOOD;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
@@ -136,7 +135,6 @@ class LlmGatewayGeminiTest {
 
     private LlmGateway gateway(String anthropicKey) {
         return TestGateways.gateway(claude, gemini, executor, AgentPropertiesFixture.properties(true, true, BACKUP),
-                anthropicKey, new MutableClock(), new SimpleMeterRegistry(), event -> {
-                });
+                anthropicKey);
     }
 }
