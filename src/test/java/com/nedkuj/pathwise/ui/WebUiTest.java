@@ -1,0 +1,148 @@
+package com.nedkuj.pathwise.ui;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.nedkuj.pathwise.path.LearningPathService;
+import com.nedkuj.pathwise.path.PathStep;
+import java.util.UUID;
+import org.assertj.core.api.AbstractStringAssert;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class WebUiTest {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Autowired
+    private LearningPathService paths;
+
+    @Test
+    void sampleProfileShowsUpOnTheHomePage() {
+        createSample();
+
+        assertThat(mvc.get().uri("/"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("Sam (sample)", "Java backend developer");
+    }
+
+    @Test
+    void everyJourneyPageRendersWithTheAiCoachSlot() {
+        var id = createSample();
+
+        page(id, "").contains("Skills you have", "id=\"ai-coach\"");
+        page(id, "/gaps").contains("Skills to learn", "Spring Boot", "id=\"ai-coach\"");
+        page(id, "/path").contains("Your path", "Up next", "id=\"ai-coach\"");
+        page(id, "/progress").contains("Where you stand", "Mark done", "id=\"ai-coach\"");
+        page(id, "/edit").contains("Save and replan", "Sam (sample)");
+    }
+
+    @Test
+    void createsAProfileFromTheForm() {
+        var result = mvc.post().uri("/profiles")
+                .param("name", "Lea")
+                .param("yearsOfExperience", "2")
+                .param("hoursPerWeek", "6")
+                .param("skillIds", "56")
+                .param("skillLevels", "BEGINNER")
+                .param("skillYears", "1")
+                .param("goalKind", "STACK")
+                .param("stackSkillId", "80")
+                .param("stackLevel", "INTERMEDIATE")
+                .exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND);
+        page(idFrom(result), "").contains("Lea", "Spring Boot at intermediate level");
+    }
+
+    @Test
+    void showsValidationErrorsInTheForm() {
+        assertThat(mvc.post().uri("/profiles")
+                        .param("name", " ")
+                        .param("yearsOfExperience", "2")
+                        .param("hoursPerWeek", "6")
+                        .param("goalKind", "ROLE"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("Finish describing your goal", "must not be blank");
+    }
+
+    @Test
+    void markingTheNextStepDoneMovesProgressOn() {
+        var id = createSample();
+        PathStep next = paths.progress(id).nextStep();
+
+        var result = mvc.post()
+                .uri("/profiles/{id}/steps/{skill}/complete", id, next.skill().id())
+                .param("returnTo", "PROGRESS")
+                .exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/progress");
+        assertThat(toast(result).tone()).isEqualTo(Toast.Tone.SUCCESS);
+        assertThat(paths.progress(id).completedSteps()).isEqualTo(1);
+    }
+
+    @Test
+    void stepWithOpenPrerequisitesIsRefusedWithANotice() {
+        var id = createSample();
+        var locked = paths.path(id).steps().stream()
+                .filter(step -> !step.prerequisites().isEmpty())
+                .findFirst()
+                .orElseThrow();
+
+        var result = mvc.post().uri("/profiles/{id}/steps/{skill}/complete", id, locked.skill().id()).exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND);
+        assertThat(toast(result).tone()).isEqualTo(Toast.Tone.ERROR);
+        assertThat(paths.progress(id).completedSteps()).isZero();
+    }
+
+    @Test
+    void addingAGoalSkillReportsTheReplan() {
+        var id = createSample();
+
+        var result = mvc.post().uri("/profiles/{id}/goal/skills", id)
+                .param("skillId", "238")
+                .param("level", "INTERMEDIATE")
+                .exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
+        assertThat(toast(result).title()).contains("Added RabbitMQ to the goal");
+        assertThat(toast(result).message()).contains("+1 step");
+    }
+
+    @Test
+    void unknownProfileRendersAnHtmlPage() {
+        assertThat(mvc.get().uri("/profiles/{id}", UUID.randomUUID()))
+                .hasStatus(HttpStatus.NOT_FOUND)
+                .bodyText()
+                .contains("Off the path");
+    }
+
+    private UUID createSample() {
+        var result = mvc.post().uri("/profiles/sample").exchange();
+        assertThat(result).hasStatus(HttpStatus.FOUND);
+        return idFrom(result);
+    }
+
+    private AbstractStringAssert<?> page(UUID id, String path) {
+        return assertThat(mvc.get().uri("/profiles/" + id + path)).hasStatusOk().bodyText();
+    }
+
+    private static UUID idFrom(MvcTestResult result) {
+        var location = result.getResponse().getRedirectedUrl();
+        return UUID.fromString(location.substring(location.lastIndexOf('/') + 1));
+    }
+
+    private static Toast toast(MvcTestResult result) {
+        return (Toast) result.getMvcResult().getFlashMap().get("toast");
+    }
+}
