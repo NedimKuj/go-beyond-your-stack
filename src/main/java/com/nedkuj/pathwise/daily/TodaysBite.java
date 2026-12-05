@@ -1,7 +1,6 @@
 package com.nedkuj.pathwise.daily;
 
 import com.nedkuj.pathwise.path.PathStep;
-import com.nedkuj.pathwise.resource.LearningResource;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -11,8 +10,8 @@ import java.util.UUID;
  * @param step the step the session belongs to, or {@code null} once the path is finished
  * @param session which session of the step this is, counted from 1
  * @param sessionsInStep how many sessions of {@code minutesPerDay} the step takes in all
- * @param focus what to do in this session, in one sentence; {@code null} once the path is finished
- * @param resource where to do it, or {@code null} when the catalog has nothing for the skill
+ * @param activity the page to open and the task to do; {@code null} once the path is finished
+ * @param basicsSkipped lessons of the step's plan left out because a skill you know covers them
  * @param doneToday whether a session was already logged today
  * @param missedWorkdays workdays without a session since the last one; never counted against you
  * @param message a friendly line on where you stand, with no catch-up asked for
@@ -26,8 +25,8 @@ public record TodaysBite(
         PathStep step,
         int session,
         int sessionsInStep,
-        String focus,
-        LearningResource resource,
+        BiteActivity activity,
+        int basicsSkipped,
         boolean doneToday,
         int missedWorkdays,
         String message,

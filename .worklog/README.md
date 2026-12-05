@@ -187,9 +187,9 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **When:** day 1
 - **Area:** extension
 - **Context:** the brief's daily-habit idea: a path that fits into a short slot each workday, and still works after a missed day.
-- **Options considered:** a calendar of dated sessions that falls behind when you skip; a streak counter; a running budget of minutes on the current step.
-- **Choice:** a `DailyRoutine` per profile (minutes a day, minutes into the current step, last session date). `GET /today` cuts the next step into sessions of that size and says what to do (head-start focus topics first, then a curated resource, a wrap-up last); `POST /today/done` adds the minutes and marks the step done when they are in. Workdays only. Starting it sets the weekly hours, so the path replans to match. A missed day is counted only to say "welcome back": the next bite stays the same size and the finish date moves.
-- **Why:** nothing to fall behind on means nothing to feel guilty about, and the step and profile stay the single truth (D8). Trade-off: the session plan is generic rather than a real syllabus.
+- **Options considered:** a calendar of dated sessions that falls behind when you skip; a streak counter; a running budget of minutes on the current step. For what each bite says: a rotating course link (first try; I found it vague) or an ordered lesson plan.
+- **Choice:** a `DailyRoutine` per profile (minutes a day, minutes into the current step, last session date). `GET /today` gives one specific page and one task: the next chapter of the skill's lesson plan (`catalog/lessons.json`, 17 skills, 209 checked links; long chapters split into parts, basics skipped with a head start), then a project to build; skills with no plan fall back to their first resource. `POST /today/done` moves on one session and marks the step done after its last. Workdays only. Starting it sets the weekly hours, so the path replans to match. A missed day is counted only to say "welcome back": the next bite stays the same size and the finish date moves.
+- **Why:** nothing to fall behind on means nothing to feel guilty about, and the step and profile stay the single truth (D8). Trade-off: a plan can need more sessions than the step's estimate, so Today's finish date can be later than the path's; plans cover 17 skills, not 100.
 - **Agent's role:** the agent designed the session model and the tone of the messages from my brief.
 - **Commits:** _after merge_
 - **Looking back:** _to fill in at the end_
