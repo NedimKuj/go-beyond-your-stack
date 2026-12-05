@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gap analysis')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section th:replace="~{fragments/journey :: hero}"></section>
+    <div class="journey-grid">
+        <div id="journey-main" class="journey-main" hx-target="#journey-main" hx-select="#journey-main"
+             hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+
+            <div class="tiles">
+                <div class="tile reveal" style="--i: 0">
+                    <span class="tile__label">Skills to learn</span>
+                    <strong class="tile__value" th:text="${gap.missing().size()}">7</strong>
+                    <span class="tile__unit">gaps, prerequisites included</span>
+                </div>
+                <div class="tile reveal" style="--i: 1">
+                    <span class="tile__label">Estimated effort</span>
+                    <strong class="tile__value" th:text="${gap.totalHours()}">320</strong>
+                    <span class="tile__unit">hours</span>
+                </div>
+                <div class="tile reveal" style="--i: 2">
+                    <span class="tile__label">At your pace</span>
+                    <strong class="tile__value" th:text="${gapWeeks}">40</strong>
+                    <span class="tile__unit" th:text="|weeks at ${profile.hoursPerWeek()} h a week|">weeks</span>
+                </div>
+                <div class="tile tile--good reveal" style="--i: 3">
+                    <span class="tile__label">Already covered</span>
+                    <strong class="tile__value" th:text="${gap.covered().size()}">2</strong>
+                    <span class="tile__unit">skills at the level needed</span>
+                </div>
+            </div>
+
+            <section class="card reveal" style="--i: 4">
+                <header class="card__header">
+                    <h2>What stands between you and the goal</h2>
+                    <span class="legend">
+                        <span class="pip pip--have"></span> have
+                        <span class="pip pip--target"></span> to reach
+                    </span>
+                </header>
+                <div th:if="${gap.missing().isEmpty()}" class="empty">
+                    <span class="empty__icon" aria-hidden="true">✓</span>
+                    <p>No gaps: you already have every skill this goal needs.</p>
+                </div>
+                <ol class="gap-list">
+                    <li th:each="item, iter : ${gap.missing()}" class="gap" th:style="|--i: ${iter.index}|">
+                        <div class="gap__head">
+                            <strong class="gap__name" th:text="${item.skill().name()}">Spring Boot</strong>
+                            <span class="badge" th:classappend="|badge--${#strings.toLowerCase(item.reason())}|"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(item.reason()))}">Goal</span>
+                            <form class="gap__remove" method="post"
+                                  th:action="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}"
+                                  th:hx-post="@{/profiles/{id}/goal/skills/{skill}/remove(id=${profile.id()},skill=${item.skill().id()})}">
+                                <button class="icon-button" type="submit"
+                                        th:attr="aria-label=|Remove ${item.skill().name()} from the goal|"
+                                        th:title="|Remove ${item.skill().name()} from the goal|">×</button>
+                            </form>
+                        </div>
+                        <div class="gap__levels">
+                            <span th:replace="~{fragments/layout :: pips(${item.currentLevel()}, ${item.targetLevel()})}"></span>
+                            <span class="muted">
+                                <span th:text="${#strings.toLowerCase(item.currentLevel())}">none</span> →
+                                <strong th:text="${#strings.toLowerCase(item.targetLevel())}">advanced</strong>
+                            </span>
+                        </div>
+                        <div class="gap__hours">
+                            <span class="bar bar--hours">
+                                <span class="bar__fill" th:style="|--w: ${item.estimatedHours() * 100 / maxHours}%|"></span>
+                            </span>
+                            <span class="gap__hours-label" th:text="|${item.estimatedHours()} h|">60 h</span>
+                        </div>
+                        <p class="gap__prereqs muted" th:unless="${item.prerequisites().isEmpty()}">
+                            After
+                            <span th:each="prerequisite, p : ${item.prerequisites()}">
+                                <span class="mini-chip" th:text="${prerequisite.name()}">Java</span>
+                            </span>
+                        </p>
+                    </li>
+                </ol>
+            </section>
+
+            <div class="split">
+                <section class="card reveal" style="--i: 5">
+                    <header class="card__header"><h2>Already covered</h2></header>
+                    <p th:if="${gap.covered().isEmpty()}" class="muted">Nothing yet. Every skill the goal asks for is still ahead.</p>
+                    <ul class="chips">
+                        <li th:each="covered : ${gap.covered()}" class="chip chip--good">
+                            <span aria-hidden="true">✓</span>
+                            <span th:text="${covered.skill().name()}">Git</span>
+                            <span th:replace="~{fragments/layout :: level(${covered.currentLevel()})}"></span>
+                        </li>
+                    </ul>
+                </section>
+
+                <form class="card card--form reveal" style="--i: 6" method="post"
+                      th:action="@{/profiles/{id}/goal/skills(id=${profile.id()})}"
+                      th:hx-post="@{/profiles/{id}/goal/skills(id=${profile.id()})}">
+                    <header class="card__header"><h2>Add a skill to the goal</h2></header>
+                    <p class="muted">The path replans at once, and shows what changed.</p>
+                    <div class="inline-fields">
+                        <select name="skillId" required aria-label="Skill">
+                            <option value="" disabled selected>Pick a skill…</option>
+                            <optgroup th:each="group : ${skillGroups}" th:label="${group.name()}">
+                                <option th:each="skill : ${group.skills()}" th:value="${skill.id()}" th:text="${skill.name()}">Kafka</option>
+                            </optgroup>
+                        </select>
+                        <select name="level" aria-label="Level">
+                            <option th:each="lv : ${levels}" th:value="${lv}" th:selected="${lv.name() == 'INTERMEDIATE'}"
+                                    th:text="${#strings.capitalize(#strings.toLowerCase(lv))}">Intermediate</option>
+                        </select>
+                        <button class="button" type="submit">Add</button>
+                    </div>
+                </form>
+            </div>
+
+            <a class="button button--glow button--next reveal" style="--i: 7"
+               th:href="@{/profiles/{id}/path(id=${profile.id()})}">Plan the path <span aria-hidden="true">→</span></a>
+        </div>
+        <aside th:replace="~{fragments/journey :: sidebar}"></aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>

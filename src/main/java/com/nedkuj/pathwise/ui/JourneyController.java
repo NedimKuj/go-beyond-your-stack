@@ -1,0 +1,224 @@
+package com.nedkuj.pathwise.ui;
+
+import com.nedkuj.pathwise.gap.GapAnalyzer;
+import com.nedkuj.pathwise.gap.GapItem;
+import com.nedkuj.pathwise.goal.GoalResolver;
+import com.nedkuj.pathwise.goal.Requirement;
+import com.nedkuj.pathwise.path.LearningPathService;
+import com.nedkuj.pathwise.path.PathStep;
+import com.nedkuj.pathwise.path.Prerequisite;
+import com.nedkuj.pathwise.path.PrerequisitesNotDoneException;
+import com.nedkuj.pathwise.path.StepNotFoundException;
+import com.nedkuj.pathwise.profile.Profile;
+import com.nedkuj.pathwise.profile.ProfileRequest;
+import com.nedkuj.pathwise.profile.ProfileService;
+import com.nedkuj.pathwise.skill.Level;
+import com.nedkuj.pathwise.skill.SkillGraph;
+import com.nedkuj.pathwise.skill.SkillRef;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * The four pages of a profile's journey: profile, gap analysis, learning path and progress, plus the
+ * actions that change them. Every action redirects back to a page; htmx swaps in the part that
+ * changed and shows the toast.
+ */
+@Controller
+@RequestMapping("/profiles/{id}")
+class JourneyController {
+
+    private final ProfileService profiles;
+    private final GapAnalyzer gaps;
+    private final LearningPathService paths;
+    private final GoalResolver goalResolver;
+    private final GoalLabels goalLabels;
+    private final SkillGraph graph;
+    private final SkillOptions skillOptions;
+    private final Clock clock;
+
+    JourneyController(
+            ProfileService profiles,
+            GapAnalyzer gaps,
+            LearningPathService paths,
+            GoalResolver goalResolver,
+            GoalLabels goalLabels,
+            SkillGraph graph,
+            SkillOptions skillOptions,
+            Clock clock) {
+        this.profiles = profiles;
+        this.gaps = gaps;
+        this.paths = paths;
+        this.goalResolver = goalResolver;
+        this.goalLabels = goalLabels;
+        this.graph = graph;
+        this.skillOptions = skillOptions;
+        this.clock = clock;
+    }
+
+    @ModelAttribute
+    void header(@PathVariable UUID id, Model model) {
+        var profile = profiles.get(id);
+        model.addAttribute("profile", profile);
+        model.addAttribute("goalTitle", goalLabels.describe(profile.goal()));
+        model.addAttribute("goalKind", goalLabels.kind(profile.goal()));
+        model.addAttribute("progress", paths.progress(id));
+        model.addAttribute("steps", JourneyStep.values());
+    }
+
+    @GetMapping
+    String profile(@ModelAttribute(name = "profile", binding = false) Profile profile, Model model) {
+        var skills = profile.skills().stream()
+                .map(skill -> new SkillRow(graph.get(skill.skillId()).ref(), skill.level(), skill.years()))
+                .sorted(Comparator.comparing(SkillRow::level).reversed().thenComparing(row -> row.skill().name()))
+                .toList();
+        var goalSkills = goalResolver.requirementsFor(profile.goal()).stream()
+                .map(requirement -> new GoalSkill(graph.get(requirement.skillId()).ref(), requirement.level(),
+                        profile.adjustments().isRemoved(requirement.skillId())))
+                .toList();
+        var added = profile.adjustments().added().stream()
+                .map(requirement -> new GoalSkill(graph.get(requirement.skillId()).ref(), requirement.level(), false))
+                .toList();
+        model.addAttribute("skills", skills);
+        model.addAttribute("goalSkills", goalSkills);
+        model.addAttribute("addedSkills", added);
+        return page(model, JourneyStep.PROFILE);
+    }
+
+    @GetMapping("/gaps")
+    String gaps(@ModelAttribute(name = "profile", binding = false) Profile profile, Model model) {
+        var analysis = gaps.analyze(profile);
+        model.addAttribute("gap", analysis);
+        model.addAttribute("maxHours", analysis.missing().stream().mapToInt(GapItem::estimatedHours).max().orElse(1));
+        model.addAttribute("gapWeeks", Math.ceilDiv(analysis.totalHours(), profile.hoursPerWeek()));
+        model.addAttribute("skillGroups", skillOptions.groups());
+        return page(model, JourneyStep.GAPS);
+    }
+
+    @GetMapping("/path")
+    String path(@PathVariable UUID id, Model model) {
+        var path = paths.path(id);
+        model.addAttribute("path", path);
+        model.addAttribute("timeline", timeline(path.steps()));
+        return page(model, JourneyStep.PATH);
+    }
+
+    @GetMapping("/progress")
+    String progress(Model model) {
+        return page(model, JourneyStep.PROGRESS);
+    }
+
+    @PostMapping("/hours")
+    String changeHours(
+            @PathVariable UUID id,
+            @ModelAttribute(name = "profile", binding = false) Profile profile,
+            @RequestParam int hoursPerWeek,
+            RedirectAttributes redirect) {
+        var budget = Math.clamp(hoursPerWeek, 1, 80);
+        var request = new ProfileRequest(
+                profile.name(), profile.yearsOfExperience(), profile.skills(), profile.goal(), budget);
+        return replanned(id, redirect, "", () -> profiles.replace(id, request));
+    }
+
+    @PostMapping("/goal/skills")
+    String addGoalSkill(
+            @PathVariable UUID id, @RequestParam int skillId, @RequestParam Level level, RedirectAttributes redirect) {
+        return replanned(id, redirect, "/gaps", () -> profiles.addGoalSkill(id, new Requirement(skillId, level)));
+    }
+
+    @PostMapping("/goal/skills/{skillId}/remove")
+    String removeGoalSkill(@PathVariable UUID id, @PathVariable int skillId, RedirectAttributes redirect) {
+        return replanned(id, redirect, "/gaps", () -> profiles.removeGoalSkill(id, skillId));
+    }
+
+    @PostMapping("/steps/{skillId}/complete")
+    String completeStep(
+            @PathVariable UUID id,
+            @PathVariable int skillId,
+            @RequestParam(defaultValue = "PATH") JourneyStep returnTo,
+            RedirectAttributes redirect) {
+        try {
+            var report = paths.completeStep(id, skillId);
+            redirect.addFlashAttribute("toast", Toast.success("Step done", report.summary()));
+            redirect.addFlashAttribute("justDone", skillId);
+        } catch (PrerequisitesNotDoneException | StepNotFoundException e) {
+            redirect.addFlashAttribute("toast", Toast.error("Not yet", e.getMessage()));
+        }
+        return "redirect:/profiles/" + id + returnTo.pagePath();
+    }
+
+    private String page(Model model, JourneyStep step) {
+        model.addAttribute("step", step);
+        return "journey/" + step.name().toLowerCase(Locale.ROOT);
+    }
+
+    private String replanned(UUID id, RedirectAttributes redirect, String pagePath, Runnable change) {
+        Instant before = clock.instant();
+        change.run();
+        var lastChange = paths.path(id).lastChange();
+        var toast = lastChange != null && !lastChange.at().isBefore(before)
+                ? Toast.replanned(lastChange)
+                : Toast.info("Saved", "Your path did not need to change.");
+        redirect.addFlashAttribute("toast", toast);
+        return "redirect:/profiles/" + id + pagePath;
+    }
+
+    private static List<TimelineStep> timeline(List<PathStep> steps) {
+        Set<Integer> pending = steps.stream()
+                .filter(step -> !step.isDone())
+                .map(step -> step.skill().id())
+                .collect(Collectors.toSet());
+        var next = steps.stream().filter(step -> !step.isDone()).findFirst();
+        return IntStream.range(0, steps.size())
+                .mapToObj(i -> {
+                    var step = steps.get(i);
+                    var blockedBy = step.isDone()
+                            ? List.<String>of()
+                            : step.prerequisites().stream()
+                                    .filter(prerequisite -> pending.contains(prerequisite.id()))
+                                    .map(Prerequisite::name)
+                                    .toList();
+                    return new TimelineStep(i + 1, step, next.filter(step::equals).isPresent(), blockedBy);
+                })
+                .toList();
+    }
+
+    /** A skill on the profile page, with its name resolved. */
+    record SkillRow(SkillRef skill, Level level, int years) {
+    }
+
+    /** A skill the goal asks for; {@code removed} when the person took it out of the goal. */
+    record GoalSkill(SkillRef skill, Level level, boolean removed) {
+    }
+
+    /**
+     * A path step as the timeline shows it.
+     *
+     * @param blockedBy names of prerequisites still to do; the step can't be marked done until empty
+     */
+    record TimelineStep(int number, PathStep step, boolean next, List<String> blockedBy) {
+
+        TimelineStep {
+            blockedBy = List.copyOf(blockedBy);
+        }
+
+        public boolean locked() {
+            return !blockedBy.isEmpty();
+        }
+    }
+}
