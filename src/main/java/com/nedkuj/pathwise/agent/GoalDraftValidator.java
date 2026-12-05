@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 class GoalDraftValidator {
 
     private static final int MAX_REASON_LENGTH = 160;
+    private static final int MAX_SUMMARY_LENGTH = 240;
 
     private final SkillGraph graph;
     private final AgentProperties properties;
@@ -63,7 +64,7 @@ class GoalDraftValidator {
         }
         var summary = draft.summary() == null || draft.summary().isBlank()
                 ? "Mapped your goal to %d skills.".formatted(skills.size())
-                : draft.summary().strip();
+                : shorten(draft.summary().strip(), MAX_SUMMARY_LENGTH);
         return new SkillSelection(summary, skills, notices);
     }
 
@@ -84,7 +85,11 @@ class GoalDraftValidator {
         if (raw == null || raw.isBlank()) {
             return "Suggested by the LLM";
         }
-        var reason = raw.strip();
-        return reason.length() <= MAX_REASON_LENGTH ? reason : reason.substring(0, MAX_REASON_LENGTH - 1) + "…";
+        return shorten(raw.strip(), MAX_REASON_LENGTH);
+    }
+
+    /** Caps model-written text, so an answer cannot flood the page whatever the goal asked for. */
+    private static String shorten(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max - 1) + "…";
     }
 }
