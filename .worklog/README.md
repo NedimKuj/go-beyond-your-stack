@@ -36,7 +36,7 @@ The first command should list the commits for that decision. The second should s
 | | |
 |---|---|
 | Stack you built in | Java 21, Spring Boot 4.2, Maven |
-| Interface (API, CLI, UI, other) | |
+| Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
 | Coding agent(s) and model(s) | |
 | LLM used in the agent feature | |
 | Extensions built, if any | |
@@ -126,6 +126,18 @@ Copy the block below once per decision.
 - **Choice:** `sealed interface Goal permits RoleGoal, StackGoal, ProjectGoal`, read from JSON by a `type` field and resolved with a pattern-matching `switch`. Nine role templates (`catalog/role-templates.json`) list the skills and levels each role needs.
 - **Why:** the compiler checks every `switch` covers all goal kinds, with no nullable fields. The templates make goals work without an LLM and become the fallback when the LLM step maps free text to skills. Trade-off: nine roles only cover the common cases; the project goal lets people list skills by hand for the rest.
 - **Agent's role:** the agent drafted the role templates and the sealed hierarchy.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
+### D7. Keep profiles and paths in memory behind repository interfaces
+
+- **When:** day 1
+- **Area:** data
+- **Context:** profiles and paths need storing; the spec makes keeping progress across restarts optional.
+- **Options considered:** Spring Data JPA with H2 or PostgreSQL; Spring Data JDBC; `ConcurrentHashMap` stores behind repository interfaces.
+- **Choice:** in-memory stores behind `ProfileRepository`-style interfaces named like Spring Data's (`save`, `findById`, `findAll`).
+- **Why:** the domain stays plain records with no entity mapping, tests run fast, and the demo has nothing to set up. Trade-off: data is gone on restart; a JDBC store can replace the interface later without touching the services.
+- **Agent's role:** the agent proposed this to keep day 1 on the capabilities; it is the first thing to revisit if time allows.
 - **Commits:** filled in as I go
 - **Looking back:** _to fill in at the end_
 
