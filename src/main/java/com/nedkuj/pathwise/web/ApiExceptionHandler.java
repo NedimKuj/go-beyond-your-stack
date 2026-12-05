@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.web;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.agent.quiz.QuizNotFoundException;
+import com.nedkuj.pathwise.agent.recovery.InvalidRecoveryException;
 import com.nedkuj.pathwise.daily.RoutineNotStartedException;
 import com.nedkuj.pathwise.goal.UnknownRoleException;
 import com.nedkuj.pathwise.path.InvalidStepOrderException;
@@ -48,6 +49,13 @@ class ApiExceptionHandler {
     @ExceptionHandler(InvalidStepOrderException.class)
     ProblemDetail invalidOrder(InvalidStepOrderException e) {
         var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid step order", e);
+        problem.setProperty("problems", e.problems());
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidRecoveryException.class)
+    ProblemDetail invalidRecovery(InvalidRecoveryException e) {
+        var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid recovery plan", e);
         problem.setProperty("problems", e.problems());
         return problem;
     }
