@@ -149,7 +149,15 @@ public class LlmGateway {
             return new Unusable<>(FallbackReason.CIRCUIT_OPEN);
         }
 
-        var result = askWithRetry(task, tier, drill, notices);
+        Result<R> result;
+        try {
+            result = askWithRetry(task, tier, drill, notices);
+        } catch (RuntimeException e) {
+            // The breaker must always hear back after tryAcquire, or a half-open breaker waits forever.
+            log.warn("LLM task {} failed unexpectedly", task.name(), e);
+            notices.add("The LLM call failed unexpectedly: %s.".formatted(describe(e)));
+            result = new Unusable<>(FallbackReason.PROVIDER_ERROR);
+        }
         switch (result) {
             case Usable<R> usable -> breaker.recordSuccess();
             // The model answered, just badly: it is up, so the breaker should not trip on it.
