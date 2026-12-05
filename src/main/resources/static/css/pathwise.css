@@ -4364,12 +4364,14 @@ textarea:disabled {
     text-align: center;
 }
 
+/* The sidebar card stays in view on wide screens, so the floating button only shows once the sidebar
+   drops below the step, on narrow screens. */
 .ask-fab {
+    display: none;
     position: fixed;
     right: 24px;
     bottom: 24px;
     z-index: 40;
-    display: inline-flex;
     align-items: center;
     gap: 10px;
     padding: 12px 18px;
@@ -4388,6 +4390,12 @@ textarea:disabled {
 .ask-fab:hover {
     transform: translateY(-3px);
     border-color: rgba(244, 114, 182, 0.75);
+}
+
+@media (max-width: 1000px) {
+    .ask-fab {
+        display: inline-flex;
+    }
 }
 
 .palette {
