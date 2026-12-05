@@ -186,7 +186,7 @@ Copy the block below once per decision.
 - **Choice:** a hand-written breaker (3 goals in a row that fail to reach the model pause it for 60 s, then one trial call). A `FailureDrill` (timeout, 401, 529, prose, invented skills) replaces the provider call when `pathwise.agent.drills` is on (demo profile), so the real timeout, retry, validation, breaker and fallback run on it. A `FallbackReason` enum gives one plain sentence for the UI and API. The goal goes between `<goal>` tags it cannot close, and model text is capped. Micrometer counts goals by source and reason, times each call, and gauges the breaker.
 - **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
 - **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
-- **Commits:** _after merge_
+- **Commits:** `3fd5fa5`, `1ce9a34`, `aa61db9`, `1d1bbdc`, `a87437a`
 - **Looking back:** _to fill in at the end_
 
 ---
