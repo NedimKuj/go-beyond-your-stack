@@ -14,6 +14,8 @@ cp .env.example .env    # then put your key in .env (optional, see below)
 ./mvnw verify           # tests
 ```
 
+Open http://localhost:8080 for the web UI: create a profile (or click **Try a sample profile**), then walk through profile, gap analysis, learning path and progress. The same data is under `/api/...` as JSON; each page links to its endpoint.
+
 Data is kept in an H2 file under `./data`; delete that folder to start fresh.
 
 ### The LLM API key
