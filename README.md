@@ -26,11 +26,13 @@ The free-text goal feature (`POST /api/goals/interpret`) calls Claude with the k
 - exported in your shell before starting: `export ANTHROPIC_API_KEY=sk-ant-...`;
 - as an environment variable in your IDE's run configuration.
 
-Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
+Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, thinking effort, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
 
 ### What the AI coach does
 
 Each task goes through the same guarded call (`LlmGateway`): a timeout, a token cap, the answer checked by code before it is used, one retry with the reason, a circuit breaker per model, and a fallback in plain code that always answers.
+
+Claude Haiku 5.5 thinks before it answers, and its thinking counts toward the token cap, so the gateway asks it for `low` effort (`pathwise.agent.effort`) under a 2,000-token cap. The longest answers are about 500 tokens of JSON. Explaining head starts writes one explanation per skill, so that task raises its own cap by 400 tokens a skill.
 
 | Task | Where | API | When Claude can't answer |
 |---|---|---|---|
