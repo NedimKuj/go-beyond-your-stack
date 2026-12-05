@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Shared parts of every AI coach card. */-->
+
+<!--/* Who answered: a Claude or Built-in rules badge. Called with p (Provenance). */-->
+<span th:fragment="badge(p)" class="badge" th:classappend="${p.byLlm()} ? 'badge--llm' : 'badge--fallback'"
+      th:text="${p.byLlm()} ? 'Claude' : 'Built-in rules'">Claude</span>
+
+<!--/* Why the rules answered, what went wrong on the way, and how long it took. Called with p (Provenance). */-->
+<div th:fragment="provenance(p)" class="agent-provenance">
+    <p th:if="${p.fallbackReason()}" class="coach__why" role="status"
+       th:text="${p.fallbackReason().message()}">Claude took too long, so Pathwise's built-in rules answered.</p>
+    <ul class="coach__notices" th:unless="${p.notices().isEmpty()}">
+        <li th:each="notice : ${p.notices()}" th:text="${notice}">No key set</li>
+    </ul>
+    <p class="muted small agent-provenance__time" th:if="${p.durationMillis() > 0}"
+       th:text="|Answered in ${p.durationMillis()} ms|">Answered in 900 ms</p>
+</div>
+
+<!--/* The failure drill menu, shown only when drills are on (the demo profile). */-->
+<label th:fragment="drill" th:unless="${drills.isEmpty()}" class="coach__drill">
+    <span class="field__label">Failure drill (demo)</span>
+    <select name="drill">
+        <option th:each="drill : ${drills}" th:value="${drill.name()}" th:text="${drill.label()}">No drill</option>
+    </select>
+</label>
+
+<!--/* A submit button that shows a spinner while htmx waits for the answer. */-->
+<button th:fragment="ask(label)" class="button button--glow coach__submit" type="submit">
+    <span class="coach__label" th:text="${label}">Ask</span>
+    <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
+</button>
+
+</body>
+</html>

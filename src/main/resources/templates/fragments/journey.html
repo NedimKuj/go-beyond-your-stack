@@ -80,12 +80,7 @@
             <textarea id="coach-text" class="coach__input" name="text" rows="3" maxlength="500" required
                       th:text="${coachText}"
                       placeholder="Backend developer at a fintech, coming from Kotlin…"></textarea>
-            <label th:unless="${drills.isEmpty()}" class="coach__drill">
-                <span class="field__label">Failure drill (demo)</span>
-                <select name="drill">
-                    <option th:each="drill : ${drills}" th:value="${drill.name()}" th:text="${drill.label()}">No drill</option>
-                </select>
-            </label>
+            <label th:replace="~{fragments/agent :: drill}"></label>
             <button class="button button--glow button--block coach__submit" type="submit">
                 <span class="coach__label">Interpret my goal</span>
                 <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
