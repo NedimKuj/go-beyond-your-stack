@@ -1,0 +1,4 @@
+# Overrides the main application.yml for tests: an in-memory database instead of the file
+spring:
+  datasource:
+    url: jdbc:h2:mem:pathwise-test;DB_CLOSE_DELAY=-1;CASE_INSENSITIVE_IDENTIFIERS=TRUE
