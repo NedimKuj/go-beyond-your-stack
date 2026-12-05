@@ -167,7 +167,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Choice:** `catalog/head-starts.json`, 43 rules: known skill and minimum level, target skill, the level it counts as (`startsAt`), the share of the remaining effort it saves (capped at 90%), plus why, what to skim and what to focus on. The gap analysis applies the rule that saves the most; a head start that reaches the target skips the step. Gaps report `headStarts` and `hoursSaved`; path steps keep their head start in a JSON column.
 - **Why:** deterministic, explainable and testable, and it works offline like the rest of the core. Trade-off: the percentages are my estimates, and pairs outside the file get nothing.
 - **Agent's role:** the agent drafted the rules and the "skim" and "focus" lists for my review.
-- **Commits:** _after merge_
+- **Commits:** `2ac6f32`, `7767c04`
 - **Looking back:** _to fill in at the end_
 
 ### D14. Where to learn: a curated, link-checked resource catalog
@@ -179,7 +179,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Choice:** `catalog/resources.json`: per skill, one to three resources (official docs first, then free tutorials, courses and books) with kind, provider and a free flag. Every link was opened and its page title checked before it went in; the loader rejects unknown skills and non-https links. `GET /api/skills/{id}/resources` and `GET /api/profiles/{id}/path/resources`; the path and progress pages fold the links out per step.
 - **Why:** LLMs invent plausible URLs, and a dead link in a demo costs more than a short list. Official sources move rarely. Trade-off: the list ages and needs a periodic link check; skills without an entry show none.
 - **Agent's role:** the agent proposed the sources and checked every link; I asked for "where to learn" to be part of the path.
-- **Commits:** _after merge_
+- **Commits:** `4fde44d`, `328afc9`, `40dd10a`, `e1cf480`
 - **Looking back:** _to fill in at the end_
 
 ### D15. A few minutes a day before standup, with no catch-up after a missed day
@@ -191,7 +191,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Choice:** a `DailyRoutine` per profile (minutes a day, minutes into the current step, last session date). `GET /today` gives one specific page and one task: the next chapter of the skill's lesson plan (`catalog/lessons.json`, 17 skills, 209 checked links; long chapters split into parts, basics skipped with a head start), then a project to build; skills with no plan fall back to their first resource. `POST /today/done` moves on one session and marks the step done after its last. Workdays only. Starting it sets the weekly hours, so the path replans to match. A missed day is counted only to say "welcome back": the next bite stays the same size and the finish date moves.
 - **Why:** nothing to fall behind on means nothing to feel guilty about, and the step and profile stay the single truth (D8). Trade-off: a plan can need more sessions than the step's estimate, so Today's finish date can be later than the path's; plans cover 17 skills, not 100.
 - **Agent's role:** the agent designed the session model and the tone of the messages from my brief.
-- **Commits:** _after merge_
+- **Commits:** `17d50cb`, `1216def`, `6f0ea2b`, `9407aed`
 - **Looking back:** _to fill in at the end_
 
 ## Anything else
