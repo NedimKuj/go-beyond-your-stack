@@ -5,7 +5,6 @@ import com.nedkuj.pathwise.profile.Profile;
 import com.nedkuj.pathwise.profile.ProfileChangedEvent;
 import com.nedkuj.pathwise.profile.ProfileService;
 import com.nedkuj.pathwise.skill.Level;
-import com.nedkuj.pathwise.skill.SkillRef;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -81,7 +80,7 @@ public class LearningPathService {
 
         var todo = step.get();
         Set<Integer> pendingIds = plan.todo().stream().map(pending -> pending.skill().id()).collect(Collectors.toSet());
-        List<SkillRef> pending = todo.prerequisites().stream()
+        List<Prerequisite> pending = todo.prerequisites().stream()
                 .filter(prerequisite -> pendingIds.contains(prerequisite.id()))
                 .toList();
         if (!pending.isEmpty()) {
@@ -106,13 +105,13 @@ public class LearningPathService {
         var todo = planner.plan(analyzer.analyze(profile));
         var existing = plans.findByProfileId(profile.id());
         if (existing.isEmpty()) {
-            return plans.save(new LearningPlan(profile.id(), todo, profile.hoursPerWeek(), null));
+            return plans.save(LearningPlan.create(profile.id(), todo, profile.hoursPerWeek()));
         }
         var old = existing.get();
         var change = compare(old, todo, profile.hoursPerWeek(), cause);
         var lastChange = change.changesSteps() || change.changesTime() ? change : old.lastChange();
         var steps = Stream.concat(old.done().stream(), todo.stream()).toList();
-        return plans.save(new LearningPlan(profile.id(), steps, profile.hoursPerWeek(), lastChange));
+        return plans.save(old.replan(steps, profile.hoursPerWeek(), lastChange));
     }
 
     private PathChange compare(LearningPlan old, List<PathStep> todo, int hoursPerWeek, String cause) {

@@ -5,16 +5,21 @@ import com.nedkuj.pathwise.skill.Level;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 
 /**
  * A person's skill profile: what they know, what they want, and how many hours a week they can
- * spend getting there.
+ * spend getting there. Stored as an aggregate: the profile row, its skill rows, and the goal and
+ * adjustments as JSON columns.
+ *
+ * @param id assigned on first save
  */
 public record Profile(
-        UUID id,
+        @Id UUID id,
         String name,
         int yearsOfExperience,
-        List<SkillLevel> skills,
+        @MappedCollection(idColumn = "profile_id", keyColumn = "position") List<SkillLevel> skills,
         Goal goal,
         GoalAdjustments adjustments,
         int hoursPerWeek) {
@@ -47,6 +52,10 @@ public record Profile(
             updated.add(new SkillLevel(skillId, level, 0));
         }
         return new Profile(id, name, yearsOfExperience, updated, goal, adjustments, hoursPerWeek);
+    }
+
+    Profile withId(UUID newId) {
+        return new Profile(newId, name, yearsOfExperience, skills, goal, adjustments, hoursPerWeek);
     }
 
     public Profile withAdjustments(GoalAdjustments newAdjustments) {

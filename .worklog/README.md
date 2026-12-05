@@ -139,7 +139,7 @@ Copy the block below once per decision.
 - **Why:** the domain stays plain records with no entity mapping, tests run fast, and the demo has nothing to set up. Trade-off: data is gone on restart; a JDBC store can replace the interface later without touching the services.
 - **Agent's role:** the agent proposed this to keep day 1 on the capabilities; it is the first thing to revisit if time allows.
 - **Commits:** `27e6cf6`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** replaced the same day by D9, once the capabilities worked and data loss on restart got in the way of the demo.
 
 ### D8. Progress raises the profile, and every profile change replans the path
 
@@ -151,6 +151,18 @@ Copy the block below once per decision.
 - **Why:** the profile stays the single source of truth, so the gap, the path and the progress never disagree. The event keeps the profile package free of path code. Trade-off: a step done out of order has to wait; the person can raise the skill on the profile instead.
 - **Agent's role:** the agent proposed the event-based replan to avoid a dependency cycle between the two services.
 - **Commits:** `3a45207`
+- **Looking back:** _to fill in at the end_
+
+### D9. Persist with Spring Data JDBC in an H2 file
+
+- **When:** day 1
+- **Area:** data
+- **Context:** with D7's in-memory stores every restart wiped profiles and progress, which gets in the way of a demo.
+- **Options considered:** Spring Data JDBC with an H2 file; Spring Data JDBC with PostgreSQL in Docker and Testcontainers; JPA; stay in memory.
+- **Choice:** Spring Data JDBC repositories (`ListCrudRepository`) on the existing records, stored in an H2 file under `./data`. Profiles and plans are aggregates with child tables for skills, steps and prerequisites; small nested values (goal, adjustments, last change) are JSON columns. Ids are set in a `BeforeConvertCallback`. Tests use in-memory H2.
+- **Why:** real persistence with nothing to install. Spring Data JDBC maps records without the entity proxies and lazy loading JPA brings. Trade-off: H2 needs `CASE_INSENSITIVE_IDENTIFIERS` to match lower-case mapped names; moving to PostgreSQL later means a new URL and driver, not new code.
+- **Agent's role:** the agent offered the three storage options and recommended this one; I chose it.
+- **Commits:** filled in as I go
 - **Looking back:** _to fill in at the end_
 
 ---

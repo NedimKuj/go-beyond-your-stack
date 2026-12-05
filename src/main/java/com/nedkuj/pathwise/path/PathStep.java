@@ -6,19 +6,23 @@ import com.nedkuj.pathwise.skill.Level;
 import com.nedkuj.pathwise.skill.SkillRef;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.relational.core.mapping.Embedded;
+import org.springframework.data.relational.core.mapping.MappedCollection;
+import org.springframework.data.relational.core.mapping.Table;
 
 /**
  * One step of a learning path: take a skill from one level to the next target.
  *
  * @param completedAt when the step was marked done, or {@code null} while it is to do
  */
+@Table("path_step")
 public record PathStep(
-        SkillRef skill,
+        @Embedded.Empty(prefix = "skill_") SkillRef skill,
         Level fromLevel,
         Level targetLevel,
         GapReason reason,
         int estimatedHours,
-        List<SkillRef> prerequisites,
+        @MappedCollection(idColumn = "plan_id", keyColumn = "prerequisite_position") List<Prerequisite> prerequisites,
         StepStatus status,
         Instant completedAt) {
 
@@ -29,7 +33,7 @@ public record PathStep(
     static PathStep from(GapItem item) {
         return new PathStep(
                 item.skill(), item.currentLevel(), item.targetLevel(), item.reason(), item.estimatedHours(),
-                item.prerequisites(), StepStatus.TODO, null);
+                item.prerequisites().stream().map(Prerequisite::of).toList(), StepStatus.TODO, null);
     }
 
     public boolean isDone() {
