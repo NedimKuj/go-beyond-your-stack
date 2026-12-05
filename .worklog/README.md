@@ -52,7 +52,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** Java.
 - **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
 - **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
-- **Commits:** `0489b67`, `6a58417`, `c83d13a`
+- **Commits:** `0489b67`, `d902f0a`, `0a266e9`
 - **Looking back:** _to fill in at the end_
 
 ### D2. REST API first, with a Thymeleaf and htmx demo UI on top
@@ -64,7 +64,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** a JSON REST API under `/api` for every capability, plus a modern, animated demo UI built with Thymeleaf, htmx and hand-written CSS.
 - **Why:** the API keeps the domain testable and demoable on its own, and Thymeleaf with htmx keeps the UI inside the Java codebase instead of adding a second stack to judge. Trade-off: fewer ready-made UI components than React, so the polish has to come from CSS.
 - **Agent's role:** I set the bar for the UI (fully styled and animated, not a minimal page) and picked Thymeleaf with htmx to stay Java-first; the agent builds the API first so the UI can follow.
-- **Commits:** `acf0c41`, `004ae38`, `a64cd2a`, `507a850`, `1f7a42f`
+- **Commits:** `b9c4aa4`, `d391e70`, `7c39b78`, `d3ddfbc`, `b71b244`
 - **Looking back:** _to fill in at the end_
 
 ### D3. Our own levels, hours and prerequisites, layered on the kit's skill graph
@@ -76,7 +76,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** a catalog file (`catalog/skill-catalog.json`) with base hours and prerequisites for all 100 skills, read together with the untouched `skills.json` into one immutable `SkillGraph`, checked for unknown ids and cycles at startup. Five levels, `NONE` to `EXPERT`, with cumulative effort of 0, 1, 3, 6 and 10 times a skill's base hours. Working towards `ADVANCED` or `EXPERT` needs prerequisites at `INTERMEDIATE`, lower levels need them at `BEGINNER`. Estimates shrink by 10% from 2 years of experience and 20% from 5.
 - **Why:** deterministic data makes the four core capabilities testable and keeps working when the LLM is down. Categories as prerequisites would give nonsense such as "learn Android before Kotlin". Trade-off: the hours are my estimates, not measured, and the catalog has to be kept in step with the graph.
 - **Agent's role:** the agent drafted hours and prerequisites for every skill and the loader's startup checks; the numbers are open for my review.
-- **Commits:** `3b605d8`, `d894f8a`
+- **Commits:** `2946a29`, `07487a0`
 - **Looking back:** _to fill in at the end_
 
 ### D4. Goals as a sealed type, resolved through hand-made role templates
@@ -88,7 +88,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** `sealed interface Goal permits RoleGoal, StackGoal, ProjectGoal`, read from JSON by a `type` field and resolved with a pattern-matching `switch`. Nine role templates (`catalog/role-templates.json`) list the skills and levels each role needs.
 - **Why:** the compiler checks every `switch` covers all goal kinds, with no nullable fields. The templates make goals work without an LLM and become the fallback when the LLM step maps free text to skills. Trade-off: nine roles only cover the common cases; the project goal lets people list skills by hand for the rest.
 - **Agent's role:** the agent drafted the role templates and the sealed hierarchy.
-- **Commits:** `315041c`
+- **Commits:** `2de023f`
 - **Looking back:** _to fill in at the end_
 
 ### D5. Progress raises the profile, and every profile change replans the path
@@ -100,7 +100,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** finishing a step raises that skill on the profile. Any profile change publishes a `ProfileChangedEvent`; the path service replans, keeps done steps, and records a `PathChange` (steps added, dropped or retargeted, hours and weeks before and after). Steps can't be finished before their prerequisites (409).
 - **Why:** the profile stays the single source of truth, so the gap, the path and the progress never disagree. The event keeps the profile package free of path code. Trade-off: a step done out of order has to wait; the person can raise the skill on the profile instead.
 - **Agent's role:** the agent proposed the event-based replan to avoid a dependency cycle between the two services.
-- **Commits:** `bac1065`
+- **Commits:** `3dbfd84`
 - **Looking back:** _to fill in at the end_
 
 ### D6. Persist with Spring Data JDBC in an H2 file
@@ -112,7 +112,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** Spring Data JDBC repositories (`ListCrudRepository`) on the existing records, stored in an H2 file under `./data`. Profiles and plans are aggregates with child tables for skills, steps and prerequisites; small nested values (goal, adjustments, last change) are JSON columns. Ids are set in a `BeforeConvertCallback`. Tests use in-memory H2.
 - **Why:** real persistence with nothing to install. Spring Data JDBC maps records without the entity proxies and lazy loading JPA brings. Trade-off: H2 needs `CASE_INSENSITIVE_IDENTIFIERS` to match lower-case mapped names; moving to PostgreSQL later means a new URL and driver, not new code.
 - **Agent's role:** the agent offered the three storage options and recommended this one; I chose it.
-- **Commits:** `acf0c41`, `f932440`
+- **Commits:** `b9c4aa4`, `00b8faa`
 - **Looking back:** _to fill in at the end_
 
 ### D7. The LLM maps a free-text goal to skills, with keyword matching as the fallback
@@ -124,7 +124,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** `POST /api/goals/interpret` (and `/api/profiles/{id}/goal/from-text`, which sets it and replans). Claude Haiku via Spring AI gets the 100-skill catalog and answers JSON for a record; we check every id and level against the graph, drop and report bad ones, and cap tokens (700), time (15 s) and skills (10). A malformed answer gets one retry with the reason; rate limits and 5xx get one retry; a timeout or a rejected key does not. Otherwise keyword matching on role templates and skill names answers, and the response says `FALLBACK` with notices saying why. No key: straight to the fallback.
 - **Why:** the LLM only does the fuzzy part, and the graph stays the authority, so a bad answer can't invent skills or break prerequisites. The demo works offline. Trade-off: keyword matching is crude, so a vague goal gets a role template rather than a tailored list.
 - **Agent's role:** the agent proposed this job for the LLM and the failure handling; I picked Anthropic Claude Haiku as provider. It found the SDK retries and the newest API's lack of `temperature`, and turned both off.
-- **Commits:** `ee87578`, `6e9cb10`, `7edbaa9`, `cfc15c9`, `8d5b842`, `f9d2ddf`, `04c0a5d`, `be48cba`
+- **Commits:** `beebf7e`, `f9d8d1d`, `aa7e76c`, `d9c02af`, `9f8cda0`, `4e0e65e`, `64ef768`, `691548f`
 - **Looking back:** _to fill in at the end_
 
 ### D8. Harden the LLM step: circuit breaker, failure drills, tagged prompt, reasons and metrics
@@ -136,7 +136,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** a hand-written breaker (3 goals in a row that fail to reach the model pause it for 60 s, then one trial call). A `FailureDrill` (timeout, 401, 529, prose, invented skills) replaces the provider call when `pathwise.agent.drills` is on (demo profile), so the real timeout, retry, validation, breaker and fallback run on it. A `FallbackReason` enum gives one plain sentence for the UI and API. The goal goes between `<goal>` tags it cannot close, and model text is capped. Micrometer counts goals by source and reason, times each call, and gauges the breaker.
 - **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
 - **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
-- **Commits:** `de1fef4`, `bd2e671`, `615b3f4`, `be7d1f6`, `b3829ef`
+- **Commits:** `3fd5fa5`, `1ce9a34`, `aa61db9`, `be7d1f6`, `b3829ef`
 - **Looking back:** _to fill in at the end_
 
 ### D9. Head starts: curated rules for what a known skill lets you skip
@@ -190,3 +190,5 @@ The first command should list the commits for that decision. The second should s
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
+
+**Two numberings in the history.** On day 1 I renumbered the decisions, and that rewrite left `main` starting at one commit (`615b3f4`) holding the work of D1 to D7. Merge `2a0e8f5` brings the original commits back without rewriting anything, so the hashes above resolve. Their `Decision:` trailers use the old numbers: old D1 to D3 are D1 here, D4 and D10 are D2, D5 is D3, D6 is D4, D7 (in-memory stores, replaced) and D9 are D6, D8 is D5, D11 is D7, and D12 is D8.
