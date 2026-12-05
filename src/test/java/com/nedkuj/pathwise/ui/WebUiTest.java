@@ -129,6 +129,7 @@ class WebUiTest {
 
         assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
         assertThat(toast(result).title()).isEqualTo("Goal mapped by keywords");
+        assertThat(toast(result).message()).startsWith("The AI coach is switched off");
         assertThat(result.getMvcResult().getFlashMap().get("interpretation")).isNotNull();
         page(id, "").contains("Project goal");
     }

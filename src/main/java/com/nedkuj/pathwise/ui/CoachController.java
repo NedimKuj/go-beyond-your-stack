@@ -44,10 +44,10 @@ class CoachController {
             var interpretation = interpreter.interpret(request.text());
             profiles.changeGoal(id, interpretation.goal());
             redirect.addFlashAttribute("interpretation", interpretation);
-            var title = interpretation.source() == InterpretationSource.LLM
-                    ? "Goal mapped by Claude"
-                    : "Goal mapped by keywords";
-            redirect.addFlashAttribute("toast", Toast.success(title, interpretation.summary()));
+            var toast = interpretation.source() == InterpretationSource.LLM
+                    ? Toast.success("Goal mapped by Claude", interpretation.summary())
+                    : Toast.info("Goal mapped by keywords", interpretation.fallbackReason().message());
+            redirect.addFlashAttribute("toast", toast);
             return "redirect:/profiles/" + id + JourneyStep.GAPS.pagePath();
         } catch (GoalNotUnderstoodException e) {
             redirect.addFlashAttribute("coachText", request.text());
