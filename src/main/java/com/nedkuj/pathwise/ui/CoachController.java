@@ -1,0 +1,58 @@
+package com.nedkuj.pathwise.ui;
+
+import com.nedkuj.pathwise.agent.GoalInterpreter;
+import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
+import com.nedkuj.pathwise.agent.GoalTextRequest;
+import com.nedkuj.pathwise.agent.InterpretationSource;
+import com.nedkuj.pathwise.profile.ProfileService;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+/**
+ * The AI coach card: turns a goal written in plain words into skills and makes it the profile's
+ * goal, then shows the new gap together with how the goal was read (LLM or keyword fallback).
+ */
+@Controller
+class CoachController {
+
+    private final GoalInterpreter interpreter;
+    private final ProfileService profiles;
+
+    CoachController(GoalInterpreter interpreter, ProfileService profiles) {
+        this.interpreter = interpreter;
+        this.profiles = profiles;
+    }
+
+    @PostMapping("/profiles/{id}/coach")
+    String interpret(
+            @PathVariable UUID id,
+            @Valid @ModelAttribute GoalTextRequest request,
+            BindingResult result,
+            RedirectAttributes redirect) {
+        profiles.get(id);
+        if (result.hasErrors()) {
+            redirect.addFlashAttribute("toast", Toast.error("Describe your goal", "Write up to 500 characters."));
+            return "redirect:/profiles/" + id;
+        }
+        try {
+            var interpretation = interpreter.interpret(request.text());
+            profiles.changeGoal(id, interpretation.goal());
+            redirect.addFlashAttribute("interpretation", interpretation);
+            var title = interpretation.source() == InterpretationSource.LLM
+                    ? "Goal mapped by Claude"
+                    : "Goal mapped by keywords";
+            redirect.addFlashAttribute("toast", Toast.success(title, interpretation.summary()));
+            return "redirect:/profiles/" + id + JourneyStep.GAPS.pagePath();
+        } catch (GoalNotUnderstoodException e) {
+            redirect.addFlashAttribute("coachText", request.text());
+            redirect.addFlashAttribute("toast", Toast.error("Goal not understood", e.getMessage()));
+            return "redirect:/profiles/" + id;
+        }
+    }
+}

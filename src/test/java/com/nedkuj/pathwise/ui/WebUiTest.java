@@ -120,6 +120,31 @@ class WebUiTest {
     }
 
     @Test
+    void aiCoachSetsTheGoalAndShowsHowItWasRead() {
+        var id = createSample();
+
+        var result = mvc.post().uri("/profiles/{id}/coach", id)
+                .param("text", "I want to become a DevOps engineer")
+                .exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
+        assertThat(toast(result).title()).isEqualTo("Goal mapped by keywords");
+        assertThat(result.getMvcResult().getFlashMap().get("interpretation")).isNotNull();
+        page(id, "").contains("Project goal");
+    }
+
+    @Test
+    void aiCoachExplainsAGoalItCannotRead() {
+        var id = createSample();
+
+        var result = mvc.post().uri("/profiles/{id}/coach", id).param("text", "zzzz qqqq").exchange();
+
+        assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id);
+        assertThat(toast(result).tone()).isEqualTo(Toast.Tone.ERROR);
+        page(id, "").contains("Java backend developer");
+    }
+
+    @Test
     void unknownProfileRendersAnHtmlPage() {
         assertThat(mvc.get().uri("/profiles/{id}", UUID.randomUUID()))
                 .hasStatus(HttpStatus.NOT_FOUND)
