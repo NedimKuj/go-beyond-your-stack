@@ -121,6 +121,10 @@
                     </div>
                 </section>
 
+                <th:block th:unless="${bite.finished()}">
+                    <section th:replace="~{fragments/bite :: placeholder}"></section>
+                </th:block>
+
                 <div class="tiles">
                     <div class="tile reveal" style="--i: 2">
                         <span class="tile__label">Each workday</span>

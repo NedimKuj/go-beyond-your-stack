@@ -1,5 +1,8 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.DrillsDisabledException;
+import com.nedkuj.pathwise.agent.FailureDrill;
+import com.nedkuj.pathwise.agent.bite.BiteCoach;
 import com.nedkuj.pathwise.daily.DailyRoutineService;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,10 +30,12 @@ class TodayController {
 
     private final JourneyHeader header;
     private final DailyRoutineService routines;
+    private final BiteCoach coach;
 
-    TodayController(JourneyHeader header, DailyRoutineService routines) {
+    TodayController(JourneyHeader header, DailyRoutineService routines, BiteCoach coach) {
         this.header = header;
         this.routines = routines;
+        this.coach = coach;
     }
 
     @ModelAttribute
@@ -45,6 +50,27 @@ class TodayController {
         model.addAttribute("routine", routine.orElse(null));
         model.addAttribute("bite", routine.map(found -> routines.today(id)).orElse(null));
         return JourneyHeader.view(model, JourneyStep.TODAY);
+    }
+
+    /**
+     * The coach's plan for today's bite, as a card the Today page loads after it is shown. Renders
+     * nothing once the path is finished or the routine is off.
+     */
+    @GetMapping("/today/plan")
+    String plan(@PathVariable UUID id, @RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
+        if (routines.find(id).isEmpty()) {
+            return "fragments/bite :: none";
+        }
+        try {
+            var plan = coach.plan(id, drill);
+            if (plan.isEmpty()) {
+                return "fragments/bite :: none";
+            }
+            model.addAttribute("plan", plan.get());
+            return "fragments/bite :: plan";
+        } catch (DrillsDisabledException e) {
+            return "fragments/bite :: none";
+        }
     }
 
     @PostMapping("/routine")
