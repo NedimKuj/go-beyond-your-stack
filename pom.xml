@@ -21,6 +21,8 @@
         <java.version>21</java.version>
         <htmx.version>2.0.11</htmx.version>
         <spring-ai.version>2.1.0</spring-ai.version>
+        <error-prone.version>2.53.0</error-prone.version>
+        <dependency-check.version>13.0.0</dependency-check.version>
     </properties>
 
     <dependencyManagement>
@@ -101,9 +103,53 @@
             </resource>
         </resources>
         <plugins>
+            <!-- Error Prone runs inside javac on every build; .mvn/jvm.config opens the compiler internals it needs. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-XDcompilePolicy=simple</arg>
+                        <arg>--should-stop=ifError=FLOW</arg>
+                        <arg>-XDaddTypeAnnotationsToSymbol=true</arg>
+                        <!-- AlreadyChecked crashes on record patterns with var (Error Prone 2.53.0). -->
+                        <arg>-Xplugin:ErrorProne -Xep:AlreadyChecked:OFF</arg>
+                    </compilerArgs>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>com.google.errorprone</groupId>
+                            <artifactId>error_prone_core</artifactId>
+                            <version>${error-prone.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <!--
+                Not bound to a phase: CI runs it on its own (./mvnw dependency-check:check),
+                so verify stays fast and works offline.
+            -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>${dependency-check.version}</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                    <formats>
+                        <format>HTML</format>
+                        <format>SARIF</format>
+                    </formats>
+                    <suppressionFiles>
+                        <suppressionFile>${project.basedir}/dependency-check-suppressions.xml</suppressionFile>
+                    </suppressionFiles>
+                    <!-- OSS Index now needs a Sonatype account; the NVD feed covers the same Maven artifacts. -->
+                    <ossIndexAnalyzerEnabled>false</ossIndexAnalyzerEnabled>
+                    <nodeAuditAnalyzerEnabled>false</nodeAuditAnalyzerEnabled>
+                </configuration>
             </plugin>
         </plugins>
     </build>
