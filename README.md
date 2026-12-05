@@ -49,6 +49,13 @@ Every fallback says why, in `fallbackReason` in the API and on each coach card. 
 
 The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup model and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
 
+### Agent evals
+
+`src/test/java/.../agent/eval` holds fixed cases for all seven agent tasks (a goal that tries to rewrite the rules among them), each with what a right answer must get beyond the task's own checks. Two runs share them:
+
+- **Offline**, part of `./mvnw verify`, no key: each case is played against scripted answers (good, invented then good, both models inventing, prose instead of JSON, an overloaded main model, every failure drill). It fails if any invented or malformed answer reaches the person. Report: `target/agent-evals/offline.md`.
+- **Live**, on request: `ANTHROPIC_API_KEY=... ./mvnw test -Dtest=AgentLiveEvalTest -Devals=live -Devals.trials=3` puts every case to Claude through the real gateway and reports, per task, the share of runs that were valid, wrong or fell back, how many model answers the checks threw out as invented, and latency. Report: `target/agent-evals/live.md`. Add `-Devals.minValid=80` to fail below 80% valid.
+
 To show each failure on purpose, start the demo profile:
 
 ```bash
