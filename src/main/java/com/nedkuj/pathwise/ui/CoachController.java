@@ -1,5 +1,7 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.DrillsDisabledException;
+import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.GoalInterpreter;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.agent.GoalTextRequest;
@@ -12,11 +14,13 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * The AI coach card: turns a goal written in plain words into skills and makes it the profile's
- * goal, then shows the new gap together with how the goal was read (LLM or keyword fallback).
+ * goal, then shows the new gap together with how the goal was read (LLM or keyword fallback). In
+ * the demo profile the card also offers failure drills, to show the fallback on purpose.
  */
 @Controller
 class CoachController {
@@ -34,6 +38,7 @@ class CoachController {
             @PathVariable UUID id,
             @Valid @ModelAttribute GoalTextRequest request,
             BindingResult result,
+            @RequestParam(defaultValue = "NONE") FailureDrill drill,
             RedirectAttributes redirect) {
         profiles.get(id);
         if (result.hasErrors()) {
@@ -41,7 +46,7 @@ class CoachController {
             return "redirect:/profiles/" + id;
         }
         try {
-            var interpretation = interpreter.interpret(request.text());
+            var interpretation = interpreter.interpret(request.text(), drill);
             profiles.changeGoal(id, interpretation.goal());
             redirect.addFlashAttribute("interpretation", interpretation);
             var toast = interpretation.source() == InterpretationSource.LLM
@@ -52,6 +57,10 @@ class CoachController {
         } catch (GoalNotUnderstoodException e) {
             redirect.addFlashAttribute("coachText", request.text());
             redirect.addFlashAttribute("toast", Toast.error("Goal not understood", e.getMessage()));
+            return "redirect:/profiles/" + id;
+        } catch (DrillsDisabledException e) {
+            redirect.addFlashAttribute("coachText", request.text());
+            redirect.addFlashAttribute("toast", Toast.error("Drills are off", e.getMessage()));
             return "redirect:/profiles/" + id;
         }
     }

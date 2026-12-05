@@ -67,10 +67,11 @@ class LlmGoalMapper {
 
     /**
      * @param feedback why the previous answer was rejected, or an empty string on the first attempt
+     * @param drill a simulated failure to play instead of calling the provider, or {@link FailureDrill#NONE}
      * @throws LlmCallException if the provider refuses or fails the call
      * @throws InvalidLlmOutputException if the answer is cut off, empty or not the JSON we asked for
      */
-    LlmGoalDraft map(String goalText, String feedback) {
+    LlmGoalDraft map(String goalText, String feedback, FailureDrill drill) {
         var userText = "<goal>\n%s\n</goal>".formatted(asGoalData(goalText));
         if (!feedback.isEmpty()) {
             userText += "\n\nYour previous answer was rejected: %s. Answer again, following the rules."
@@ -80,11 +81,13 @@ class LlmGoalMapper {
         // Messages rather than prompt templates, so braces typed by the user are never parsed.
         ChatResponse response;
         try {
-            response = chat.prompt()
-                    .messages(new SystemMessage(instructions), new UserMessage(userText))
-                    .options(ChatOptions.builder().maxTokens(properties.maxOutputTokens()))
-                    .call()
-                    .chatResponse();
+            response = drill == FailureDrill.NONE
+                    ? chat.prompt()
+                            .messages(new SystemMessage(instructions), new UserMessage(userText))
+                            .options(ChatOptions.builder().maxTokens(properties.maxOutputTokens()))
+                            .call()
+                            .chatResponse()
+                    : FailureDrills.play(drill, properties.timeout());
         } catch (AnthropicServiceException e) {
             var detail = e.apiMessage().orElse(e.getClass().getSimpleName());
             throw new LlmCallException(

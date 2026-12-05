@@ -50,6 +50,8 @@ pathwise:
     max-attempts: 2
     max-output-tokens: 700
     max-skills: 10
+    # Failure drills simulate LLM failures on request; only the demo profile turns them on.
+    drills: false
     circuit-breaker:
       failure-threshold: 3
       open-for: 60s
