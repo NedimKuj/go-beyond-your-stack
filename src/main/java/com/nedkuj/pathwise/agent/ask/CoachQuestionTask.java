@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 record CoachQuestionTask(String question, PathFacts facts, List<SkillFact> mentioned)
         implements LlmTask<LlmCoachAnswer, CoachReply> {
 
-    private static final int MAX_REPLY = 700;
+    private static final int MAX_REPLY = 1200;
     private static final int MAX_OTHER_SKILL = 40;
     private static final int MAX_RELATED = 4;
 
@@ -32,7 +32,9 @@ record CoachQuestionTask(String question, PathFacts facts, List<SkillFact> menti
             The facts come from Pathwise's skill graph and the developer's profile, and they are always right:
             never contradict them, and never promise a change to the path.
             Rules:
-            - reply: 2 to 4 sentences of plain text, no markdown, speaking to the developer as "you".
+            - reply: 2 to 4 sentences, speaking to the developer as "you". No markdown, except code:
+              put names from code in `backticks`, and when a short example helps more than words, add
+              one block of at most 8 lines fenced with ``` and the language name.
             - If the question is about one skill, set skillId to its id in the catalog below. If that skill is
               not in the catalog, set skillId to null and put its name in otherSkill. Only skills listed in the
               catalog are in it; a relative does not count ("Kafka" is not "RabbitMQ").

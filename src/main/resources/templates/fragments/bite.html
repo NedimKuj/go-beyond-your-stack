@@ -23,16 +23,16 @@
         <h2>Your plan for today</h2>
         <span th:replace="~{fragments/agent :: badge(${plan.provenance()})}"></span>
     </header>
-    <p class="bite-plan__goal" th:text="${plan.goal()}">Write a record and see what the compiler gives you for free.</p>
+    <p class="bite-plan__goal"><th:block th:replace="~{fragments/agent :: text(${plan.goal()})}">Write a record and see what the compiler gives you for free.</th:block></p>
     <ol class="bite-plan__steps">
         <li th:each="planStep, it : ${plan.steps()}" th:style="|--i: ${it.index}|">
             <span class="bite-plan__minutes" th:text="|${planStep.minutes()} min|">5 min</span>
-            <span th:text="${planStep.action()}">Read the section on records.</span>
+            <span><th:block th:replace="~{fragments/agent :: text(${planStep.action()})}">Read the section on records.</th:block></span>
         </li>
     </ol>
     <p class="bite-plan__done">
         <strong><span aria-hidden="true">✓</span> Done when</strong>
-        <span th:text="${plan.doneWhen()}">Your record prints itself with toString().</span>
+        <span><th:block th:replace="~{fragments/agent :: text(${plan.doneWhen()})}">Your record prints itself with toString().</th:block></span>
     </p>
     <div th:replace="~{fragments/agent :: provenance(${plan.provenance()})}"></div>
     <form th:unless="${drills.isEmpty()}" class="bite-plan__drill"

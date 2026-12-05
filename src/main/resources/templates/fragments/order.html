@@ -14,7 +14,7 @@
 
     <div th:if="${orderProposal}" class="coach__result order-proposal">
         <p class="coach__quote" th:text="|“${orderProposal.request()}”|">“I want Docker before Spring”</p>
-        <p class="order-proposal__reply" th:text="${orderProposal.reply()}">Docker can move up, but Spring Boot needs Java first.</p>
+        <p class="order-proposal__reply"><th:block th:replace="~{fragments/agent :: text(${orderProposal.reply()})}">Docker can move up, but Spring Boot needs Java first.</th:block></p>
         <div th:replace="~{fragments/agent :: provenance(${orderProposal.provenance()})}"></div>
         <ol th:if="${orderProposal.changed()}" class="order-list" aria-label="Proposed order">
             <li th:each="skill, it : ${orderProposal.proposedOrder()}" class="order-list__item"
