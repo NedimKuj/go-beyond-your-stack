@@ -1169,6 +1169,102 @@ a:hover {
     gap: 16px;
 }
 
+/* ---------- AI coach cards in the main column ---------- */
+
+.agent-provenance {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.agent-provenance:empty {
+    display: none;
+}
+
+.card--order .coach__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.order-coach__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.order-coach__row .coach__drill {
+    flex: 1 1 220px;
+    margin: 0;
+}
+
+.order-proposal__reply {
+    font-size: 0.98rem;
+    line-height: 1.6;
+}
+
+.order-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.order-list__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 5px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.85rem;
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.order-list__number {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-strong);
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.order-list__item.is-earlier {
+    border-color: rgba(52, 211, 153, 0.5);
+    background: rgba(52, 211, 153, 0.1);
+}
+
+.order-list__item.is-earlier .order-list__number {
+    background: var(--green);
+    color: #0b0b16;
+}
+
+.order-list__item.is-later {
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.07);
+}
+
+.order-list__move {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.order-proposal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
 /* ---------- Sidebar cards ---------- */
 
 .card--coach {

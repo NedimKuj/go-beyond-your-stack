@@ -2,9 +2,12 @@ package com.nedkuj.pathwise.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.nedkuj.pathwise.agent.AnswerSource;
+import com.nedkuj.pathwise.agent.order.OrderProposal;
 import com.nedkuj.pathwise.path.LearningPathService;
 import com.nedkuj.pathwise.path.PathStep;
 import com.nedkuj.pathwise.skill.Level;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.assertj.core.api.AbstractStringAssert;
@@ -218,6 +221,36 @@ class WebUiTest {
     }
 
     @Test
+    void orderCoachProposesAnOrderThatCanBeTakenAndUndone() {
+        var id = createSample();
+        var before = todoIds(id);
+        page(id, "/path").contains("Argue about the order", "I want Docker before Spring");
+
+        var asked = mvc.post().uri("/profiles/{id}/path/discuss", id)
+                .param("message", "I want Docker before Spring")
+                .exchange();
+
+        assertThat(asked).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/path");
+        var proposal = (OrderProposal) asked.getMvcResult().getFlashMap().get("orderProposal");
+        assertThat(proposal.provenance().source()).isEqualTo(AnswerSource.FALLBACK);
+        assertThat(proposal.reply()).startsWith("Done: Docker now comes before Spring Boot");
+        assertThat(todoIds(id)).as("nothing changes until it is taken").isEqualTo(before);
+
+        var taken = mvc.post().uri("/profiles/{id}/path/order", id)
+                .param("skillIds", proposal.proposedSkillIds().stream().map(String::valueOf).toList().toArray(String[]::new))
+                .exchange();
+
+        assertThat(toast(taken).title()).isEqualTo("New order saved");
+        assertThat(todoIds(id)).isEqualTo(proposal.proposedSkillIds());
+
+        var undo = toast(taken).undo();
+        var undone = mvc.post().uri(undo.action());
+        undo.fields().forEach(undone::param);
+        assertThat(undone.exchange()).hasStatus(HttpStatus.FOUND);
+        assertThat(todoIds(id)).isEqualTo(before);
+    }
+
+    @Test
     void unknownProfileRendersAnHtmlPage() {
         assertThat(mvc.get().uri("/profiles/{id}", UUID.randomUUID()))
                 .hasStatus(HttpStatus.NOT_FOUND)
@@ -229,6 +262,10 @@ class WebUiTest {
         var result = mvc.post().uri("/profiles/sample").exchange();
         assertThat(result).hasStatus(HttpStatus.FOUND);
         return idFrom(result);
+    }
+
+    private List<Integer> todoIds(UUID id) {
+        return paths.todo(id).stream().map(step -> step.skill().id()).toList();
     }
 
     private AbstractStringAssert<?> page(UUID id, String path) {

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* Argue about the step order: ask the coach, then accept or ignore its proposal. */-->
+<section th:fragment="order-coach" id="order-coach" class="card card--coach card--order reveal" style="--i: 2"
+         th:unless="${path.steps().isEmpty()}">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Argue about the order</h2>
+        <th:block th:if="${orderProposal}">
+            <span th:replace="~{fragments/agent :: badge(${orderProposal.provenance()})}"></span>
+        </th:block>
+    </header>
+
+    <div th:if="${orderProposal}" class="coach__result order-proposal">
+        <p class="coach__quote" th:text="|“${orderProposal.request()}”|">“I want Docker before Spring”</p>
+        <p class="order-proposal__reply" th:text="${orderProposal.reply()}">Docker can move up, but Spring Boot needs Java first.</p>
+        <div th:replace="~{fragments/agent :: provenance(${orderProposal.provenance()})}"></div>
+        <ol th:if="${orderProposal.changed()}" class="order-list" aria-label="Proposed order">
+            <li th:each="skill, it : ${orderProposal.proposedOrder()}" class="order-list__item"
+                th:with="was=${orderProposal.currentOrder().indexOf(skill)}"
+                th:classappend="${was < it.index} ? 'is-later' : (${was > it.index} ? 'is-earlier' : '')"
+                th:style="|--i: ${it.index}|">
+                <span class="order-list__number" th:text="${it.count}">1</span>
+                <span th:text="${skill.name()}">Docker</span>
+                <span class="order-list__move" th:if="${was != it.index}"
+                      th:text="${was > it.index} ? |↑ from ${was + 1}| : |↓ from ${was + 1}|">↑ from 4</span>
+            </li>
+        </ol>
+        <form th:if="${orderProposal.changed()}" class="order-proposal__actions" method="post"
+              th:action="@{/profiles/{id}/path/order(id=${profile.id()})}"
+              th:hx-post="@{/profiles/{id}/path/order(id=${profile.id()})}">
+            <input type="hidden" name="skillIds" th:value="${#strings.listJoin(orderProposal.proposedSkillIds(), ',')}">
+            <button class="button button--small button--glow" type="submit">Use this order</button>
+            <a class="button button--small button--ghost" th:href="@{/profiles/{id}/path(id=${profile.id()})}">Keep mine</a>
+        </form>
+    </div>
+
+    <p th:unless="${orderProposal}" class="muted">Disagree with the order? Say so, for example “I want Docker before
+        Spring”. Claude defends the order or changes it, and never breaks a prerequisite.</p>
+    <form class="coach__form order-coach__form" method="post"
+          th:action="@{/profiles/{id}/path/discuss(id=${profile.id()})}"
+          th:hx-post="@{/profiles/{id}/path/discuss(id=${profile.id()})}">
+        <label class="sr-only" for="order-text">What you would change about the order</label>
+        <textarea id="order-text" class="coach__input" name="message" rows="2" maxlength="500" required
+                  th:text="${orderText}" placeholder="I want Docker before Spring…"></textarea>
+        <div class="order-coach__row">
+            <label th:replace="~{fragments/agent :: drill}"></label>
+            <button th:replace="~{fragments/agent :: ask('Ask the coach')}"></button>
+        </div>
+    </form>
+</section>
+</body>
+</html>
