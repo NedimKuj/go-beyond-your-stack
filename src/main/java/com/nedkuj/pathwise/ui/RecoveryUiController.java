@@ -12,6 +12,7 @@ import com.nedkuj.pathwise.skill.Level;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
@@ -62,13 +63,12 @@ class RecoveryUiController {
             @RequestParam(defaultValue = "") List<Integer> drop,
             @RequestParam(defaultValue = "") List<String> lower,
             RedirectAttributes redirect) {
-        List<Requirement> lowered;
-        try {
-            lowered = lower.stream().filter(value -> value.contains(":")).map(RecoveryUiController::lowered).toList();
-        } catch (IllegalArgumentException e) {
+        var parsed = lower.stream().filter(value -> value.contains(":")).map(RecoveryUiController::lowered).toList();
+        if (parsed.stream().anyMatch(Optional::isEmpty)) {
             redirect.addFlashAttribute("toast", Toast.error("Plan not applied", "The plan came back garbled. Ask the coach again."));
             return redirectToProgress(id);
         }
+        var lowered = parsed.stream().map(Optional::orElseThrow).toList();
         var started = clock.instant();
         try {
             coach.apply(id, new RecoveryApply(drop, lowered));
@@ -86,10 +86,15 @@ class RecoveryUiController {
         return redirectToProgress(id);
     }
 
-    /** Reads one {@code skillId:LEVEL} pair; throws {@link IllegalArgumentException} (or its {@link NumberFormatException}) on anything else. */
-    private static Requirement lowered(String value) {
+    /** Reads one {@code skillId:LEVEL} pair, or nothing when the form sent something else. */
+    private static Optional<Requirement> lowered(String value) {
         var colon = value.indexOf(':');
-        return new Requirement(Integer.parseInt(value.substring(0, colon)), Level.valueOf(value.substring(colon + 1)));
+        try {
+            return Optional.of(new Requirement(
+                    Integer.parseInt(value.substring(0, colon)), Level.valueOf(value.substring(colon + 1))));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     @PostMapping("/undo")
