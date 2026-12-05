@@ -44,7 +44,8 @@ class WebUiTest {
         var id = createSample();
 
         page(id, "").contains("Skills you have", "id=\"ai-coach\"");
-        page(id, "/gaps").contains("Skills to learn", "Spring Boot", "What you can skip", "id=\"ai-coach\"");
+        page(id, "/gaps").contains("Skills to learn", "Spring Boot", "What you can skip", "id=\"ai-coach\"", "id=\"skip-coach\"");
+        page(id, "/gaps/skips").contains("Why your head start works", "Kotlin", "Built-in rules");
         page(id, "/path").contains("Your path", "Up next", "Where to learn", "id=\"ai-coach\"");
         page(id, "/progress").contains("Where you stand", "Mark done", "id=\"ai-coach\"");
         page(id, "/today").contains("before standup", "Start my mornings", "id=\"ai-coach\"");
