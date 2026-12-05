@@ -1,0 +1,30 @@
+package com.nedkuj.pathwise.support;
+
+import com.nedkuj.pathwise.skill.SkillCatalogReader;
+import com.nedkuj.pathwise.skill.SkillGraph;
+import org.springframework.core.io.ClassPathResource;
+import tools.jackson.databind.json.JsonMapper;
+
+/** The real catalog files, loaded without a Spring context for fast unit tests. */
+public final class TestCatalog {
+
+    public static final JsonMapper JSON = JsonMapper.builder().build();
+
+    public static final SkillGraph GRAPH = new SkillCatalogReader(JSON)
+            .read(new ClassPathResource("skills.json"), new ClassPathResource("catalog/skill-catalog.json"));
+
+    public static final int JAVA = 56;
+    public static final int SPRING_BOOT = 80;
+    public static final int SQL = 92;
+    public static final int POSTGRESQL = 14;
+    public static final int REST_API = 377;
+    public static final int API = 221;
+    public static final int GIT = 233;
+    public static final int DOCKER = 13;
+    public static final int LINUX = 204;
+    public static final int KOTLIN = 124;
+    public static final int REDIS = 19;
+
+    private TestCatalog() {
+    }
+}
