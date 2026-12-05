@@ -16,6 +16,19 @@ public enum FallbackReason {
         this.message = message;
     }
 
+    /** A few words for a list, such as "Timed out". */
+    public String label() {
+        return switch (this) {
+            case SWITCHED_OFF -> "Switched off";
+            case NO_API_KEY -> "No API key";
+            case CIRCUIT_OPEN -> "Breaker open";
+            case TIMEOUT -> "Timed out";
+            case REJECTED -> "Key rejected";
+            case PROVIDER_ERROR -> "Provider error";
+            case INVALID_ANSWER -> "Unusable answer";
+        };
+    }
+
     /**
      * Whether a different model could still answer. A switch, a missing key or a rejected key holds
      * for every model on the same account, so asking another one is pointless.

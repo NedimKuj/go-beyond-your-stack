@@ -47,6 +47,8 @@ Answers degrade in three tiers: Claude Haiku 5.5 first, then a backup model (`pa
 
 Every fallback says why, in `fallbackReason` in the API and on each coach card. After 3 calls in a row fail to reach Claude, that model's circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
 
+The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup model and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
+
 To show each failure on purpose, start the demo profile:
 
 ```bash
