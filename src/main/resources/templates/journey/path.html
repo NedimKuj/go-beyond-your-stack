@@ -77,6 +77,7 @@
                                th:text="|Unlocks after ${#strings.listJoin(entry.blockedBy(), ', ')}|">Unlocks after Java</p>
                             <p class="muted small" th:if="${entry.step().isDone()}"
                                th:text="|Done ${#temporals.format(entry.step().completedAt(), 'd MMM, HH:mm')}|">Done</p>
+                            <details th:replace="~{fragments/learn :: learn(${entry.resources()})}"></details>
                         </div>
                         <form th:unless="${entry.step().isDone() or entry.locked()}" class="timeline__action" method="post"
                               th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${entry.step().skill().id()},returnTo='PATH')}"
