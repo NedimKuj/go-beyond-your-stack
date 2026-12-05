@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
 class GoalDraftValidatorTest {
 
     private final GoalDraftValidator validator =
-            new GoalDraftValidator(GRAPH, new AgentProperties(true, Duration.ofSeconds(1), 2, 500, 3));
+            new GoalDraftValidator(GRAPH, new AgentProperties(true, Duration.ofSeconds(1), 2, 500, 3,
+                    new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60))));
 
     @Test
     void keepsKnownSkillsWithTheirNamesAndLevels() {
