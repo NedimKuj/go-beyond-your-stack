@@ -176,7 +176,8 @@
     document.addEventListener('htmx:afterSettle', setUpTimers);
     // The coach palette: Ctrl+K (Cmd+K on a Mac), the floating button or the sidebar card opens it. The
     // input stays at the top, so after each answer the next question is one keystroke away.
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+    const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+    const isMac = /mac|iphone|ipad/i.test(platform);
     const palette = () => document.getElementById('coach-palette');
     const paletteInput = () => palette()?.querySelector('textarea[name="question"]');
     const showShortcuts = () => {
@@ -211,7 +212,9 @@
         setTimeout(() => dialog.close(), 160);
     };
     document.addEventListener('keydown', (event) => {
-        if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
+        // KeyK is the physical key, so the shortcut also works on keyboard layouts where it types another letter.
+        const isK = event.code === 'KeyK' || event.key?.toLowerCase() === 'k';
+        if (isK && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey) {
             if (!palette()) {
                 return;
             }
