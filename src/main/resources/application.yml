@@ -26,6 +26,14 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  web:
+    resources:
+      chain:
+        strategy:
+          # Puts a content hash in the CSS and JS URLs, so a browser never keeps running an old script.
+          content:
+            enabled: true
+            paths: /css/**,/js/**
 
 server:
   servlet:
