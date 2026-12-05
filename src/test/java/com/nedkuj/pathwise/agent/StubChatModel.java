@@ -14,29 +14,29 @@ import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
 
 /** A chat model that plays back scripted answers and failures, and records every prompt it gets. */
-final class StubChatModel implements ChatModel {
+public final class StubChatModel implements ChatModel {
 
     private final Deque<Supplier<ChatResponse>> script = new ArrayDeque<>();
     private final List<Prompt> prompts = new ArrayList<>();
 
-    StubChatModel answers(String json) {
+    public StubChatModel answers(String json) {
         script.add(() -> response(json, "end_turn"));
         return this;
     }
 
-    StubChatModel answersTruncated(String partialJson) {
+    public StubChatModel answersTruncated(String partialJson) {
         script.add(() -> response(partialJson, "max_tokens"));
         return this;
     }
 
-    StubChatModel fails(RuntimeException error) {
+    public StubChatModel fails(RuntimeException error) {
         script.add(() -> {
             throw error;
         });
         return this;
     }
 
-    StubChatModel hangsFor(Duration delay) {
+    public StubChatModel hangsFor(Duration delay) {
         script.add(() -> {
             try {
                 Thread.sleep(delay);
@@ -48,7 +48,7 @@ final class StubChatModel implements ChatModel {
         return this;
     }
 
-    List<Prompt> prompts() {
+    public List<Prompt> prompts() {
         return prompts;
     }
 
