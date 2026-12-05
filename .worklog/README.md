@@ -6,30 +6,7 @@ Keep it short: a few lines per field is enough. Don't put your name or other per
 
 ## Linking decisions to your git history
 
-Every decision must be traceable in your commits. Follow these three rules:
-
-1. **Give each decision an ID**: `D1`, `D2`, `D3`, and so on, in the order you make them.
-2. **Log it when you make it.** Add the entry to this file in the same commit as the first code that carries the decision out, or in an earlier commit. Don't write the log at the end.
-3. **Tag every commit that carries the decision out** with a trailer on the last line of the commit message:
-
-   ```
-   Add retry wrapper for outbound HTTP calls
-
-   Decision: D4
-   ```
-
-   A commit that carries out more than one decision gets one trailer line per decision.
-
-Don't squash, rebase or force-push your history, because that removes the link between this log and your code.
-
-Check your links before you submit:
-
-```
-git log --grep="Decision: D4" --oneline
-git log --oneline -- .worklog/README.md
-```
-
-The first command should list the commits for that decision. The second should show this file growing over the five days, not appearing in one commit at the end.
+Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the first code that carries it out (or earlier), and every commit that carries it out ends with a `Decision: Dn` trailer. `git log --grep="Decision: D4" --oneline` lists a decision's commits; `git log --oneline -- .worklog/README.md` shows this file growing over the days.
 
 ## About your build
 
@@ -42,8 +19,6 @@ The first command should list the commits for that decision. The second should s
 | Extensions built, if any | |
 
 ## Decisions
-
-Copy the block below once per decision.
 
 ### D1. Build in Java rather than C# (.NET)
 
