@@ -2,6 +2,9 @@ package com.nedkuj.pathwise.path;
 
 import static com.nedkuj.pathwise.support.Profiles.profile;
 import static com.nedkuj.pathwise.support.TestCatalog.API;
+import static com.nedkuj.pathwise.support.TestCatalog.DOCKER;
+import static com.nedkuj.pathwise.support.TestCatalog.GIT;
+import static com.nedkuj.pathwise.support.TestCatalog.LINUX;
 import static com.nedkuj.pathwise.support.TestCatalog.GOALS;
 import static com.nedkuj.pathwise.support.TestCatalog.GRAPH;
 import static com.nedkuj.pathwise.support.TestCatalog.JAVA;
@@ -53,5 +56,35 @@ class LearningPathPlannerTest {
         var gap = analyzer.analyze(profile(new StackGoal(SPRING_BOOT, Level.INTERMEDIATE)));
 
         assertThat(planner.plan(gap).stream().mapToInt(PathStep::estimatedHours).sum()).isEqualTo(gap.totalHours());
+    }
+
+    @Test
+    void aPreferredStepMovesUpAndBringsWhatItNeeds() {
+        var gap = analyzer.analyze(profile(new RoleGoal("java-backend")));
+
+        var steps = planner.plan(gap, List.of(DOCKER));
+
+        assertThat(steps).extracting(step -> step.skill().id()).startsWith(LINUX, DOCKER);
+    }
+
+    @Test
+    void aPreferenceNeverPutsAStepBeforeItsPrerequisites() {
+        var todo = planner.plan(analyzer.analyze(profile(new RoleGoal("java-backend"))));
+
+        var arranged = planner.arrange(todo, List.of(SPRING_BOOT, JAVA));
+
+        assertThat(arranged).extracting(step -> step.skill().id()).startsWith(JAVA, SPRING_BOOT);
+    }
+
+    @Test
+    void reportsEveryProblemWithAnOrder() {
+        var todo = planner.plan(analyzer.analyze(profile(new StackGoal(SPRING_BOOT, Level.INTERMEDIATE))));
+
+        assertThat(planner.problemsWith(todo, List.of(SPRING_BOOT, JAVA)))
+                .containsExactly("Spring Boot comes before Java, which it needs");
+        assertThat(planner.problemsWith(todo, List.of(JAVA, JAVA, GIT)))
+                .containsExactly("Java is listed twice", "%d is not a step still to do".formatted(GIT),
+                        "Spring Boot is left out");
+        assertThat(planner.problemsWith(todo, List.of(JAVA, SPRING_BOOT))).isEmpty();
     }
 }

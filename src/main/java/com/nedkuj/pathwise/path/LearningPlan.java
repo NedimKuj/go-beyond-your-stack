@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.MappedCollection;
 
@@ -13,13 +14,15 @@ import org.springframework.data.relational.core.mapping.MappedCollection;
  * @param id assigned on first save
  * @param lastChange the most recent change that altered the remaining steps or time, or {@code
  *     null} if the path has not changed since it was created
+ * @param stepOrder the order the person chose for the steps, or {@code null} to follow the planner's
  */
 public record LearningPlan(
         @Id UUID id,
         UUID profileId,
         @MappedCollection(idColumn = "plan_id", keyColumn = "position") List<PathStep> steps,
         int hoursPerWeek,
-        PathChange lastChange) {
+        PathChange lastChange,
+        StepOrder stepOrder) {
 
     public LearningPlan {
         steps = List.copyOf(steps);
@@ -54,19 +57,30 @@ public record LearningPlan(
     }
 
     static LearningPlan create(UUID profileId, List<PathStep> steps, int hoursPerWeek) {
-        return new LearningPlan(null, profileId, steps, hoursPerWeek, null);
+        return new LearningPlan(null, profileId, steps, hoursPerWeek, null, null);
     }
 
     LearningPlan withId(UUID newId) {
-        return new LearningPlan(newId, profileId, steps, hoursPerWeek, lastChange);
+        return new LearningPlan(newId, profileId, steps, hoursPerWeek, lastChange, stepOrder);
     }
 
     LearningPlan replan(List<PathStep> newSteps, int newHoursPerWeek, PathChange change) {
-        return new LearningPlan(id, profileId, newSteps, newHoursPerWeek, change);
+        return new LearningPlan(id, profileId, newSteps, newHoursPerWeek, change, stepOrder);
     }
 
     LearningPlan replaceStep(PathStep oldStep, PathStep newStep) {
         var updated = steps.stream().map(step -> step == oldStep ? newStep : step).toList();
-        return new LearningPlan(id, profileId, updated, hoursPerWeek, lastChange);
+        return new LearningPlan(id, profileId, updated, hoursPerWeek, lastChange, stepOrder);
+    }
+
+    /** The same plan with the steps still to do in a new order, chosen by the person. */
+    LearningPlan reorder(List<PathStep> todoInOrder, StepOrder newOrder) {
+        var updated = Stream.concat(done().stream(), todoInOrder.stream()).toList();
+        return new LearningPlan(id, profileId, updated, hoursPerWeek, lastChange, newOrder);
+    }
+
+    /** The skill ids the person put first, or none when they never changed the order. */
+    List<Integer> preferredOrder() {
+        return stepOrder == null ? List.of() : stepOrder.skillIds();
     }
 }

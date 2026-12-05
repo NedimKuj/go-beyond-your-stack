@@ -4,6 +4,7 @@ import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.daily.RoutineNotStartedException;
 import com.nedkuj.pathwise.goal.UnknownRoleException;
+import com.nedkuj.pathwise.path.InvalidStepOrderException;
 import com.nedkuj.pathwise.path.PrerequisitesNotDoneException;
 import com.nedkuj.pathwise.path.StepNotFoundException;
 import com.nedkuj.pathwise.profile.InvalidProfileException;
@@ -36,6 +37,13 @@ class ApiExceptionHandler {
     })
     ProblemDetail badRequest(RuntimeException e) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", e);
+    }
+
+    @ExceptionHandler(InvalidStepOrderException.class)
+    ProblemDetail invalidOrder(InvalidStepOrderException e) {
+        var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid step order", e);
+        problem.setProperty("problems", e.problems());
+        return problem;
     }
 
     @ExceptionHandler(GoalNotUnderstoodException.class)
