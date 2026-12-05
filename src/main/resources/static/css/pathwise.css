@@ -1265,6 +1265,117 @@ a:hover {
     gap: 10px;
 }
 
+.card--bite-plan .card__header .badge {
+    margin-left: auto;
+}
+
+.bite-plan__goal {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.55;
+}
+
+.bite-plan__steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    counter-reset: plan;
+}
+
+.bite-plan__steps li {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.bite-plan__minutes {
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.bite-plan__done {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    border-radius: var(--radius-small);
+    background: rgba(52, 211, 153, 0.08);
+}
+
+.bite-plan__done strong {
+    color: var(--green);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.bite-plan__drill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.bite-plan__drill .coach__drill {
+    flex: 1 1 220px;
+    margin: 0;
+}
+
+.card--bite-plan.is-loading p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.skeleton span {
+    height: 40px;
+    border-radius: var(--radius-small);
+    background: linear-gradient(90deg, var(--surface) 0%, var(--surface-strong) 50%, var(--surface) 100%);
+    background-size: 200% 100%;
+    animation: skeleton-sweep 1.4s linear infinite;
+}
+
+.skeleton span:nth-child(2) {
+    width: 86%;
+}
+
+.skeleton span:nth-child(3) {
+    width: 64%;
+}
+
+@keyframes skeleton-sweep {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
 /* ---------- Sidebar cards ---------- */
 
 .card--coach {

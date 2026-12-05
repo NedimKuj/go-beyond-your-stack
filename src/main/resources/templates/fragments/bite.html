@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/*
+  Today's bite as a plan from the AI coach. The page shows the placeholder and loads the plan once it
+  is on screen, so a slow model never holds up the page itself.
+*/-->
+<section th:fragment="placeholder" id="coached-bite" class="card card--coach card--bite-plan is-loading reveal"
+         style="--i: 2"
+         th:hx-get="@{/profiles/{id}/today/plan(id=${profile.id()})}" hx-trigger="load"
+         hx-target="this" hx-select="#coached-bite" hx-select-oob="unset" hx-swap="outerHTML">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Your plan for today</h2>
+    </header>
+    <p class="muted"><span class="spinner"></span> Claude is planning your <span th:text="${bite.minutesPerDay()}">25</span> minutes…</p>
+    <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+</section>
+
+<section th:fragment="plan" id="coached-bite" class="card card--coach card--bite-plan">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Your plan for today</h2>
+        <span th:replace="~{fragments/agent :: badge(${plan.provenance()})}"></span>
+    </header>
+    <p class="bite-plan__goal" th:text="${plan.goal()}">Write a record and see what the compiler gives you for free.</p>
+    <ol class="bite-plan__steps">
+        <li th:each="planStep, it : ${plan.steps()}" th:style="|--i: ${it.index}|">
+            <span class="bite-plan__minutes" th:text="|${planStep.minutes()} min|">5 min</span>
+            <span th:text="${planStep.action()}">Read the section on records.</span>
+        </li>
+    </ol>
+    <p class="bite-plan__done">
+        <strong><span aria-hidden="true">✓</span> Done when</strong>
+        <span th:text="${plan.doneWhen()}">Your record prints itself with toString().</span>
+    </p>
+    <div th:replace="~{fragments/agent :: provenance(${plan.provenance()})}"></div>
+    <form th:unless="${drills.isEmpty()}" class="bite-plan__drill"
+          th:hx-get="@{/profiles/{id}/today/plan(id=${profile.id()})}"
+          hx-target="#coached-bite" hx-select="#coached-bite" hx-select-oob="unset" hx-swap="outerHTML">
+        <label th:replace="~{fragments/agent :: drill}"></label>
+        <button th:replace="~{fragments/agent :: ask('Plan again')}"></button>
+    </form>
+</section>
+<!--/* Nothing to plan: an empty card slot, so the placeholder goes away. */-->
+<div th:fragment="none" id="coached-bite" hidden></div>
+</body>
+</html>
