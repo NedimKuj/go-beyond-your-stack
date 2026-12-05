@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* What the most recent replan did to the remaining path. Called with change (PathChange). */-->
+<section th:fragment="change(change)" class="card card--change reveal" th:if="${change}" style="--i: 1">
+    <header class="card__header">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <h2>What changed</h2>
+        <span class="muted small" th:text="${change.cause()}">Goal changed</span>
+    </header>
+    <div class="change__deltas">
+        <div class="delta">
+            <span class="delta__label">Hours left</span>
+            <span class="delta__values">
+                <s th:text="${change.remainingHoursBefore()}">340</s>
+                <span aria-hidden="true">→</span>
+                <strong th:text="${change.remainingHoursAfter()}">280</strong>
+            </span>
+        </div>
+        <div class="delta">
+            <span class="delta__label">Weeks</span>
+            <span class="delta__values">
+                <s th:text="${change.weeksBefore()}">43</s>
+                <span aria-hidden="true">→</span>
+                <strong th:text="${change.weeksAfter()}">35</strong>
+            </span>
+        </div>
+    </div>
+    <ul class="chips">
+        <li th:each="skill : ${change.added()}" class="chip chip--added" th:text="|+ ${skill.name()}|">+ Kafka</li>
+        <li th:each="skill : ${change.dropped()}" class="chip chip--removed" th:text="|− ${skill.name()}|">− Docker</li>
+        <li th:each="skill : ${change.retargeted()}" class="chip chip--retargeted" th:text="|↻ ${skill.name()}|">↻ SQL</li>
+    </ul>
+</section>
+</body>
+</html>

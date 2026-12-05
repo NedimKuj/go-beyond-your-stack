@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--/* Profile header with the progress ring, and the four-step journey navigation. */-->
+<section th:fragment="hero" id="journey-hero" class="journey-hero">
+    <div class="journey-hero__who reveal">
+        <div class="avatar" th:text="${#strings.toUpperCase(#strings.substring(profile.name(), 0, 1))}">S</div>
+        <div>
+            <p class="eyebrow" th:text="${goalKind} + ' goal'">Role goal</p>
+            <h1 class="journey-hero__title">
+                <span th:text="${profile.name()}">Sam</span>
+                <span class="journey-hero__arrow" aria-hidden="true">→</span>
+                <span class="gradient-text" th:text="${goalTitle}">Java backend developer</span>
+            </h1>
+            <p class="muted">
+                <span th:text="|${profile.yearsOfExperience()} years in tech|">5 years</span> ·
+                <span th:text="|${profile.hoursPerWeek()} h a week|">8 h a week</span> ·
+                <a th:href="@{/profiles/{id}/edit(id=${profile.id()})}">Edit profile</a>
+            </p>
+        </div>
+    </div>
+    <div class="ring ring--small reveal" th:style="|--p: ${progress.percentComplete()}|"
+         th:attr="aria-label=|${progress.percentComplete()} percent complete|">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring__track" cx="60" cy="60" r="52"/>
+            <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"/>
+        </svg>
+        <span class="ring__label"><strong th:text="${progress.percentComplete()}">0</strong>%</span>
+    </div>
+
+    <nav class="stepper" aria-label="Journey">
+        <a th:each="s : ${steps}" class="stepper__step"
+           th:classappend="${s == step} ? 'is-active' : (${s.ordinal() < step.ordinal()} ? 'is-past' : '')"
+           th:href="@{${'/profiles/' + profile.id() + s.pagePath()}}"
+           th:attrappend="aria-current=${s == step} ? 'page'">
+            <span class="stepper__num" th:text="${s.number()}">1</span>
+            <span class="stepper__text">
+                <strong th:text="${s.title()}">Profile</strong>
+                <small th:text="${s.tagline()}">Where you stand</small>
+            </span>
+        </a>
+    </nav>
+</section>
+
+<!--/* Side column: the AI coach slot and where the same data lives in the REST API. */-->
+<aside th:fragment="sidebar" id="journey-side" class="journey-side">
+    <!--/*
+        Slot for the LLM feature (free-text goal → skills). It lives in its own thread and package;
+        replace the body of this section once POST /api/profiles/{id}/goal/from-text exists.
+    */-->
+    <section id="ai-coach" class="card card--coach reveal" style="--i: 2">
+        <header class="card__header">
+            <span class="sparkle" aria-hidden="true">✦</span>
+            <h2>AI coach</h2>
+            <span class="badge badge--soon">Soon</span>
+        </header>
+        <p class="muted">Describe a goal in your own words and Pathwise turns it into skills and levels.
+            If the model is slow or down, a keyword fallback takes over and says so.</p>
+        <textarea class="coach__input" rows="3" disabled
+                  placeholder="I want to build a RAG chatbot over our docs in Java…"></textarea>
+        <button class="button button--ghost button--block" type="button" disabled>Interpret my goal</button>
+    </section>
+
+    <section class="card card--api reveal" style="--i: 3">
+        <header class="card__header">
+            <span class="api-dot" aria-hidden="true"></span>
+            <h2>Same data, as JSON</h2>
+        </header>
+        <code class="api-path" th:text="|GET /api/profiles/{id}${step.apiPath()}|">GET /api/profiles/{id}</code>
+        <a class="link-arrow" hx-boost="false" target="_blank" rel="noopener"
+           th:href="@{${'/api/profiles/' + profile.id() + step.apiPath()}}">Open the response</a>
+    </section>
+</aside>
+
+</body>
+</html>
