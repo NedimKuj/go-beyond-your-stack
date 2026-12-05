@@ -109,9 +109,9 @@ class LlmGatewayTiersTest {
 
         var outcome = gateway.ask(new WordTask(), FailureDrill.NONE);
 
-        assertThat(gateway.breakerFor(AnswerSource.LLM).orElseThrow().state()).isEqualTo(LlmCircuitBreaker.State.OPEN);
+        assertThat(gateway.breakerFor(AnswerSource.LLM).orElseThrow().state()).isEqualTo(CircuitState.OPEN);
         assertThat(gateway.breakerFor(AnswerSource.BACKUP_LLM).orElseThrow().state())
-                .isEqualTo(LlmCircuitBreaker.State.CLOSED);
+                .isEqualTo(CircuitState.CLOSED);
         assertThat(outcome.provenance().source()).isEqualTo(AnswerSource.BACKUP_LLM);
         assertThat(outcome.provenance().fallbackReason()).isEqualTo(FallbackReason.CIRCUIT_OPEN);
         assertThat(model.prompts()).last()
