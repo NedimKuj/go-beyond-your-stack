@@ -14,7 +14,8 @@ import org.springframework.ai.chat.model.Generation;
 
 /**
  * Plays a {@link FailureDrill} in place of the provider call: throws the same SDK errors Anthropic
- * would, or returns the kind of bad answer a model can give, so the real handling runs on it.
+ * would, or returns the kind of bad answer a model can give, so the real handling runs on it. The
+ * invented-skills answer comes from the task, so it has the shape that task expects.
  */
 final class FailureDrills {
 
@@ -22,7 +23,7 @@ final class FailureDrills {
     }
 
     /** @throws IllegalArgumentException for {@link FailureDrill#NONE}, which is not a drill */
-    static ChatResponse play(FailureDrill drill, Duration timeout) {
+    static ChatResponse play(FailureDrill drill, Duration timeout, String inventedAnswer) {
         return switch (drill) {
             case NONE -> throw new IllegalArgumentException("NONE is not a drill");
             case TIMEOUT -> hangPast(timeout);
@@ -36,11 +37,7 @@ final class FailureDrills {
                     .body(error("overloaded_error", "Overloaded (simulated)"))
                     .build();
             case MALFORMED_ANSWER -> answer("Sure! For that goal you should learn Java, Spring Boot and Kafka.");
-            case INVENTED_SKILLS -> answer("""
-                    {"summary": "A role built on made-up skills.",
-                     "skills": [{"skillId": 4242, "level": "EXPERT", "reason": "Not a real skill"},
-                                {"skillId": 9001, "level": "ADVANCED", "reason": "Not a real skill either"}]}
-                    """);
+            case INVENTED_SKILLS -> answer(inventedAnswer);
         };
     }
 

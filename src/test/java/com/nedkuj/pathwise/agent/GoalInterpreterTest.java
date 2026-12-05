@@ -55,7 +55,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret("  " + GOAL + "  ");
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(result.text()).isEqualTo(GOAL);
         assertThat(result.summary()).isEqualTo("A Spring backend role for a Kotlin developer.");
         assertThat(result.goal().description()).isEqualTo(GOAL);
@@ -85,7 +85,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(result.notices()).singleElement().asString()
                 .startsWith("LLM attempt 1 of 2 failed: the answer is not valid JSON");
         assertThat(model.prompts()).hasSize(2);
@@ -102,7 +102,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(result.goal().requirements())
                 .containsAll(ROLES.get("java-backend").requirements())
                 .contains(new Requirement(KOTLIN, Level.INTERMEDIATE));
@@ -118,7 +118,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(result.notices()).first().asString()
                 .isEqualTo("LLM attempt 1 of 2 failed: IllegalStateException: 529 overloaded.");
         assertThat(model.prompts()).hasSize(2);
@@ -130,7 +130,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(result.notices()).singleElement().asString()
                 .isEqualTo("LLM attempt 1 of 2 failed: the Anthropic API answered 529 (Overloaded).");
     }
@@ -141,7 +141,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(result.notices()).containsExactly(
                 "LLM attempt 1 of 2 failed: the Anthropic API answered 401 (invalid x-api-key).",
                 "Matched your goal by keywords instead.");
@@ -152,8 +152,9 @@ class GoalInterpreterTest {
     void skipsTheLlmWhenNoApiKeyIsSet() {
         var result = interpreter(true, "").interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
-        assertThat(result.notices()).containsExactly("No ANTHROPIC_API_KEY is set, so your goal was matched by keywords.");
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
+        assertThat(result.notices()).containsExactly(
+                "No ANTHROPIC_API_KEY is set.", "Matched your goal by keywords instead.");
         assertThat(model.prompts()).isEmpty();
     }
 
@@ -163,7 +164,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(result.notices()).hasSize(1);
         assertThat(model.prompts().get(1).getUserMessage().getText()).doesNotContain("rejected");
     }
@@ -176,7 +177,7 @@ class GoalInterpreterTest {
         var result = interpreter().interpret(GOAL);
 
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2));
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(result.fallbackReason()).isEqualTo(FallbackReason.TIMEOUT);
         assertThat(result.notices()).first().asString().contains("no answer within");
         assertThat(model.prompts()).hasSize(1);
@@ -188,7 +189,7 @@ class GoalInterpreterTest {
 
         var result = interpreter().interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(result.notices()).singleElement().asString().contains("hit the 300-token cap");
     }
 
@@ -196,8 +197,9 @@ class GoalInterpreterTest {
     void skipsTheLlmWhenItIsSwitchedOff() {
         var result = interpreter(false, "test-key").interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
-        assertThat(result.notices()).containsExactly("The LLM is switched off, so your goal was matched by keywords.");
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
+        assertThat(result.notices()).containsExactly(
+                "The LLM is switched off.", "Matched your goal by keywords instead.");
         assertThat(model.prompts()).isEmpty();
     }
 
@@ -246,10 +248,11 @@ class GoalInterpreterTest {
         var skipped = interpreter.interpret(GOAL);
 
         assertThat(model.prompts()).hasSize(3);
-        assertThat(skipped.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(skipped.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(skipped.fallbackReason()).isEqualTo(FallbackReason.CIRCUIT_OPEN);
-        assertThat(skipped.notices()).singleElement().asString()
-                .startsWith("Claude is paused for 60 more seconds after 3 failed goals in a row");
+        assertThat(skipped.notices()).containsExactly(
+                "Claude is paused for 60 more seconds after 3 failed calls in a row.",
+                "Matched your goal by keywords instead.");
         assertThat(meters.get("pathwise.agent.circuit.open").gauge().value()).isEqualTo(1);
     }
 
@@ -264,7 +267,7 @@ class GoalInterpreterTest {
 
         var result = interpreter.interpret(GOAL);
 
-        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(result.source()).isEqualTo(AnswerSource.LLM);
         assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.CLOSED);
         assertThat(meters.get("pathwise.agent.circuit.open").gauge().value()).isZero();
     }
@@ -297,7 +300,7 @@ class GoalInterpreterTest {
         var result = interpreter(false, "", true).interpret(GOAL, drill);
 
         assertThat(model.prompts()).isEmpty();
-        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.source()).isEqualTo(AnswerSource.FALLBACK);
         assertThat(result.fallbackReason()).isEqualTo(reason);
         assertThat(result.notices()).hasSize(attempts + 1).first().asString().contains(detail);
         assertThat(result.notices()).last().isEqualTo("Matched your goal by keywords instead.");
@@ -341,14 +344,13 @@ class GoalInterpreterTest {
         breaker = new LlmCircuitBreaker(clock, properties);
         var connection = new AnthropicConnectionProperties();
         connection.setApiKey(apiKey);
-        var mapper = new LlmGoalMapper(ChatClient.builder(model), connection, GRAPH, properties);
+        var gateway = new LlmGateway(ChatClient.builder(model), connection, breaker, properties, executor, meters);
         return new GoalInterpreter(
-                mapper,
+                gateway,
                 new GoalDraftValidator(GRAPH, properties),
                 new KeywordGoalMatcher(GRAPH, ROLES),
-                breaker,
+                GRAPH,
                 properties,
-                executor,
                 meters);
     }
 
