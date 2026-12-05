@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.annotation.Validated;
 
 /**
@@ -18,7 +19,9 @@ import org.springframework.validation.annotation.Validated;
  * @param maxOutputTokens token cap on each answer
  * @param maxSkills the most skills a mapped goal may hold
  * @param drills whether callers may ask for a simulated LLM failure, for demos; off by default
- * @param circuitBreaker when to stop calling a provider that keeps failing
+ * @param circuitBreaker when to stop calling a model that keeps failing; each model has its own breaker
+ * @param backupModel a second Claude model to ask when the main one fails or answers badly, before the
+ *     built-in rules answer; blank to go straight to the rules
  */
 @Validated
 @ConfigurationProperties("pathwise.agent")
@@ -29,7 +32,13 @@ public record AgentProperties(
         @DefaultValue("700") @Min(100) @Max(4000) int maxOutputTokens,
         @DefaultValue("10") @Min(1) @Max(20) int maxSkills,
         @DefaultValue("false") boolean drills,
-        @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker) {
+        @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker,
+        @DefaultValue("") String backupModel) {
+
+    /** Whether a backup model is set. */
+    public boolean hasBackupModel() {
+        return StringUtils.hasText(backupModel);
+    }
 
     /**
      * @param failureThreshold goals in a row that may fail to reach the LLM before we stop calling it

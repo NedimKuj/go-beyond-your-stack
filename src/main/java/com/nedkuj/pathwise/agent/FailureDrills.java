@@ -26,6 +26,7 @@ final class FailureDrills {
     static ChatResponse play(FailureDrill drill, Duration timeout, String inventedAnswer) {
         return switch (drill) {
             case NONE -> throw new IllegalArgumentException("NONE is not a drill");
+            case ALL_MODELS_OVERLOADED -> play(FailureDrill.OVERLOADED, timeout, inventedAnswer);
             case TIMEOUT -> hangPast(timeout);
             case BAD_KEY -> throw UnauthorizedException.builder()
                     .headers(Headers.builder().build())

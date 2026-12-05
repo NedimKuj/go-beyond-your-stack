@@ -78,7 +78,8 @@ public class GoalInterpreter {
         notices.addAll(selection.notices());
         var goal = new ProjectGoal(text, selection.skills().stream().map(SuggestedSkill::requirement).toList());
         count(provenance.source(), provenance.fallbackReason(), "mapped");
-        return new GoalInterpretation(text, provenance.source(), provenance.fallbackReason(), selection.summary(),
+        return new GoalInterpretation(text, provenance.source(), provenance.model(), provenance.fallbackReason(),
+                selection.summary(),
                 selection.skills(), goal, notices, provenance.durationMillis());
     }
 
