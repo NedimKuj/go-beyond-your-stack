@@ -45,6 +45,7 @@ pathwise:
   role-templates: classpath:catalog/role-templates.json
   head-starts: classpath:catalog/head-starts.json
   resources: classpath:catalog/resources.json
+  lessons: classpath:catalog/lessons.json
   default-hours-per-week: 8
   agent:
     enabled: true
