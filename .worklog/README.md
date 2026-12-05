@@ -38,7 +38,7 @@ The first command should list the commits for that decision. The second should s
 | Stack you built in | Java 21, Spring Boot 4.2, Maven |
 | Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
 | Coding agent(s) and model(s) | |
-| LLM used in the agent feature | |
+| LLM used in the agent feature | Claude Haiku 5.5 (Anthropic), through Spring AI 2.1 |
 | Extensions built, if any | |
 
 ## Decisions
@@ -165,23 +165,19 @@ Copy the block below once per decision.
 - **Commits:** `8670b40`
 - **Looking back:** _to fill in at the end_
 
----
-
-### Example
-
-*Delete this example before you submit.*
-
-### D1. Use one shared formatter config instead of editor defaults
+### D11. The LLM maps a free-text goal to skills, with keyword matching as the fallback
 
 - **When:** day 1
-- **Area:** tooling
-- **Context:** files written by the agent and by me were formatted differently, which made diffs noisy.
-- **Options considered:** rely on editor defaults; add a formatter with a config file in the repo.
-- **Choice:** a formatter with a config file, run before every commit.
-- **Why:** clean diffs make the agent's changes easier to review. Trade-off: one extra setup step.
-- **Agent's role:** I asked the agent to add the config and reformat the repo, then checked that only whitespace changed.
-- **Commits:** `a1b2c3d`, `e4f5a6b`
-- **Looking back:** same choice. I'd set it up before the first commit next time.
+- **Area:** agent feature
+- **Context:** the fifth capability needs an LLM doing real work, scored on how it behaves when the call fails. Plain code can't turn "backend dev at a fintech, coming from Kotlin" into skill ids; it can do everything after that.
+- **Options considered:** LLM writes the whole path; LLM explains or reorders steps; LLM maps a free-text goal to graph skills that the existing gap and path code then use. Provider: Anthropic, OpenAI or a local Ollama.
+- **Choice:** `POST /api/goals/interpret` (and `/api/profiles/{id}/goal/from-text`, which sets it and replans). Claude Haiku via Spring AI gets the 100-skill catalog and answers JSON for a record; we check every id and level against the graph, drop and report bad ones, and cap tokens (700), time (15 s) and skills (10). A malformed answer gets one retry with the reason; rate limits and 5xx get one retry; a timeout or a rejected key does not. Otherwise keyword matching on role templates and skill names answers, and the response says `FALLBACK` with notices saying why. No key: straight to the fallback.
+- **Why:** the LLM only does the fuzzy part, and the graph stays the authority, so a bad answer can't invent skills or break prerequisites. The demo works offline. Trade-off: keyword matching is crude, so a vague goal gets a role template rather than a tailored list.
+- **Agent's role:** the agent proposed this job for the LLM and the failure handling; I picked Anthropic Claude Haiku as provider. It found the SDK retries and the newest API's lack of `temperature`, and turned both off.
+- **Commits:** _to fill in_
+- **Looking back:** _to fill in at the end_
+
+---
 
 ## Anything else
 
