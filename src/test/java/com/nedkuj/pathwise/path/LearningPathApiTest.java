@@ -38,14 +38,14 @@ class LearningPathApiTest {
 
     @BeforeEach
     void createProfile() {
-        // A Kotlin developer who wants Spring Boot at intermediate level, 10 hours a week
+        // A Python developer who wants Spring Boot at intermediate level, 10 hours a week
         profile = mvc.post().uri("/api/profiles")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {
                           "name": "Kai",
                           "yearsOfExperience": 1,
-                          "skills": [{"skillId": 124, "level": "ADVANCED", "years": 1}],
+                          "skills": [{"skillId": 75, "level": "ADVANCED", "years": 1}],
                           "goal": {"type": "STACK", "skillId": 80, "level": "INTERMEDIATE"},
                           "hoursPerWeek": 10
                         }
@@ -114,6 +114,34 @@ class LearningPathApiTest {
         path.extractingPath("$.lastChange.added[*].name").asArray().containsExactlyInAnyOrder("PostgreSQL", "SQL");
         path.extractingPath("$.lastChange.remainingHoursBefore").isEqualTo(60);
         path.extractingPath("$.lastChange.remainingHoursAfter").isEqualTo(78);
+    }
+
+    @Test
+    void kotlinGivesAHeadStartOnJavaThatThePathKeeps() {
+        var kotlinDeveloper = mvc.post().uri("/api/profiles")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "name": "Kai",
+                          "yearsOfExperience": 1,
+                          "skills": [{"skillId": 124, "level": "ADVANCED", "years": 1}],
+                          "goal": {"type": "STACK", "skillId": 56, "level": "INTERMEDIATE"},
+                          "hoursPerWeek": 10
+                        }
+                        """)
+                .exchange()
+                .getResponse()
+                .getHeader("Location");
+
+        // Java to intermediate is 60 h; Kotlin counts as beginner and saves 40% of the 40 h left
+        var gap = assertThat(mvc.get().uri(kotlinDeveloper + "/gaps")).hasStatusOk().bodyJson();
+        gap.extractingPath("$.totalHours").isEqualTo(24);
+        gap.extractingPath("$.hoursSaved").isEqualTo(36);
+        gap.extractingPath("$.headStarts[0].from.name").isEqualTo("Kotlin");
+
+        var path = assertThat(mvc.get().uri(kotlinDeveloper + "/path")).hasStatusOk().bodyJson();
+        path.extractingPath("$.steps[0].estimatedHours").isEqualTo(24);
+        path.extractingPath("$.steps[0].headStart.hoursSaved").isEqualTo(36);
     }
 
     @Test

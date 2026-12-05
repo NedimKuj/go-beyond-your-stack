@@ -8,14 +8,18 @@ import com.nedkuj.pathwise.skill.Skill;
 import com.nedkuj.pathwise.skill.SkillGraph;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
  * Works out which skills a profile is missing for its goal: the goal's requirements plus the ones
  * added by hand, minus the ones removed by hand, plus every prerequisite they pull in, minus what
- * the person already knows well enough.
+ * the person already knows well enough. Skills the person knows a close relative of get a head
+ * start: fewer hours, or no step at all.
  */
 @Component
 public class GapAnalyzer {
@@ -23,35 +27,85 @@ public class GapAnalyzer {
     private final SkillGraph graph;
     private final GoalResolver goals;
     private final EffortEstimator effort;
+    private final HeadStartRules headStartRules;
 
-    public GapAnalyzer(SkillGraph graph, GoalResolver goals, EffortEstimator effort) {
+    public GapAnalyzer(SkillGraph graph, GoalResolver goals, EffortEstimator effort, HeadStartRules headStartRules) {
         this.graph = graph;
         this.goals = goals;
         this.effort = effort;
+        this.headStartRules = headStartRules;
     }
 
     public GapAnalysis analyze(Profile profile) {
         var targets = targetsFor(profile);
 
-        var missing = new ArrayList<GapItem>();
         var covered = new ArrayList<CoveredSkill>();
+        var headStarts = new ArrayList<HeadStart>();
+        Map<Integer, HeadStart> headStartBySkill = new HashMap<>();
+        var toLearn = new ArrayList<Target>();
         for (var target : targets.values()) {
             var skill = graph.get(target.skillId());
             var current = profile.levelOf(skill.id());
             if (current.isAtLeast(target.level())) {
                 covered.add(new CoveredSkill(skill.ref(), current, target.level()));
-            } else {
-                var prerequisites = skill.prerequisiteIds().stream()
-                        .filter(targets::containsKey)
-                        .filter(id -> !profile.levelOf(id).isAtLeast(targets.get(id).level()))
-                        .map(id -> graph.get(id).ref())
-                        .toList();
-                int hours = effort.hours(skill, current, target.level(), profile.yearsOfExperience());
-                missing.add(new GapItem(skill.ref(), current, target.level(), target.reason(), hours, prerequisites));
+                continue;
+            }
+            var headStart = headStartFor(profile, skill, target.level());
+            headStart.ifPresent(found -> {
+                headStarts.add(found);
+                headStartBySkill.put(skill.id(), found);
+            });
+            if (headStart.filter(HeadStart::skipped).isEmpty()) {
+                toLearn.add(target);
             }
         }
+
+        var stillMissing = toLearn.stream().map(Target::skillId).toList();
+        var missing = new ArrayList<GapItem>();
+        for (var target : toLearn) {
+            var skill = graph.get(target.skillId());
+            var current = profile.levelOf(skill.id());
+            var prerequisites = skill.prerequisiteIds().stream()
+                    .filter(stillMissing::contains)
+                    .map(id -> graph.get(id).ref())
+                    .toList();
+            var headStart = headStartBySkill.get(skill.id());
+            int hours = headStart == null
+                    ? effort.hours(skill, current, target.level(), profile.yearsOfExperience())
+                    : headStart.hoursLeft();
+            missing.add(new GapItem(
+                    skill.ref(), current, target.level(), target.reason(), hours, prerequisites, headStart));
+        }
         int totalHours = missing.stream().mapToInt(GapItem::estimatedHours).sum();
-        return new GapAnalysis(profile.id(), missing, covered, totalHours);
+        int hoursSaved = headStarts.stream().mapToInt(HeadStart::hoursSaved).sum();
+        return new GapAnalysis(profile.id(), missing, covered, totalHours, headStarts, hoursSaved);
+    }
+
+    /** The head start that saves the most hours on {@code skill}, if the person knows a related skill well enough. */
+    private Optional<HeadStart> headStartFor(Profile profile, Skill skill, Level target) {
+        var current = profile.levelOf(skill.id());
+        int years = profile.yearsOfExperience();
+        int plainHours = effort.hours(skill, current, target, years);
+        return headStartRules.into(skill.id()).stream()
+                .filter(rule -> profile.levelOf(rule.from()).isAtLeast(rule.minLevel()))
+                .map(rule -> {
+                    var startsAt = Level.max(current, rule.startsAt());
+                    int hoursLeft = startsAt.isAtLeast(target)
+                            ? 0
+                            : Math.max(1, effort.hours(skill, startsAt, target, years) * (100 - rule.savesPercent()) / 100);
+                    return new HeadStart(
+                            skill.ref(),
+                            graph.get(rule.from()).ref(),
+                            profile.levelOf(rule.from()),
+                            plainHours - hoursLeft,
+                            hoursLeft,
+                            hoursLeft == 0,
+                            rule.why(),
+                            rule.skip(),
+                            rule.focus());
+                })
+                .filter(headStart -> headStart.hoursSaved() > 0)
+                .max(Comparator.comparingInt(HeadStart::hoursSaved));
     }
 
     private Map<Integer, Target> targetsFor(Profile profile) {
