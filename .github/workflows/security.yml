@@ -57,7 +57,11 @@ jobs:
           key: dependency-check-${{ github.run_id }}
           restore-keys: dependency-check-
       - name: Check dependencies against the NVD
-        run: ./mvnw -B -ntp dependency-check:check -DdataDirectory="$RUNNER_TEMP/dependency-check-data"
+        # An empty key counts as an invalid one, so only pass it when the secret exists.
+        run: >-
+          ./mvnw -B -ntp dependency-check:check
+          -DdataDirectory="$RUNNER_TEMP/dependency-check-data"
+          ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
         env:
           # Optional, but without it the first NVD download takes far longer.
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
