@@ -19,7 +19,7 @@ import java.util.stream.IntStream;
 record StepOrderTask(List<PathStep> todo, String request, LearningPathPlanner planner)
         implements LlmTask<LlmOrderAnswer, OrderDecision> {
 
-    private static final int MAX_REPLY = 420;
+    private static final int MAX_REPLY = 600;
 
     private static final String RULES = """
             You are a learning coach. A developer follows a learning path: the steps below, in order.

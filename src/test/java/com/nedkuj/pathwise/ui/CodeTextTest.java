@@ -4,11 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.ui.CodeText.Kind;
 import com.nedkuj.pathwise.ui.CodeText.Part;
+import com.nedkuj.pathwise.support.TestCatalog;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class CodeTextTest {
 
-    private final CodeText codeText = new CodeText();
+    private final CodeText codeText = new CodeText(TestCatalog.GRAPH);
 
     @Test
     void marksInlineCodeInBackticks() {
@@ -42,16 +44,41 @@ class CodeTextTest {
     }
 
     @Test
-    void markupStaysPlainText() {
+    void markupIsKeptAsCharactersForTheTemplateToEscape() {
         assertThat(codeText.parts("<script>alert(1)</script> and `<b>`"))
                 .containsExactly(
-                        new Part(Kind.TEXT, "<script>alert(1)</script> and "),
+                        new Part(Kind.TEXT, "<script>"),
+                        new Part(Kind.CODE, "alert(1)"),
+                        new Part(Kind.TEXT, "</script> and "),
                         new Part(Kind.CODE, "<b>"));
+    }
+
+    @Test
+    void picksOutCodeLeftWithoutBackticks() {
+        assertThat(code("Add void deposit(long amountCents) that throws IllegalArgumentException, and a private long balanceCents field."))
+                .containsExactly("void deposit(long amountCents)", "IllegalArgumentException", "balanceCents");
+        assertThat(code("Add Optional<String> lastError() to practise Optional as a return type."))
+                .containsExactly("Optional<String>", "lastError()");
+        assertThat(code("Create BankAccount.java, then use List.of(100, 250).stream().mapToLong(Long::longValue).sum()."))
+                .containsExactly("BankAccount.java", "List.of(100, 250).stream().mapToLong(Long::longValue).sum()");
+        assertThat(code("Model it as a sealed interface TxResult permitting record Ok(long balanceCents), with @Override."))
+                .containsExactly("TxResult", "record Ok(long balanceCents)", "@Override");
+    }
+
+    @Test
+    void leavesProseAndSkillNamesAsText() {
+        assertThat(code("Coming from Kotlin (advanced), JavaScript and PostgreSQL carry over; GitHub Actions too."))
+                .isEmpty();
+        assertThat(codeText.parts("Learn TypeScript after JavaScript.")).hasSize(1);
     }
 
     @Test
     void blankTextHasNoParts() {
         assertThat(codeText.parts(null)).isEmpty();
         assertThat(codeText.parts("  ")).isEmpty();
+    }
+
+    private List<String> code(String text) {
+        return codeText.parts(text).stream().filter(Part::isCode).map(Part::text).toList();
     }
 }

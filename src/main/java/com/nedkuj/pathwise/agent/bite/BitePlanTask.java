@@ -19,9 +19,9 @@ record BitePlanTask(TodaysBite bite, List<String> known) implements LlmTask<LlmB
 
     static final int MIN_STEPS = 2;
     static final int MAX_STEPS = 5;
-    private static final int MAX_GOAL = 200;
-    private static final int MAX_ACTION = 180;
-    private static final int MAX_DONE_WHEN = 220;
+    private static final int MAX_GOAL = 280;
+    private static final int MAX_ACTION = 360;
+    private static final int MAX_DONE_WHEN = 320;
     private static final Pattern LINK = Pattern.compile("https?://\\S+|www\\.\\S+");
 
     private static final String RULES = """
