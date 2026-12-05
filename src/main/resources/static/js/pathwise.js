@@ -27,4 +27,52 @@
     };
     document.addEventListener('DOMContentLoaded', dismissToasts);
     document.addEventListener('htmx:afterSettle', dismissToasts);
+
+    // Today's bite: a countdown for the day's minutes. Without JavaScript the page shows the length only.
+    const setUpTimers = () => {
+        document.querySelectorAll('.timer[data-minutes]:not([data-ready])').forEach((timer) => {
+            timer.dataset.ready = 'true';
+            const total = Number(timer.dataset.minutes) * 60;
+            const time = timer.querySelector('.timer__time');
+            const toggle = timer.querySelector('.timer__toggle');
+            let left = total;
+            let ticking = null;
+            const show = () => {
+                const minutes = Math.floor(left / 60);
+                const seconds = String(left % 60).padStart(2, '0');
+                time.textContent = `${minutes}:${seconds}`;
+                timer.style.setProperty('--p', String(((total - left) / total) * 100));
+            };
+            const stop = () => {
+                clearInterval(ticking);
+                ticking = null;
+                timer.classList.remove('is-running');
+            };
+            toggle.hidden = false;
+            toggle.addEventListener('click', () => {
+                if (ticking) {
+                    stop();
+                    toggle.textContent = 'Resume';
+                    return;
+                }
+                if (left === 0) {
+                    left = total;
+                    timer.classList.remove('is-over');
+                }
+                timer.classList.add('is-running');
+                toggle.textContent = 'Pause';
+                ticking = setInterval(() => {
+                    left -= 1;
+                    show();
+                    if (left === 0) {
+                        stop();
+                        timer.classList.add('is-over');
+                        toggle.textContent = 'Again';
+                    }
+                }, 1000);
+            });
+        });
+    };
+    document.addEventListener('DOMContentLoaded', setUpTimers);
+    document.addEventListener('htmx:afterSettle', setUpTimers);
 })();
