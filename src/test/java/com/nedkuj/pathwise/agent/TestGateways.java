@@ -7,6 +7,7 @@ import java.util.concurrent.ExecutorService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatProperties;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
+import org.springframework.context.ApplicationEventPublisher;
 
 /** Builds an {@link LlmGateway} on a stubbed model, for unit tests of the agent's tasks. */
 public final class TestGateways {
@@ -33,10 +34,22 @@ public final class TestGateways {
             String apiKey,
             Clock clock,
             MeterRegistry meters) {
+        return gateway(model, executor, properties, apiKey, clock, meters, event -> {
+        });
+    }
+
+    public static LlmGateway gateway(
+            StubChatModel model,
+            ExecutorService executor,
+            AgentProperties properties,
+            String apiKey,
+            Clock clock,
+            MeterRegistry meters,
+            ApplicationEventPublisher events) {
         var connection = new AnthropicConnectionProperties();
         connection.setApiKey(apiKey);
         var chat = new AnthropicChatProperties();
         chat.setModel(MAIN_MODEL);
-        return new LlmGateway(ChatClient.builder(model), connection, chat, properties, clock, executor, meters);
+        return new LlmGateway(ChatClient.builder(model), connection, chat, properties, clock, executor, meters, events);
     }
 }
