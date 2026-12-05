@@ -58,3 +58,6 @@ pathwise:
     circuit-breaker:
       failure-threshold: 3
       open-for: 60s
+    # Asked when the main model fails or answers badly, before the built-in rules answer. Haiku 4.5 is
+    # served apart from Haiku 5.5 and does not think by default, so its answers fit the token cap. Blank turns it off.
+    backup-model: claude-haiku-4-5

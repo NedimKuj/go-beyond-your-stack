@@ -16,6 +16,17 @@ public enum FallbackReason {
         this.message = message;
     }
 
+    /**
+     * Whether a different model could still answer. A switch, a missing key or a rejected key holds
+     * for every model on the same account, so asking another one is pointless.
+     */
+    public boolean anotherModelMayHelp() {
+        return switch (this) {
+            case SWITCHED_OFF, NO_API_KEY, REJECTED -> false;
+            case CIRCUIT_OPEN, TIMEOUT, PROVIDER_ERROR, INVALID_ANSWER -> true;
+        };
+    }
+
     public String message() {
         return message;
     }

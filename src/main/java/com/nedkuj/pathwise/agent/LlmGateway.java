@@ -5,10 +5,13 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -23,6 +26,7 @@ import org.springframework.ai.chat.metadata.FinishReasonCategory;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.converter.BeanOutputConverter;
+import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatProperties;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -32,8 +36,11 @@ import org.springframework.util.StringUtils;
  * The one way the agent talks to the LLM. Every {@link LlmTask} gets the same guard rails: a timeout
  * on each attempt, a token cap, the answer checked by the task before it is used, one more attempt
  * with the reason when an answer is rejected or the provider has a passing problem, and a circuit
- * breaker shared by all tasks, since a provider that is down is down for all of them. When none of
- * that gives a usable answer, the outcome says why, and the caller answers with its own rules.
+ * breaker per model, shared by all tasks, since a model that is down is down for all of them.
+ *
+ * <p>Answers degrade in tiers: the main model first, then the backup model when one is set and the
+ * failure is one another model could get past, then the caller's own rules. The outcome says which
+ * tier answered and why the ones before it did not.
  */
 @Service
 public class LlmGateway {
@@ -43,7 +50,7 @@ public class LlmGateway {
 
     private final ChatClient chat;
     private final boolean configured;
-    private final LlmCircuitBreaker breaker;
+    private final List<Tier> tiers;
     private final AgentProperties properties;
     private final ExecutorService executor;
     private final MeterRegistry meters;
@@ -52,24 +59,32 @@ public class LlmGateway {
     LlmGateway(
             ChatClient.Builder chatClientBuilder,
             AnthropicConnectionProperties connection,
-            LlmCircuitBreaker breaker,
+            AnthropicChatProperties chatProperties,
             AgentProperties properties,
+            Clock clock,
             @Qualifier("agentExecutor") ExecutorService executor,
             MeterRegistry meters) {
         this.chat = chatClientBuilder.build();
         this.configured = StringUtils.hasText(connection.getApiKey());
-        this.breaker = breaker;
         this.properties = properties;
         this.executor = executor;
         this.meters = meters;
-        Gauge.builder("pathwise.agent.circuit.open", breaker,
-                        circuit -> circuit.state() == LlmCircuitBreaker.State.CLOSED ? 0 : 1)
-                .description("1 while the LLM circuit breaker skips calls, else 0")
-                .register(meters);
+        var main = new Tier(AnswerSource.LLM, chatProperties.getModel(), new LlmCircuitBreaker(clock, properties));
+        this.tiers = properties.hasBackupModel()
+                ? List.of(main, new Tier(AnswerSource.BACKUP_LLM, properties.backupModel().strip(),
+                        new LlmCircuitBreaker(clock, properties)))
+                : List.of(main);
+        for (var tier : tiers) {
+            Gauge.builder("pathwise.agent.circuit.open", tier.breaker(),
+                            circuit -> circuit.state() == LlmCircuitBreaker.State.CLOSED ? 0 : 1)
+                    .description("1 while a model's circuit breaker skips calls, else 0")
+                    .tag("model", tier.model())
+                    .register(meters);
+        }
     }
 
     /**
-     * Asks the LLM, or plays a simulated failure in place of the provider call.
+     * Asks the main model, then the backup, or plays a simulated failure in place of the provider call.
      *
      * @param drill a failure to simulate, or {@link FailureDrill#NONE} to call the provider
      * @throws DrillsDisabledException if a drill is asked for while drills are off
@@ -80,25 +95,44 @@ public class LlmGateway {
         }
         long started = System.nanoTime();
         var notices = new ArrayList<String>();
-        var outcome = askIfAvailable(task, drill, notices);
-        long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        FallbackReason missedBecause = null;
 
-        return switch (outcome) {
-            case Usable<R>(var value) -> {
-                count(task, AnswerSource.LLM, null);
-                log.info("LLM task {} answered in {} ms (drill: {})", task.name(), millis, drill);
-                yield new LlmOutcome.Answered<>(value, notices, millis);
+        tiers:
+        for (var tier : tiers) {
+            var tierNotices = new ArrayList<String>();
+            var result = askIfAvailable(task, tier, drill.on(tier.source()), tierNotices);
+            notices.addAll(tier.source() == AnswerSource.LLM
+                    ? tierNotices
+                    : tierNotices.stream().map(notice -> "Backup model %s: %s".formatted(tier.model(), notice)).toList());
+            switch (result) {
+                case Usable<R>(var value) -> {
+                    long millis = elapsedMillis(started);
+                    count(task, tier.source(), missedBecause);
+                    log.info("LLM task {} answered by {} in {} ms (drill: {})", task.name(), tier.model(), millis, drill);
+                    return new LlmOutcome.Answered<>(value, tier.source(), tier.model(), missedBecause, notices, millis);
+                }
+                case Unusable<R>(var reason) -> {
+                    missedBecause = Objects.requireNonNullElse(missedBecause, reason);
+                    if (!reason.anotherModelMayHelp()) {
+                        break tiers;
+                    }
+                }
             }
-            case Unusable<R>(var reason) -> {
-                notices.add(task.fallbackNote());
-                count(task, AnswerSource.FALLBACK, reason);
-                log.info("LLM task {} fell back ({}, drill: {}) after {} ms", task.name(), reason, drill, millis);
-                yield new LlmOutcome.FellBack<>(reason, notices, millis);
-            }
-        };
+        }
+
+        long millis = elapsedMillis(started);
+        notices.add(task.fallbackNote());
+        count(task, AnswerSource.FALLBACK, missedBecause);
+        log.info("LLM task {} fell back ({}, drill: {}) after {} ms", task.name(), missedBecause, drill, millis);
+        return new LlmOutcome.FellBack<>(missedBecause, notices, millis);
     }
 
-    private <A, R> Result<R> askIfAvailable(LlmTask<A, R> task, FailureDrill drill, List<String> notices) {
+    /** The circuit breaker of the main model or the backup; empty when no backup is set. */
+    Optional<LlmCircuitBreaker> breakerFor(AnswerSource source) {
+        return tiers.stream().filter(tier -> tier.source() == source).map(Tier::breaker).findFirst();
+    }
+
+    private <A, R> Result<R> askIfAvailable(LlmTask<A, R> task, Tier tier, FailureDrill drill, List<String> notices) {
         // A drill never reaches the provider, so it runs even when the LLM is off or has no key.
         if (drill == FailureDrill.NONE && !properties.enabled()) {
             notices.add("The LLM is switched off.");
@@ -108,13 +142,14 @@ public class LlmGateway {
             notices.add("No ANTHROPIC_API_KEY is set.");
             return new Unusable<>(FallbackReason.NO_API_KEY);
         }
+        var breaker = tier.breaker();
         if (!breaker.tryAcquire()) {
             notices.add("Claude is paused for %d more seconds after %d failed calls in a row."
                     .formatted(Math.max(1, breaker.remainingOpen().toSeconds()), breaker.consecutiveFailures()));
             return new Unusable<>(FallbackReason.CIRCUIT_OPEN);
         }
 
-        var result = askWithRetry(task, drill, notices);
+        var result = askWithRetry(task, tier, drill, notices);
         switch (result) {
             case Usable<R> usable -> breaker.recordSuccess();
             // The model answered, just badly: it is up, so the breaker should not trip on it.
@@ -122,19 +157,19 @@ public class LlmGateway {
             case Unusable<R> unusable -> {
                 breaker.recordFailure();
                 if (breaker.state() == LlmCircuitBreaker.State.OPEN) {
-                    log.warn("LLM circuit breaker opened after {} failed calls; skipping the LLM for {}",
-                            breaker.consecutiveFailures(), properties.circuitBreaker().openFor());
+                    log.warn("LLM circuit breaker for {} opened after {} failed calls; skipping it for {}",
+                            tier.model(), breaker.consecutiveFailures(), properties.circuitBreaker().openFor());
                 }
             }
         }
         return result;
     }
 
-    private <A, R> Result<R> askWithRetry(LlmTask<A, R> task, FailureDrill drill, List<String> notices) {
+    private <A, R> Result<R> askWithRetry(LlmTask<A, R> task, Tier tier, FailureDrill drill, List<String> notices) {
         var feedback = "";
         var lastFailure = Failure.PROVIDER_ERROR;
         for (int attempt = 1; attempt <= properties.maxAttempts(); attempt++) {
-            switch (attempt(task, feedback, drill)) {
+            switch (attempt(task, tier, feedback, drill)) {
                 case Checked<R>(var value) -> {
                     return new Usable<>(value);
                 }
@@ -154,9 +189,9 @@ public class LlmGateway {
         return new Unusable<>(lastFailure.reason());
     }
 
-    private <A, R> Attempt<R> attempt(LlmTask<A, R> task, String feedback, FailureDrill drill) {
+    private <A, R> Attempt<R> attempt(LlmTask<A, R> task, Tier tier, String feedback, FailureDrill drill) {
         var timer = Timer.start(meters);
-        var result = timedAttempt(task, feedback, drill);
+        var result = timedAttempt(task, tier, feedback, drill);
         var outcome = switch (result) {
             case Checked<R> checked -> "success";
             case Failed<R>(var failure, var detail) -> failure.name().toLowerCase(Locale.ROOT);
@@ -164,13 +199,15 @@ public class LlmGateway {
         timer.stop(Timer.builder("pathwise.agent.llm.attempts")
                 .description("LLM calls made, by task and outcome")
                 .tag("task", task.name())
+                .tag("model", tier.model())
                 .tag("outcome", outcome)
+                .publishPercentiles(0.5, 0.95)
                 .register(meters));
         return result;
     }
 
-    private <A, R> Attempt<R> timedAttempt(LlmTask<A, R> task, String feedback, FailureDrill drill) {
-        var future = executor.submit(() -> task.check(call(task, feedback, drill)));
+    private <A, R> Attempt<R> timedAttempt(LlmTask<A, R> task, Tier tier, String feedback, FailureDrill drill) {
+        var future = executor.submit(() -> task.check(call(task, tier, feedback, drill)));
         try {
             return new Checked<>(future.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {
@@ -197,7 +234,7 @@ public class LlmGateway {
      * @throws LlmCallException if the provider refuses or fails the call
      * @throws InvalidLlmOutputException if the answer is cut off, empty or not the JSON we asked for
      */
-    private <A, R> A call(LlmTask<A, R> task, String feedback, FailureDrill drill) {
+    private <A, R> A call(LlmTask<A, R> task, Tier tier, String feedback, FailureDrill drill) {
         var converter = converterFor(task.answerType());
         var userText = task.input();
         if (!feedback.isEmpty()) {
@@ -212,7 +249,7 @@ public class LlmGateway {
                     ? chat.prompt()
                             .messages(new SystemMessage(task.instructions() + "\n\n" + converter.getFormat()),
                                     new UserMessage(userText))
-                            .options(ChatOptions.builder().maxTokens(properties.maxOutputTokens()))
+                            .options(ChatOptions.builder().model(tier.model()).maxTokens(properties.maxOutputTokens()))
                             .call()
                             .chatResponse()
                     : FailureDrills.play(drill, properties.timeout(), task.inventedAnswer());
@@ -254,12 +291,16 @@ public class LlmGateway {
 
     private void count(LlmTask<?, ?> task, AnswerSource source, FallbackReason reason) {
         Counter.builder("pathwise.agent.answers")
-                .description("Agent questions answered, by task, who answered and why the fallback did")
+                .description("Agent questions answered, by task, who answered and why the main model did not")
                 .tag("task", task.name())
                 .tag("source", source.name().toLowerCase(Locale.ROOT))
                 .tag("reason", reason == null ? "none" : reason.name().toLowerCase(Locale.ROOT))
                 .register(meters)
                 .increment();
+    }
+
+    private static long elapsedMillis(long startedNanos) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedNanos);
     }
 
     /** A short, key-free description of a provider error, fit to show to the person. */
@@ -274,6 +315,10 @@ public class LlmGateway {
     /** Rate limits, timeouts, conflicts and server errors can pass; other 4xx answers will not. */
     private static boolean isRetryable(int status) {
         return status == 408 || status == 409 || status == 429 || status >= 500;
+    }
+
+    /** One model the gateway can ask, in the order it asks them. */
+    private record Tier(AnswerSource source, String model, LlmCircuitBreaker breaker) {
     }
 
     private enum Failure {

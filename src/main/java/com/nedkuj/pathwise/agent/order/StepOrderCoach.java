@@ -1,6 +1,5 @@
 package com.nedkuj.pathwise.agent.order;
 
-import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.LlmGateway;
 import com.nedkuj.pathwise.agent.LlmOutcome;
@@ -42,8 +41,7 @@ public class StepOrderCoach {
             var reply = todo.isEmpty()
                     ? "Every step is done, so there is nothing left to put in order."
                     : "Only %s is left, so there is nothing to put in order.".formatted(todo.getFirst().skill().name());
-            return proposal(text, todo, new OrderDecision(todo, reply),
-                    new Provenance(AnswerSource.FALLBACK, null, List.of(), 0));
+            return proposal(text, todo, new OrderDecision(todo, reply), Provenance.rulesOnly());
         }
         var outcome = llm.ask(new StepOrderTask(todo, text, planner), drill);
         var decision = switch (outcome) {

@@ -30,7 +30,7 @@ Never commit the key. Without one the app still runs: goals are matched by keywo
 
 ### What the AI coach does
 
-Each task goes through the same guarded call (`LlmGateway`): a timeout, a token cap, the answer checked by code before it is used, one retry with the reason, a shared circuit breaker, and a fallback in plain code that always answers.
+Each task goes through the same guarded call (`LlmGateway`): a timeout, a token cap, the answer checked by code before it is used, one retry with the reason, a circuit breaker per model, and a fallback in plain code that always answers.
 
 | Task | Where | API | When Claude can't answer |
 |---|---|---|---|
@@ -43,7 +43,9 @@ Each task goes through the same guarded call (`LlmGateway`): a timeout, a token 
 
 ### When the LLM fails
 
-Every fallback says why, in `fallbackReason` in the API and on each coach card. After 3 calls in a row fail to reach Claude, a circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
+Answers degrade in three tiers: Claude Haiku 5.5 first, then a backup model (`pathwise.agent.backup-model`, Claude Haiku 4.5 by default) when Haiku 5.5 times out, is overloaded, is paused by its breaker or keeps giving answers the checks reject, then the plain-code fallback. A rejected or missing key skips the backup, since both models share it. The `provenance` in the API and the badge on each card say which tier answered (`LLM`, `BACKUP_LLM` or `FALLBACK`) and which model.
+
+Every fallback says why, in `fallbackReason` in the API and on each coach card. After 3 calls in a row fail to reach Claude, that model's circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
 
 To show each failure on purpose, start the demo profile:
 
@@ -51,7 +53,7 @@ To show each failure on purpose, start the demo profile:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
+Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`, which hit the main model only, so with a key the backup model shows it takes over, and `ALL_MODELS_OVERLOADED`, which hits both. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
 
 ---
 

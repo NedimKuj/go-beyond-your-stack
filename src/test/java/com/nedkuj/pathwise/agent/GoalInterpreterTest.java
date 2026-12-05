@@ -23,9 +23,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.MessageType;
-import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
 
 class GoalInterpreterTest {
 
@@ -341,10 +339,8 @@ class GoalInterpreterTest {
 
     private GoalInterpreter interpreter(boolean enabled, String apiKey, boolean drills) {
         var properties = AgentPropertiesFixture.properties(enabled, drills);
-        breaker = new LlmCircuitBreaker(clock, properties);
-        var connection = new AnthropicConnectionProperties();
-        connection.setApiKey(apiKey);
-        var gateway = new LlmGateway(ChatClient.builder(model), connection, breaker, properties, executor, meters);
+        var gateway = TestGateways.gateway(model, executor, properties, apiKey, clock, meters);
+        breaker = gateway.breakerFor(AnswerSource.LLM).orElseThrow();
         return new GoalInterpreter(
                 gateway,
                 new GoalDraftValidator(GRAPH, properties),
