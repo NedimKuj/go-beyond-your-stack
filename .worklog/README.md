@@ -177,6 +177,18 @@ Copy the block below once per decision.
 - **Commits:** `f3c7509`, `d0de2ef`, `7e056ee`, `1c59bb7`, `1cfe808`, `9c35bcc`, `fa71985`, `691548f`
 - **Looking back:** _to fill in at the end_
 
+### D12. Harden the LLM step: circuit breaker, failure drills, tagged prompt, reasons and metrics
+
+- **When:** day 1
+- **Area:** agent feature
+- **Context:** D11 handles one failed call well, but an outage still costs every request a full timeout, the reason for a fallback is buried in notices, typed text sits loose in the prompt, and a failure can only be shown by breaking the key.
+- **Options considered:** Resilience4j or a small hand-written circuit breaker; a Spring profile that breaks the real client, or drills that replace only the provider call; free-text notices or a typed fallback reason.
+- **Choice:** a hand-written breaker (3 goals in a row that fail to reach the model pause it for 60 s, then one trial call). A `FailureDrill` (timeout, 401, 529, prose, invented skills) replaces the provider call when `pathwise.agent.drills` is on (demo profile), so the real timeout, retry, validation, breaker and fallback run on it. A `FallbackReason` enum gives one plain sentence for the UI and API. The goal goes between `<goal>` tags it cannot close, and model text is capped. Micrometer counts goals by source and reason, times each call, and gauges the breaker.
+- **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
+- **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
+- **Commits:** _after merge_
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ## Anything else
