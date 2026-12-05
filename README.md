@@ -26,7 +26,7 @@ The free-text goal feature (`POST /api/goals/interpret`) calls Claude with the k
 - exported in your shell before starting: `export ANTHROPIC_API_KEY=sk-ant-...`;
 - as an environment variable in your IDE's run configuration.
 
-Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, thinking effort, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
+Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. An optional `GEMINI_API_KEY` (free from Google AI Studio) adds Gemini as one more backup model; see below. Other settings (model, timeout, token cap, thinking effort, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
 
 ### What the AI coach does
 
@@ -45,11 +45,11 @@ Claude Haiku 5.5 thinks before it answers, and its thinking counts toward the to
 
 ### When the LLM fails
 
-Answers degrade in three tiers: Claude Haiku 5.5 first, then a backup model (`pathwise.agent.backup-model`, Claude Haiku 4.5 by default) when Haiku 5.5 times out, is overloaded, is paused by its breaker or keeps giving answers the checks reject, then the plain-code fallback. A rejected or missing key skips the backup, since both models share it. The `provenance` in the API and the badge on each card say which tier answered (`LLM`, `BACKUP_LLM` or `FALLBACK`) and which model.
+Answers degrade in four tiers: Claude Haiku 5.5 first, then a backup Claude model (`pathwise.agent.backup-model`, Claude Haiku 4.5 by default), then Gemini (`pathwise.agent.gemini`, Gemini 3.5 Flash-Lite, only when `GEMINI_API_KEY` is set), then the plain-code fallback. The next tier is asked when a model times out, is overloaded, is paused by its breaker or keeps giving answers the checks reject. A rejected or missing key holds for every model of that company, so it skips the Claude backup but not Gemini, which runs on Google's servers with its own key. The `provenance` in the API and the badge on each card say which tier answered (`LLM`, `BACKUP_LLM`, `GEMINI` or `FALLBACK`) and which model.
 
 Every fallback says why, in `fallbackReason` in the API and on each coach card. After 3 calls in a row fail to reach Claude, that model's circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
 
-The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup model and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
+The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup models and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
 
 ### Agent evals
 
@@ -64,7 +64,7 @@ To show each failure on purpose, start the demo profile:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`, which hit the main model only, so with a key the backup model shows it takes over, and `ALL_MODELS_OVERLOADED`, which hits both. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
+Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`, which hit the main model only, so with a key the backup model shows it takes over, `CLAUDE_DOWN`, which hits both Claude models, so with a Gemini key Gemini shows it takes over, and `ALL_MODELS_OVERLOADED`, which hits every model. A drill replaces only the call to the provider, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
 
 ---
 
