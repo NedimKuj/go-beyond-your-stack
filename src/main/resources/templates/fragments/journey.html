@@ -45,21 +45,44 @@
 
 <!--/* Side column: the AI coach slot and where the same data lives in the REST API. */-->
 <aside th:fragment="sidebar" id="journey-side" class="journey-side">
-    <!--/*
-        Slot for the LLM feature (free-text goal → skills). It lives in its own thread and package;
-        replace the body of this section once POST /api/profiles/{id}/goal/from-text exists.
-    */-->
+    <!--/* The LLM feature: a goal in plain words becomes skills, through Claude or the keyword fallback. */-->
     <section id="ai-coach" class="card card--coach reveal" style="--i: 2">
         <header class="card__header">
             <span class="sparkle" aria-hidden="true">✦</span>
             <h2>AI coach</h2>
-            <span class="badge badge--soon">Soon</span>
+            <span th:if="${interpretation}" class="badge"
+                  th:classappend="${interpretation.source().name() == 'LLM'} ? 'badge--llm' : 'badge--fallback'"
+                  th:text="${interpretation.source().name() == 'LLM'} ? 'Claude' : 'Fallback'">Claude</span>
         </header>
-        <p class="muted">Describe a goal in your own words and Pathwise turns it into skills and levels.
-            If the model is slow or down, a keyword fallback takes over and says so.</p>
-        <textarea class="coach__input" rows="3" disabled
-                  placeholder="I want to build a RAG chatbot over our docs in Java…"></textarea>
-        <button class="button button--ghost button--block" type="button" disabled>Interpret my goal</button>
+
+        <div th:if="${interpretation}" class="coach__result">
+            <p class="coach__quote" th:text="|“${interpretation.text()}”|">“Backend at a fintech”</p>
+            <p class="coach__summary" th:text="${interpretation.summary()}">Summary</p>
+            <ul class="chips chips--compact">
+                <li th:each="skill : ${interpretation.skills()}" class="chip" th:title="${skill.reason()}">
+                    <span th:text="${skill.name()}">Java</span>
+                    <span th:replace="~{fragments/layout :: level(${skill.level()})}"></span>
+                </li>
+            </ul>
+            <ul class="coach__notices" th:unless="${interpretation.notices().isEmpty()}">
+                <li th:each="notice : ${interpretation.notices()}" th:text="${notice}">No key set</li>
+            </ul>
+            <p class="muted small" th:text="|Answered in ${interpretation.durationMillis()} ms · now your goal|">ms</p>
+        </div>
+
+        <p th:unless="${interpretation}" class="muted">Describe a goal in your own words. Claude turns it into skills
+            from the graph and it becomes your goal. If the model is slow or down, keyword matching takes over and says so.</p>
+        <form method="post" class="coach__form"
+              th:action="@{/profiles/{id}/coach(id=${profile.id()})}">
+            <label class="sr-only" for="coach-text">Your goal in your own words</label>
+            <textarea id="coach-text" class="coach__input" name="text" rows="3" maxlength="500" required
+                      th:text="${coachText}"
+                      placeholder="Backend developer at a fintech, coming from Kotlin…"></textarea>
+            <button class="button button--glow button--block coach__submit" type="submit">
+                <span class="coach__label">Interpret my goal</span>
+                <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
+            </button>
+        </form>
     </section>
 
     <section class="card card--api reveal" style="--i: 3">
