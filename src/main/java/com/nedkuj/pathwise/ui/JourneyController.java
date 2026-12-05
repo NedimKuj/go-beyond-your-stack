@@ -21,7 +21,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -49,7 +48,7 @@ class JourneyController {
     private final GapAnalyzer gaps;
     private final LearningPathService paths;
     private final GoalResolver goalResolver;
-    private final GoalLabels goalLabels;
+    private final JourneyHeader header;
     private final SkillGraph graph;
     private final SkillOptions skillOptions;
     private final ResourceCatalog resources;
@@ -60,7 +59,7 @@ class JourneyController {
             GapAnalyzer gaps,
             LearningPathService paths,
             GoalResolver goalResolver,
-            GoalLabels goalLabels,
+            JourneyHeader header,
             SkillGraph graph,
             SkillOptions skillOptions,
             ResourceCatalog resources,
@@ -69,7 +68,7 @@ class JourneyController {
         this.gaps = gaps;
         this.paths = paths;
         this.goalResolver = goalResolver;
-        this.goalLabels = goalLabels;
+        this.header = header;
         this.graph = graph;
         this.skillOptions = skillOptions;
         this.resources = resources;
@@ -78,12 +77,7 @@ class JourneyController {
 
     @ModelAttribute
     void header(@PathVariable UUID id, Model model) {
-        var profile = profiles.get(id);
-        model.addAttribute("profile", profile);
-        model.addAttribute("goalTitle", goalLabels.describe(profile.goal()));
-        model.addAttribute("goalKind", goalLabels.kind(profile.goal()));
-        model.addAttribute("progress", paths.progress(id));
-        model.addAttribute("steps", JourneyStep.values());
+        header.addTo(id, model);
     }
 
     @GetMapping
@@ -170,8 +164,7 @@ class JourneyController {
     }
 
     private String page(Model model, JourneyStep step) {
-        model.addAttribute("step", step);
-        return "journey/" + step.name().toLowerCase(Locale.ROOT);
+        return JourneyHeader.view(model, step);
     }
 
     private String replanned(UUID id, RedirectAttributes redirect, String pagePath, Runnable change) {

@@ -42,6 +42,7 @@ class WebUiTest {
         page(id, "/gaps").contains("Skills to learn", "Spring Boot", "What you can skip", "id=\"ai-coach\"");
         page(id, "/path").contains("Your path", "Up next", "Where to learn", "id=\"ai-coach\"");
         page(id, "/progress").contains("Where you stand", "Mark done", "id=\"ai-coach\"");
+        page(id, "/today").contains("before standup", "Start my mornings", "id=\"ai-coach\"");
         page(id, "/edit").contains("Save and replan", "Sam (sample)");
     }
 
@@ -117,6 +118,23 @@ class WebUiTest {
         assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
         assertThat(toast(result).title()).contains("Added RabbitMQ to the goal");
         assertThat(toast(result).message()).contains("+1 step");
+    }
+
+    @Test
+    void dailyModeShowsTodaysBiteAndLogsIt() {
+        var id = createSample();
+
+        var started = mvc.post().uri("/profiles/{id}/routine", id).param("minutesPerDay", "25").exchange();
+        assertThat(started).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/today");
+        assertThat(toast(started).title()).isEqualTo("25 minutes a day");
+        page(id, "/today").contains("Today's bite", "Done for today", "Day one: 25 minutes");
+
+        var logged = mvc.post().uri("/profiles/{id}/today/done", id).exchange();
+        assertThat(toast(logged).title()).isEqualTo("Bite logged");
+        page(id, "/today").contains("bite is done", "Log a bonus bite");
+
+        mvc.post().uri("/profiles/{id}/routine/stop", id).exchange();
+        page(id, "/today").contains("Start my mornings");
     }
 
     @Test

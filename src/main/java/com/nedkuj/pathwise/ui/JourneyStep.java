@@ -1,11 +1,12 @@
 package com.nedkuj.pathwise.ui;
 
-/** The four pages a profile walks through, in order, with the REST resource behind each. */
+/** The pages a profile walks through, in order, with the REST resource behind each. */
 enum JourneyStep {
     PROFILE("Profile", "Where you stand", "", ""),
     GAPS("Gap analysis", "What is missing", "/gaps", "/gaps"),
     PATH("Learning path", "In what order", "/path", "/path"),
-    PROGRESS("Progress", "How far you are", "/progress", "/progress");
+    PROGRESS("Progress", "How far you are", "/progress", "/progress"),
+    TODAY("Today", "Before standup", "/today", "/today");
 
     private final String title;
     private final String tagline;
