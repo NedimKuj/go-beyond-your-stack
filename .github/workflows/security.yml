@@ -56,14 +56,25 @@ jobs:
           path: ${{ runner.temp }}/dependency-check-data
           key: dependency-check-${{ github.run_id }}
           restore-keys: dependency-check-
+      # The NVD turns away requests without an API key from GitHub's runners, so the
+      # check needs the NVD_API_KEY secret. Without it, say so instead of failing.
+      - name: Look for the NVD API key
+        id: nvd
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: |
+          if [ -n "$NVD_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=OWASP dependency-check skipped::Add an NVD_API_KEY repository secret (free at https://nvd.nist.gov/developers/request-an-api-key) to run it."
+          fi
       - name: Check dependencies against the NVD
-        # An empty key counts as an invalid one, so only pass it when the secret exists.
+        if: steps.nvd.outputs.present == 'true'
         run: >-
           ./mvnw -B -ntp dependency-check:check
           -DdataDirectory="$RUNNER_TEMP/dependency-check-data"
-          ${NVD_API_KEY:+-DnvdApiKey="$NVD_API_KEY"}
+          -DnvdApiKey="$NVD_API_KEY"
         env:
-          # Optional, but without it the first NVD download takes far longer.
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
       - name: Upload findings to code scanning
         if: always() && hashFiles('target/dependency-check-report.sarif') != ''
