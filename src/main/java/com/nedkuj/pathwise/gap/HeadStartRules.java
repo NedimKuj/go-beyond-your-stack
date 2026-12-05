@@ -13,8 +13,8 @@ public final class HeadStartRules {
 
     public HeadStartRules(Collection<HeadStartRule> rules, SkillGraph graph) {
         for (var rule : rules) {
-            graph.get(rule.from());
-            graph.get(rule.to());
+            graph.requireKnown(rule.from());
+            graph.requireKnown(rule.to());
             if (rule.from() == rule.to()) {
                 throw new IllegalArgumentException("Head start from skill %d to itself".formatted(rule.from()));
             }

@@ -26,7 +26,7 @@ public class GoalResolver {
             case StackGoal(var skillId, var level) -> List.of(new Requirement(skillId, level));
             case ProjectGoal project -> project.requirements();
         };
-        requirements.forEach(requirement -> graph.get(requirement.skillId()));
+        requirements.forEach(requirement -> graph.requireKnown(requirement.skillId()));
         return requirements;
     }
 }

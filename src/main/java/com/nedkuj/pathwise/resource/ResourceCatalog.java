@@ -18,7 +18,7 @@ public final class ResourceCatalog {
     public ResourceCatalog(List<Entry> entries, SkillGraph graph) {
         this.graph = graph;
         for (var entry : entries) {
-            graph.get(entry.skillId());
+            graph.requireKnown(entry.skillId());
             for (var resource : entry.resources()) {
                 if (resource.title() == null || resource.title().isBlank()) {
                     throw new IllegalArgumentException("Resource without a title for skill " + entry.skillId());
