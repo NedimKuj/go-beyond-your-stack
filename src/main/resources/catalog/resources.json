@@ -1,0 +1,1025 @@
+[
+  {
+    "skillId": 92,
+    "resources": [
+      {
+        "title": "SQLBolt interactive lessons",
+        "provider": "SQLBolt",
+        "url": "https://sqlbolt.com/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "The SQL Language",
+        "provider": "PostgreSQL",
+        "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 7,
+    "resources": [
+      {
+        "title": "The Modern JavaScript Tutorial",
+        "provider": "javascript.info",
+        "url": "https://javascript.info/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "JavaScript Guide",
+        "provider": "MDN",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "Eloquent JavaScript",
+        "provider": "Marijn Haverbeke",
+        "url": "https://eloquentjavascript.net/",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 75,
+    "resources": [
+      {
+        "title": "The Python Tutorial",
+        "provider": "Python",
+        "url": "https://docs.python.org/3/tutorial/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Automate the Boring Stuff with Python",
+        "provider": "Al Sweigart",
+        "url": "https://automatetheboringstuff.com/",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 14,
+    "resources": [
+      {
+        "title": "PostgreSQL documentation",
+        "provider": "PostgreSQL",
+        "url": "https://www.postgresql.org/docs/current/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 26,
+    "resources": [
+      {
+        "title": "The TypeScript Handbook",
+        "provider": "TypeScript",
+        "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "TypeScript Deep Dive",
+        "provider": "Basarat Ali Syed",
+        "url": "https://basarat.gitbook.io/typescript/",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 33,
+    "resources": [
+      {
+        "title": "Introduction to Node.js",
+        "provider": "Node.js",
+        "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 17,
+    "resources": [
+      {
+        "title": "AWS Skill Builder",
+        "provider": "AWS",
+        "url": "https://skillbuilder.aws/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "AWS documentation",
+        "provider": "AWS",
+        "url": "https://docs.aws.amazon.com/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 5,
+    "resources": [
+      {
+        "title": "MySQL tutorial",
+        "provider": "MySQL",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/tutorial.html",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 177,
+    "resources": [
+      {
+        "title": "DevOps roadmap",
+        "provider": "roadmap.sh",
+        "url": "https://roadmap.sh/devops",
+        "kind": "ARTICLE",
+        "free": true
+      },
+      {
+        "title": "Site Reliability Engineering",
+        "provider": "Google",
+        "url": "https://sre.google/sre-book/table-of-contents/",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 13,
+    "resources": [
+      {
+        "title": "Docker getting started",
+        "provider": "Docker",
+        "url": "https://docs.docker.com/get-started/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 233,
+    "resources": [
+      {
+        "title": "Pro Git",
+        "provider": "Scott Chacon and Ben Straub",
+        "url": "https://git-scm.com/book/en/v2",
+        "kind": "BOOK",
+        "free": true
+      },
+      {
+        "title": "Learn Git Branching",
+        "provider": "learngitbranching.js.org",
+        "url": "https://learngitbranching.js.org/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 9,
+    "resources": [
+      {
+        "title": "Learn React",
+        "provider": "React",
+        "url": "https://react.dev/learn",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 505,
+    "resources": [
+      {
+        "title": "NoSQL Distilled",
+        "provider": "Pramod Sadalage and Martin Fowler",
+        "url": "https://martinfowler.com/books/nosql.html",
+        "kind": "BOOK",
+        "free": false
+      }
+    ]
+  },
+  {
+    "skillId": 12,
+    "resources": [
+      {
+        "title": "MongoDB University",
+        "provider": "MongoDB",
+        "url": "https://learn.mongodb.com/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "MongoDB manual",
+        "provider": "MongoDB",
+        "url": "https://www.mongodb.com/docs/manual/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 56,
+    "resources": [
+      {
+        "title": "Learn Java",
+        "provider": "Dev.java",
+        "url": "https://dev.java/learn/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 1,
+    "resources": [
+      {
+        "title": "PHP manual",
+        "provider": "PHP",
+        "url": "https://www.php.net/manual/en/",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "PHP: The Right Way",
+        "provider": "phptherightway.com",
+        "url": "https://phptherightway.com/",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 113,
+    "resources": [
+      {
+        "title": "Learn Next.js",
+        "provider": "Vercel",
+        "url": "https://nextjs.org/learn",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Next.js docs",
+        "provider": "Vercel",
+        "url": "https://nextjs.org/docs",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 22,
+    "resources": [
+      {
+        "title": "Learn CSS",
+        "provider": "web.dev",
+        "url": "https://web.dev/learn/css",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "CSS styling basics",
+        "provider": "MDN",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 103,
+    "resources": [
+      {
+        "title": "Training for Azure",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/training/azure/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Azure documentation",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/azure/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 104,
+    "resources": [
+      {
+        "title": ".NET learning center",
+        "provider": ".NET",
+        "url": "https://dotnet.microsoft.com/en-us/learn",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": ".NET documentation",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 19,
+    "resources": [
+      {
+        "title": "Redis docs",
+        "provider": "Redis",
+        "url": "https://redis.io/docs/latest/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 91,
+    "resources": [
+      {
+        "title": "A tour of C#",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "C# guide",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 386,
+    "resources": [
+      {
+        "title": "The Practical Test Pyramid",
+        "provider": "Ham Vocke on martinfowler.com",
+        "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+        "kind": "ARTICLE",
+        "free": true
+      },
+      {
+        "title": "Ministry of Testing",
+        "provider": "Ministry of Testing",
+        "url": "https://www.ministryoftesting.com/",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 181,
+    "resources": [
+      {
+        "title": "Angular tutorials",
+        "provider": "Angular",
+        "url": "https://angular.dev/tutorials",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "What is Angular?",
+        "provider": "Angular",
+        "url": "https://angular.dev/overview",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 225,
+    "resources": [
+      {
+        "title": "Jira beginner's guide",
+        "provider": "Atlassian",
+        "url": "https://www.atlassian.com/software/jira/guides",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 60,
+    "resources": [
+      {
+        "title": "Learning at PMI",
+        "provider": "PMI",
+        "url": "https://www.pmi.org/learning",
+        "kind": "COURSE",
+        "free": false
+      }
+    ]
+  },
+  {
+    "skillId": 88,
+    "resources": [
+      {
+        "title": "Learn Kubernetes basics",
+        "provider": "Kubernetes",
+        "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Kubernetes documentation",
+        "provider": "Kubernetes",
+        "url": "https://kubernetes.io/docs/home/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 4,
+    "resources": [
+      {
+        "title": "Laravel documentation",
+        "provider": "Laravel",
+        "url": "https://laravel.com/docs",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "Laracasts",
+        "provider": "Laracasts",
+        "url": "https://laracasts.com/",
+        "kind": "COURSE",
+        "free": false
+      }
+    ]
+  },
+  {
+    "skillId": 10,
+    "resources": [
+      {
+        "title": "Vue tutorial",
+        "provider": "Vue.js",
+        "url": "https://vuejs.org/tutorial/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Vue guide",
+        "provider": "Vue.js",
+        "url": "https://vuejs.org/guide/introduction.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 78,
+    "resources": [
+      {
+        "title": "Laws of UX",
+        "provider": "Jon Yablonski",
+        "url": "https://lawsofux.com/",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 21,
+    "resources": [
+      {
+        "title": "Learn HTML",
+        "provider": "web.dev",
+        "url": "https://web.dev/learn/html",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Structuring content with HTML",
+        "provider": "MDN",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 41,
+    "resources": [
+      {
+        "title": "React Native docs",
+        "provider": "React Native",
+        "url": "https://reactnative.dev/docs/getting-started",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "Tutorial: React Native and Expo",
+        "provider": "Expo",
+        "url": "https://docs.expo.dev/tutorial/introduction/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 204,
+    "resources": [
+      {
+        "title": "The Linux Command Line",
+        "provider": "William Shotts",
+        "url": "https://linuxcommand.org/tlcl.php",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 388,
+    "resources": [
+      {
+        "title": "Material Design",
+        "provider": "Google",
+        "url": "https://m3.material.io/",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "Human Interface Guidelines",
+        "provider": "Apple",
+        "url": "https://developer.apple.com/design/human-interface-guidelines/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 1183,
+    "resources": [
+      {
+        "title": "GitHub Actions documentation",
+        "provider": "GitHub",
+        "url": "https://docs.github.com/en/actions",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 1336,
+    "resources": [
+      {
+        "title": "Elements of AI",
+        "provider": "University of Helsinki",
+        "url": "https://www.elementsofai.com/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Practical Deep Learning for Coders",
+        "provider": "fast.ai",
+        "url": "https://course.fast.ai/",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 133,
+    "resources": [
+      {
+        "title": "Google Cloud documentation",
+        "provider": "Google Cloud",
+        "url": "https://docs.cloud.google.com/docs",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 430,
+    "resources": [
+      {
+        "title": "FastAPI tutorial",
+        "provider": "FastAPI",
+        "url": "https://fastapi.tiangolo.com/tutorial/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 72,
+    "resources": [
+      {
+        "title": "Jenkins tutorials",
+        "provider": "Jenkins",
+        "url": "https://www.jenkins.io/doc/tutorials/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Jenkins user documentation",
+        "provider": "Jenkins",
+        "url": "https://www.jenkins.io/doc/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 315,
+    "resources": [
+      {
+        "title": "Kaggle Learn",
+        "provider": "Kaggle",
+        "url": "https://www.kaggle.com/learn",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Python for Data Analysis",
+        "provider": "Wes McKinney",
+        "url": "https://wesmckinney.com/book/",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 70,
+    "resources": [
+      {
+        "title": "Learn GraphQL",
+        "provider": "GraphQL",
+        "url": "https://graphql.org/learn/",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "GraphQL tutorials",
+        "provider": "Apollo",
+        "url": "https://www.apollographql.com/tutorials/",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 24,
+    "resources": [
+      {
+        "title": "Get started with Bootstrap",
+        "provider": "Bootstrap",
+        "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 74,
+    "resources": [
+      {
+        "title": "Postman Academy",
+        "provider": "Postman",
+        "url": "https://academy.postman.com/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "Get started in Postman",
+        "provider": "Postman",
+        "url": "https://learning.postman.com/docs/introduction/overview/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 57,
+    "resources": [
+      {
+        "title": "Writing your first Django app",
+        "provider": "Django",
+        "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Django Girls tutorial",
+        "provider": "Django Girls",
+        "url": "https://tutorial.djangogirls.org/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 414,
+    "resources": [
+      {
+        "title": "Test Automation University",
+        "provider": "Applitools",
+        "url": "https://testautomationu.applitools.com/",
+        "kind": "COURSE",
+        "free": true
+      },
+      {
+        "title": "The Practical Test Pyramid",
+        "provider": "Ham Vocke on martinfowler.com",
+        "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 80,
+    "resources": [
+      {
+        "title": "Spring Boot reference",
+        "provider": "Spring",
+        "url": "https://docs.spring.io/spring-boot/index.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 152,
+    "resources": [
+      {
+        "title": "Terraform tutorials",
+        "provider": "HashiCorp",
+        "url": "https://developer.hashicorp.com/terraform/tutorials",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 277,
+    "resources": [
+      {
+        "title": "SQLite documentation",
+        "provider": "SQLite",
+        "url": "https://www.sqlite.org/docs.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 139,
+    "resources": [
+      {
+        "title": "Firebase documentation",
+        "provider": "Firebase",
+        "url": "https://firebase.google.com/docs",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 118,
+    "resources": [
+      {
+        "title": "Figma Learn",
+        "provider": "Figma",
+        "url": "https://help.figma.com/hc/en-us",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 49,
+    "resources": [
+      {
+        "title": "Express tutorial",
+        "provider": "MDN",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Express_Nodejs",
+        "kind": "TUTORIAL",
+        "free": true
+      },
+      {
+        "title": "Express docs",
+        "provider": "Express",
+        "url": "https://expressjs.com/en/starter/installing.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 221,
+    "resources": [
+      {
+        "title": "Overview of HTTP",
+        "provider": "MDN",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+        "kind": "DOCS",
+        "free": true
+      },
+      {
+        "title": "Web API design best practices",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 93,
+    "resources": [
+      {
+        "title": "Oracle Database documentation",
+        "provider": "Oracle",
+        "url": "https://docs.oracle.com/en/database/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 179,
+    "resources": [
+      {
+        "title": "Data Engineering Zoomcamp",
+        "provider": "DataTalks.Club",
+        "url": "https://github.com/DataTalksClub/data-engineering-zoomcamp",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 71,
+    "resources": [
+      {
+        "title": "Microservice architecture patterns",
+        "provider": "Chris Richardson",
+        "url": "https://microservices.io/",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 521,
+    "resources": [
+      {
+        "title": "Playwright for Java",
+        "provider": "Playwright",
+        "url": "https://playwright.dev/java/docs/intro",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 90,
+    "resources": [
+      {
+        "title": "Learn C++",
+        "provider": "learncpp.com",
+        "url": "https://www.learncpp.com/",
+        "kind": "TUTORIAL",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 377,
+    "resources": [
+      {
+        "title": "Web API design best practices",
+        "provider": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 452,
+    "resources": [
+      {
+        "title": "Getting started",
+        "provider": "Jest",
+        "url": "https://jestjs.io/docs/getting-started",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 42,
+    "resources": [
+      {
+        "title": "Flutter documentation",
+        "provider": "Flutter",
+        "url": "https://docs.flutter.dev/",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 110,
+    "resources": [
+      {
+        "title": "Android training courses",
+        "provider": "Android Developers",
+        "url": "https://developer.android.com/courses",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 385,
+    "resources": [
+      {
+        "title": "Practical Deep Learning for Coders",
+        "provider": "fast.ai",
+        "url": "https://course.fast.ai/",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 173,
+    "resources": [
+      {
+        "title": "Python for Data Analysis",
+        "provider": "Wes McKinney",
+        "url": "https://wesmckinney.com/book/",
+        "kind": "BOOK",
+        "free": true
+      },
+      {
+        "title": "Kaggle Learn",
+        "provider": "Kaggle",
+        "url": "https://www.kaggle.com/learn",
+        "kind": "COURSE",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 97,
+    "resources": [
+      {
+        "title": "The Linux Command Line",
+        "provider": "William Shotts",
+        "url": "https://linuxcommand.org/tlcl.php",
+        "kind": "BOOK",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 124,
+    "resources": [
+      {
+        "title": "Kotlin docs",
+        "provider": "JetBrains",
+        "url": "https://kotlinlang.org/docs/home.html",
+        "kind": "DOCS",
+        "free": true
+      }
+    ]
+  },
+  {
+    "skillId": 231,
+    "resources": [
+      {
+        "title": "What is Agile?",
+        "provider": "Atlassian",
+        "url": "https://www.atlassian.com/agile",
+        "kind": "ARTICLE",
+        "free": true
+      }
+    ]
+  }
+]

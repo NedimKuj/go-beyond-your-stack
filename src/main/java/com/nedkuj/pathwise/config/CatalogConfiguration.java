@@ -4,6 +4,7 @@ import com.nedkuj.pathwise.gap.HeadStartRule;
 import com.nedkuj.pathwise.gap.HeadStartRules;
 import com.nedkuj.pathwise.goal.RoleCatalog;
 import com.nedkuj.pathwise.goal.RoleTemplate;
+import com.nedkuj.pathwise.resource.ResourceCatalog;
 import com.nedkuj.pathwise.skill.SkillCatalogReader;
 import com.nedkuj.pathwise.skill.SkillGraph;
 import java.io.IOException;
@@ -42,6 +43,16 @@ class CatalogConfiguration {
             return new HeadStartRules(rules, graph);
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read head starts", e);
+        }
+    }
+
+    @Bean
+    ResourceCatalog resourceCatalog(JsonMapper jsonMapper, PathwiseProperties properties, SkillGraph graph) {
+        try (InputStream in = properties.resources().getInputStream()) {
+            List<ResourceCatalog.Entry> entries = jsonMapper.readValue(in, new TypeReference<>() {});
+            return new ResourceCatalog(entries, graph);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read learning resources", e);
         }
     }
 }

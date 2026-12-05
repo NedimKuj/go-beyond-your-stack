@@ -145,6 +145,25 @@ class LearningPathApiTest {
     }
 
     @Test
+    void eachStepAheadSaysWhereToLearnIt() {
+        var resources = assertThat(mvc.get().uri(profile + "/path/resources")).hasStatusOk().bodyJson();
+
+        resources.extractingPath("$[*].skill.name").asArray().containsExactly("Java", "Spring Boot");
+        resources.extractingPath("$[0].resources[0].url").asString().startsWith("https://");
+
+        mvc.post().uri(profile + "/path/steps/56/complete").exchange();
+        assertThat(mvc.get().uri(profile + "/path/resources")).bodyJson()
+                .extractingPath("$[*].skill.name").asArray().containsExactly("Spring Boot");
+    }
+
+    @Test
+    void resourcesForASkillAndForAnUnknownOne() {
+        assertThat(mvc.get().uri("/api/skills/80/resources")).hasStatusOk().bodyJson()
+                .extractingPath("$.resources[0].kind").isEqualTo("DOCS");
+        assertThat(mvc.get().uri("/api/skills/9999/resources")).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     void unknownStepIsNotFound() {
         assertThat(mvc.post().uri(profile + "/path/steps/19/complete")).hasStatus(HttpStatus.NOT_FOUND);
     }

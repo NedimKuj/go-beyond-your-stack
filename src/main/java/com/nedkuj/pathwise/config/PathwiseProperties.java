@@ -15,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
  * @param skillCatalog our hours and prerequisites per skill
  * @param roleTemplates goal templates that map a role to required skills
  * @param headStarts rules for skills that are quicker to learn when you know a related one
+ * @param resources where to learn each skill
  * @param defaultHoursPerWeek time budget used when a profile does not set one
  */
 @Validated
@@ -24,5 +25,6 @@ public record PathwiseProperties(
         @NotNull Resource skillCatalog,
         @NotNull Resource roleTemplates,
         @NotNull Resource headStarts,
+        @NotNull Resource resources,
         @DefaultValue("8") @Min(1) @Max(80) int defaultHoursPerWeek) {
 }
