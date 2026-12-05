@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Learning path')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section th:replace="~{fragments/journey :: hero}"></section>
+    <div class="journey-grid">
+        <div id="journey-main" class="journey-main" hx-target="#journey-main" hx-select="#journey-main"
+             hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+
+            <div class="tiles">
+                <div class="tile reveal" style="--i: 0">
+                    <span class="tile__label">Steps</span>
+                    <strong class="tile__value" th:text="${path.steps().size()}">9</strong>
+                    <span class="tile__unit">in learning order</span>
+                </div>
+                <div class="tile reveal" style="--i: 1">
+                    <span class="tile__label">Hours left</span>
+                    <strong class="tile__value" th:text="${path.remainingHours()}">280</strong>
+                    <span class="tile__unit" th:text="|of ${path.totalHours()} h in total|">of 320 h</span>
+                </div>
+                <div class="tile reveal" style="--i: 2">
+                    <span class="tile__label">Weeks left</span>
+                    <strong class="tile__value" th:text="${path.weeksRemaining()}">35</strong>
+                    <span class="tile__unit" th:text="|at ${path.hoursPerWeek()} h a week|">at 8 h a week</span>
+                </div>
+                <div class="tile tile--accent reveal" style="--i: 3">
+                    <span class="tile__label">Finish around</span>
+                    <strong class="tile__value tile__value--date"
+                            th:text="${#temporals.format(path.estimatedFinish(), 'd MMM yyyy')}">8 Aug 2027</strong>
+                    <span class="tile__unit">if you keep the pace</span>
+                </div>
+            </div>
+
+            <section th:replace="~{fragments/change :: change(${path.lastChange()})}"></section>
+
+            <section class="card reveal" style="--i: 2">
+                <header class="card__header">
+                    <h2>Your path</h2>
+                    <span class="muted small">Prerequisites first, then the goal skills</span>
+                </header>
+                <div th:if="${timeline.isEmpty()}" class="empty">
+                    <span class="empty__icon" aria-hidden="true">✓</span>
+                    <p>Nothing to learn: you already have every skill this goal needs.</p>
+                </div>
+                <ol class="timeline">
+                    <li th:each="entry : ${timeline}" class="timeline__step" th:style="|--i: ${entry.number()}|"
+                        th:classappend="${entry.step().isDone()} ? 'is-done' : (${entry.next()} ? 'is-next' : (${entry.locked()} ? 'is-locked' : ''))"
+                        th:attrappend="class=${justDone == entry.step().skill().id()} ? ' just-done'">
+                        <span class="timeline__node" aria-hidden="true"
+                              th:text="${entry.step().isDone()} ? '✓' : (${entry.locked()} ? '🔒' : ${entry.number()})">1</span>
+                        <div class="timeline__body">
+                            <div class="timeline__head">
+                                <strong th:text="${entry.step().skill().name()}">Java</strong>
+                                <span class="badge badge--next" th:if="${entry.next()}">Up next</span>
+                                <span class="badge" th:classappend="|badge--${#strings.toLowerCase(entry.step().reason())}|"
+                                      th:text="${#strings.capitalize(#strings.toLowerCase(entry.step().reason()))}">Goal</span>
+                            </div>
+                            <div class="timeline__meta">
+                                <span th:replace="~{fragments/layout :: pips(${entry.step().fromLevel()}, ${entry.step().targetLevel()})}"></span>
+                                <span class="muted">
+                                    <span th:text="${#strings.toLowerCase(entry.step().fromLevel())}">beginner</span> →
+                                    <strong th:text="${#strings.toLowerCase(entry.step().targetLevel())}">advanced</strong>
+                                    · <span th:text="|${entry.step().estimatedHours()} h|">60 h</span>
+                                </span>
+                            </div>
+                            <p class="muted small" th:if="${entry.locked()}"
+                               th:text="|Unlocks after ${#strings.listJoin(entry.blockedBy(), ', ')}|">Unlocks after Java</p>
+                            <p class="muted small" th:if="${entry.step().isDone()}"
+                               th:text="|Done ${#temporals.format(entry.step().completedAt(), 'd MMM, HH:mm')}|">Done</p>
+                        </div>
+                        <form th:unless="${entry.step().isDone() or entry.locked()}" class="timeline__action" method="post"
+                              th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${entry.step().skill().id()},returnTo='PATH')}"
+                              th:hx-post="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${entry.step().skill().id()},returnTo='PATH')}">
+                            <button class="button button--small" th:classappend="${entry.next()} ? 'button--glow' : 'button--ghost'"
+                                    type="submit">Mark done</button>
+                        </form>
+                    </li>
+                </ol>
+            </section>
+
+            <a class="button button--glow button--next reveal" style="--i: 4"
+               th:href="@{/profiles/{id}/progress(id=${profile.id()})}">Check progress <span aria-hidden="true">→</span></a>
+        </div>
+        <aside th:replace="~{fragments/journey :: sidebar}"></aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>

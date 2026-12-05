@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${profile.name()})}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section th:replace="~{fragments/journey :: hero}"></section>
+    <div class="journey-grid">
+        <div id="journey-main" class="journey-main" hx-target="#journey-main" hx-select="#journey-main"
+             hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+
+            <div class="tiles">
+                <div class="tile reveal" style="--i: 0">
+                    <span class="tile__label">Experience</span>
+                    <strong class="tile__value" th:text="${profile.yearsOfExperience()}">5</strong>
+                    <span class="tile__unit">years</span>
+                </div>
+                <div class="tile reveal" style="--i: 1">
+                    <span class="tile__label">Skills on profile</span>
+                    <strong class="tile__value" th:text="${skills.size()}">6</strong>
+                    <span class="tile__unit">of 100 in the graph</span>
+                </div>
+                <form class="tile tile--slider reveal" style="--i: 2" method="post"
+                      th:action="@{/profiles/{id}/hours(id=${profile.id()})}"
+                      th:hx-post="@{/profiles/{id}/hours(id=${profile.id()})}" hx-trigger="change">
+                    <label class="tile__label" for="hours">Time budget</label>
+                    <strong class="tile__value"><output id="hours-out" th:text="${profile.hoursPerWeek()}">8</output></strong>
+                    <span class="tile__unit">hours a week · drag to replan</span>
+                    <input class="range" type="range" id="hours" name="hoursPerWeek" min="1" max="40"
+                           th:value="${profile.hoursPerWeek()}" data-output="hours-out">
+                </form>
+            </div>
+
+            <section class="card reveal" style="--i: 3">
+                <header class="card__header">
+                    <h2>The goal</h2>
+                    <span class="badge" th:text="${goalKind}">Role</span>
+                </header>
+                <p class="lead" th:text="${goalTitle}">Java backend developer</p>
+                <ul class="chips">
+                    <li th:each="goalSkill : ${goalSkills}" class="chip" th:classappend="${goalSkill.removed()} ? 'chip--removed'">
+                        <span th:text="${goalSkill.skill().name()}">Java</span>
+                        <span th:replace="~{fragments/layout :: level(${goalSkill.level()})}"></span>
+                    </li>
+                    <li th:each="goalSkill : ${addedSkills}" class="chip chip--added">
+                        <span th:text="|+ ${goalSkill.skill().name()}|">Kafka</span>
+                        <span th:replace="~{fragments/layout :: level(${goalSkill.level()})}"></span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="card reveal" style="--i: 4">
+                <header class="card__header">
+                    <h2>Skills you have</h2>
+                    <a class="link-arrow" th:href="@{/profiles/{id}/edit(id=${profile.id()})}">Edit</a>
+                </header>
+                <p th:if="${skills.isEmpty()}" class="muted">No skills yet. Starting from zero is fine: the path starts with the basics.</p>
+                <ul class="skill-list">
+                    <li th:each="row, iter : ${skills}" class="skill-list__row" th:style="|--i: ${iter.index}|">
+                        <span class="skill-list__name" th:text="${row.skill().name()}">Kotlin</span>
+                        <span class="bar"><span class="bar__fill" th:style="|--w: ${row.level().ordinal() * 25}%|"></span></span>
+                        <span th:replace="~{fragments/layout :: level(${row.level()})}"></span>
+                        <span class="skill-list__years muted" th:text="${row.years() == 1} ? '1 yr' : |${row.years()} yrs|">5 yrs</span>
+                    </li>
+                </ul>
+            </section>
+
+            <a class="button button--glow button--next reveal" style="--i: 5"
+               th:href="@{/profiles/{id}/gaps(id=${profile.id()})}">See what is missing <span aria-hidden="true">→</span></a>
+        </div>
+        <aside th:replace="~{fragments/journey :: sidebar}"></aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>

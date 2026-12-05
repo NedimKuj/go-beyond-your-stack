@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Progress')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section th:replace="~{fragments/journey :: hero}"></section>
+    <div class="journey-grid">
+        <div id="journey-main" class="journey-main" hx-target="#journey-main" hx-select="#journey-main"
+             hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+
+            <section class="card card--progress reveal" style="--i: 0" th:classappend="${progress.finished()} ? 'is-finished'">
+                <div class="ring ring--large" th:style="|--p: ${progress.percentComplete()}|">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0" stop-color="#a78bfa"/>
+                                <stop offset=".5" stop-color="#22d3ee"/>
+                                <stop offset="1" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring__track" cx="60" cy="60" r="52"/>
+                        <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100" stroke="url(#ring-gradient)"/>
+                    </svg>
+                    <span class="ring__label">
+                        <span class="ring__number"><strong th:text="${progress.percentComplete()}">25</strong>%</span>
+                        <small>of the hours</small>
+                    </span>
+                </div>
+                <div class="progress__text">
+                    <p class="eyebrow" th:text="${progress.finished()} ? 'Goal reached' : 'Where you stand'">Where you stand</p>
+                    <p class="progress__summary" th:text="${progress.summary()}">Next: Java…</p>
+                    <div class="progress__stats">
+                        <span><strong th:text="|${progress.completedSteps()}/${progress.totalSteps()}|">2/9</strong> steps</span>
+                        <span><strong th:text="${progress.remainingHours()}">280</strong> h left</span>
+                        <span><strong th:text="${progress.weeksRemaining()}">35</strong> weeks</span>
+                        <span th:unless="${progress.finished()}">
+                            done by <strong th:text="${#temporals.format(progress.estimatedFinish(), 'd MMM yyyy')}">Aug 2027</strong>
+                        </span>
+                    </div>
+                </div>
+                <div class="confetti" th:if="${progress.finished()}" aria-hidden="true">
+                    <span th:each="n : ${#numbers.sequence(1, 18)}" th:style="|--n: ${n}|"></span>
+                </div>
+            </section>
+
+            <section class="card card--next reveal" style="--i: 1" th:if="${progress.nextStep()}"
+                     th:with="next=${progress.nextStep()}">
+                <header class="card__header">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                    <h2>Up next</h2>
+                    <span class="badge" th:classappend="|badge--${#strings.toLowerCase(next.reason())}|"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(next.reason()))}">Goal</span>
+                </header>
+                <div class="next__body">
+                    <div>
+                        <p class="lead" th:text="${next.skill().name()}">Java</p>
+                        <span th:replace="~{fragments/layout :: pips(${next.fromLevel()}, ${next.targetLevel()})}"></span>
+                        <span class="muted">
+                            <span th:text="${#strings.toLowerCase(next.fromLevel())}">beginner</span> →
+                            <strong th:text="${#strings.toLowerCase(next.targetLevel())}">advanced</strong>
+                            · about <span th:text="|${next.estimatedHours()} h|">60 h</span>
+                        </span>
+                    </div>
+                    <form method="post"
+                          th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${next.skill().id()},returnTo='PROGRESS')}"
+                          th:hx-post="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${next.skill().id()},returnTo='PROGRESS')}">
+                        <button class="button button--glow" type="submit">Mark done <span aria-hidden="true">✓</span></button>
+                    </form>
+                </div>
+            </section>
+
+            <section th:replace="~{fragments/change :: change(${progress.lastChange()})}"></section>
+
+            <a class="button button--ghost button--next reveal" style="--i: 3"
+               th:href="@{/profiles/{id}/path(id=${profile.id()})}"><span aria-hidden="true">←</span> Back to the path</a>
+        </div>
+        <aside th:replace="~{fragments/journey :: sidebar}"></aside>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>
