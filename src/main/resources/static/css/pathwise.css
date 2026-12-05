@@ -1435,6 +1435,113 @@ a:hover {
     color: var(--pink);
 }
 
+.card--quiz .card__header .badge {
+    margin-left: auto;
+}
+
+.quiz__form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.quiz__questions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+    counter-reset: question;
+}
+
+.quiz__questions > li {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+    animation: rise 0.5s var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.quiz__questions label {
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.quiz__questions .coach__input {
+    margin: 0;
+}
+
+.quiz__skip {
+    margin-top: 10px;
+}
+
+.quiz__score {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.quiz__score strong {
+    font-size: 1.6rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.quiz__questions--graded p {
+    margin: 0;
+}
+
+.quiz__question {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.quiz__verdict {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.is-correct .quiz__verdict {
+    background: rgba(52, 211, 153, 0.18);
+    color: var(--green);
+}
+
+.is-partly .quiz__verdict {
+    background: rgba(251, 191, 36, 0.16);
+    color: var(--amber);
+}
+
+.is-missed .quiz__verdict {
+    background: rgba(248, 113, 113, 0.16);
+    color: var(--red);
+}
+
+.quiz__answer {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.quiz__feedback {
+    font-size: 0.9rem;
+}
+
+.card--quiz.is-passed {
+    border-color: rgba(52, 211, 153, 0.45);
+}
+
 /* ---------- Sidebar cards ---------- */
 
 .card--coach {
