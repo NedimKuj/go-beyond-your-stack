@@ -1679,8 +1679,8 @@ a:hover {
     color: #a5f3fc;
     font-family: var(--mono);
     font-size: 0.78rem;
-    overflow-x: auto;
-    white-space: nowrap;
+    /* Long paths wrap inside the card rather than scroll sideways. */
+    overflow-wrap: anywhere;
 }
 
 .api-dot,
