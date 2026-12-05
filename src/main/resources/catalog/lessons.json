@@ -1,0 +1,1759 @@
+[
+  {
+    "skillId": 56,
+    "lessons": [
+      {
+        "title": "Your first steps in Java",
+        "url": "https://dev.java/learn/first-steps/",
+        "minutes": 30,
+        "task": "Install a JDK, then compile and run HelloWorld from the terminal with javac and java.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Your first Java program",
+        "url": "https://dev.java/learn/first-steps/first-java-code/",
+        "minutes": 30,
+        "task": "Write a class that prints the numbers 1 to 10, compile it and run it.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Language basics",
+        "url": "https://dev.java/learn/language/constructs/",
+        "minutes": 45,
+        "task": "Write a static method that counts the vowels in a String, and call it from main.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Classes and objects",
+        "url": "https://dev.java/learn/language/oop/",
+        "minutes": 45,
+        "task": "Model a BankAccount class with deposit and withdraw, and reject a negative balance.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Lambdas and functional interfaces",
+        "url": "https://dev.java/learn/language/fp/",
+        "minutes": 40,
+        "task": "Sort a List<String> by length with a lambda, then with a method reference.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Annotations and exceptions",
+        "url": "https://dev.java/learn/language/annotations-exceptions/",
+        "minutes": 40,
+        "task": "Throw a custom checked exception from a method and handle it in main with try/catch.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Collections and streams",
+        "url": "https://dev.java/learn/api/collections-and-streams/",
+        "minutes": 45,
+        "task": "Group a list of words by first letter into a Map<Character, List<String>> with a stream.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Java I/O",
+        "url": "https://dev.java/learn/api/io/",
+        "minutes": 40,
+        "task": "Read a text file with Files.readAllLines and print its longest line.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Date, time and regular expressions",
+        "url": "https://dev.java/learn/api/date-time-regex/",
+        "minutes": 35,
+        "task": "Print how many days are left until 31 December with LocalDate and ChronoUnit.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Virtual threads",
+        "url": "https://dev.java/learn/api/virtual-threads/",
+        "minutes": 30,
+        "task": "Start 1,000 virtual threads that each sleep 100 ms, and time the whole run.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Modules",
+        "url": "https://dev.java/learn/organizing/modules/",
+        "minutes": 30,
+        "task": "Split a small program into two modules with module-info.java files and run it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "JDK tools",
+        "url": "https://dev.java/learn/jvm/core-tools/",
+        "minutes": 25,
+        "task": "Package your program with the jar tool and run it with java -jar.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a command-line to-do app",
+        "url": "https://dev.java/learn/api/io/",
+        "minutes": 0,
+        "task": "Add one feature per session: add, list, done, then save the list to a file and load it on start.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 7,
+    "lessons": [
+      {
+        "title": "An introduction to JavaScript",
+        "url": "https://javascript.info/intro",
+        "minutes": 15,
+        "task": "Open the browser console and run alert('Hello') and console.log(2 + 2).",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Variables",
+        "url": "https://javascript.info/variables",
+        "minutes": 20,
+        "task": "Do the tasks at the end of the chapter: declare, copy and name variables.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Data types",
+        "url": "https://javascript.info/types",
+        "minutes": 20,
+        "task": "Predict the output of typeof for 6 values, then check each in the console.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Basic operators and maths",
+        "url": "https://javascript.info/operators",
+        "minutes": 25,
+        "task": "Do the chapter's tasks, including the prefix and postfix increment ones.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Comparisons",
+        "url": "https://javascript.info/comparison",
+        "minutes": 15,
+        "task": "Predict 5 comparisons involving null and undefined, then check them.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Conditional branching: if and ?",
+        "url": "https://javascript.info/ifelse",
+        "minutes": 20,
+        "task": "Rewrite an if/else chain as nested ? operators and back.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Logical operators",
+        "url": "https://javascript.info/logical-operators",
+        "minutes": 20,
+        "task": "Do the chapter's tasks on OR, AND and NOT.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Loops: while and for",
+        "url": "https://javascript.info/while-for",
+        "minutes": 25,
+        "task": "Print the prime numbers below 50 with a for loop.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Functions",
+        "url": "https://javascript.info/function-basics",
+        "minutes": 25,
+        "task": "Write min(a, b) and pow(x, n) as the chapter's tasks ask.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Arrow functions, the basics",
+        "url": "https://javascript.info/arrow-functions-basics",
+        "minutes": 15,
+        "task": "Rewrite three function expressions as arrow functions.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Objects",
+        "url": "https://javascript.info/object",
+        "minutes": 30,
+        "task": "Write isEmpty(obj) and a function that sums an object's salaries.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Object methods and this",
+        "url": "https://javascript.info/object-methods",
+        "minutes": 25,
+        "task": "Build the calculator object with read(), sum() and mul() from the tasks.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Optional chaining",
+        "url": "https://javascript.info/optional-chaining",
+        "minutes": 15,
+        "task": "Rewrite three nested property checks with ?. and ??.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Arrays",
+        "url": "https://javascript.info/array",
+        "minutes": 25,
+        "task": "Write a function that returns the maximum sum of a contiguous subarray.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Array methods",
+        "url": "https://javascript.info/array-methods",
+        "minutes": 45,
+        "task": "Solve 5 of the chapter's tasks using map, filter and reduce only.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Map and Set",
+        "url": "https://javascript.info/map-set",
+        "minutes": 25,
+        "task": "Remove duplicates from an array with a Set, then count words with a Map.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Destructuring assignment",
+        "url": "https://javascript.info/destructuring-assignment",
+        "minutes": 25,
+        "task": "Write topSalary(salaries) using destructuring in the loop.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "JSON",
+        "url": "https://javascript.info/json",
+        "minutes": 20,
+        "task": "Turn an object into JSON and back, skipping one property with a replacer.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Closures",
+        "url": "https://javascript.info/closure",
+        "minutes": 40,
+        "task": "Write makeCounter() and a sum(a)(b) function that use closures.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Classes",
+        "url": "https://javascript.info/class",
+        "minutes": 25,
+        "task": "Rewrite the chapter's Clock example as a class.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Class inheritance",
+        "url": "https://javascript.info/class-inheritance",
+        "minutes": 30,
+        "task": "Create ExtendedClock that extends Clock and takes a precision.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Error handling",
+        "url": "https://javascript.info/error-handling",
+        "minutes": 30,
+        "task": "Parse user JSON in try/catch and throw a ValidationError when a field is missing.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Callbacks",
+        "url": "https://javascript.info/callbacks",
+        "minutes": 20,
+        "task": "Load two scripts in order with callbacks, then notice the nesting.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Promises",
+        "url": "https://javascript.info/promise-basics",
+        "minutes": 25,
+        "task": "Write delay(ms) that returns a promise, and chain two delays.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Promise chaining",
+        "url": "https://javascript.info/promise-chaining",
+        "minutes": 25,
+        "task": "Fetch a JSON file and show one field from it with a promise chain.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Async and await",
+        "url": "https://javascript.info/async-await",
+        "minutes": 25,
+        "task": "Rewrite your promise chain with async and await and try/catch.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Modules",
+        "url": "https://javascript.info/modules-intro",
+        "minutes": 25,
+        "task": "Split a small script into two files with export and import.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Export and import",
+        "url": "https://javascript.info/import-export",
+        "minutes": 20,
+        "task": "Add a default export and a named export, and import both.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a quiz game in the browser",
+        "url": "https://javascript.info/array-methods",
+        "minutes": 0,
+        "task": "Add one feature per session: questions array, scoring, a timer, then a high score kept in localStorage.",
+        "kind": "PROJECT",
+        "basics": false
+      },
+      {
+        "title": "Build a weather lookup page",
+        "url": "https://javascript.info/async-await",
+        "minutes": 0,
+        "task": "Add one feature per session: a search box, a fetch call, loading and error states, then the last 5 searches.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 92,
+    "lessons": [
+      {
+        "title": "Introduction to SQL",
+        "url": "https://sqlbolt.com/lesson/introduction",
+        "minutes": 10,
+        "task": "Read the introduction and note what a table, row and column are.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "SELECT queries",
+        "url": "https://sqlbolt.com/lesson/select_queries_introduction",
+        "minutes": 15,
+        "task": "Solve every exercise in lesson 1 on the page.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Queries with constraints",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_constraints",
+        "minutes": 15,
+        "task": "Solve the WHERE exercises on the page.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Queries with constraints, part 2",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_constraints_pt_2",
+        "minutes": 15,
+        "task": "Solve the LIKE and string-matching exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Filtering and sorting results",
+        "url": "https://sqlbolt.com/lesson/filtering_sorting_query_results",
+        "minutes": 15,
+        "task": "Solve the DISTINCT, ORDER BY and LIMIT exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Review: simple SELECT queries",
+        "url": "https://sqlbolt.com/lesson/select_queries_review",
+        "minutes": 15,
+        "task": "Solve the review exercises without looking back.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Multi-table queries with JOINs",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_joins",
+        "minutes": 20,
+        "task": "Solve the INNER JOIN exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "OUTER JOINs",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_outer_joins",
+        "minutes": 20,
+        "task": "Solve the LEFT JOIN exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "A short note on NULLs",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_nulls",
+        "minutes": 15,
+        "task": "Solve the IS NULL exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Queries with expressions",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_expressions",
+        "minutes": 20,
+        "task": "Solve the exercises that compute columns with AS.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Queries with aggregates",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_aggregates",
+        "minutes": 20,
+        "task": "Solve the COUNT, AVG and GROUP BY exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Queries with aggregates, part 2",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_aggregates_pt_2",
+        "minutes": 20,
+        "task": "Solve the HAVING exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Order of execution of a query",
+        "url": "https://sqlbolt.com/lesson/select_queries_order_of_execution",
+        "minutes": 20,
+        "task": "Solve the exercises, then write the clause order from memory.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Inserting rows",
+        "url": "https://sqlbolt.com/lesson/inserting_rows",
+        "minutes": 15,
+        "task": "Solve the INSERT exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Updating rows",
+        "url": "https://sqlbolt.com/lesson/updating_rows",
+        "minutes": 15,
+        "task": "Solve the UPDATE exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Deleting rows",
+        "url": "https://sqlbolt.com/lesson/deleting_rows",
+        "minutes": 15,
+        "task": "Solve the DELETE exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Creating tables",
+        "url": "https://sqlbolt.com/lesson/creating_tables",
+        "minutes": 15,
+        "task": "Solve the CREATE TABLE exercise with the right types.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Altering tables",
+        "url": "https://sqlbolt.com/lesson/altering_tables",
+        "minutes": 15,
+        "task": "Solve the ALTER TABLE exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Dropping tables",
+        "url": "https://sqlbolt.com/lesson/dropping_tables",
+        "minutes": 10,
+        "task": "Solve the DROP TABLE exercises.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Query a small shop database",
+        "url": "https://www.postgresql.org/docs/current/tutorial-sql.html",
+        "minutes": 0,
+        "task": "Each session, write and run one new query on a customers/orders schema: totals per customer, last order, top products, customers with no orders.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 14,
+    "lessons": [
+      {
+        "title": "Installation",
+        "url": "https://www.postgresql.org/docs/current/tutorial-install.html",
+        "minutes": 20,
+        "task": "Install PostgreSQL (or run the postgres Docker image) and connect with psql.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Architectural fundamentals",
+        "url": "https://www.postgresql.org/docs/current/tutorial-arch.html",
+        "minutes": 10,
+        "task": "Note the difference between the server process and a client.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Creating a database",
+        "url": "https://www.postgresql.org/docs/current/tutorial-createdb.html",
+        "minutes": 15,
+        "task": "Create a database called mydb with createdb.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Accessing a database",
+        "url": "https://www.postgresql.org/docs/current/tutorial-accessdb.html",
+        "minutes": 15,
+        "task": "Open mydb in psql and try SELECT version();",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Creating a new table",
+        "url": "https://www.postgresql.org/docs/current/tutorial-table.html",
+        "minutes": 15,
+        "task": "Create the weather and cities tables from the page.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Populating a table with rows",
+        "url": "https://www.postgresql.org/docs/current/tutorial-populate.html",
+        "minutes": 15,
+        "task": "Insert the page's rows, then add three of your own.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Querying a table",
+        "url": "https://www.postgresql.org/docs/current/tutorial-select.html",
+        "minutes": 20,
+        "task": "Run every query on the page and change each WHERE clause once.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Joins between tables",
+        "url": "https://www.postgresql.org/docs/current/tutorial-join.html",
+        "minutes": 25,
+        "task": "Join weather and cities, then write the LEFT OUTER JOIN version.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Aggregate functions",
+        "url": "https://www.postgresql.org/docs/current/tutorial-agg.html",
+        "minutes": 20,
+        "task": "Find the max temperature per city with GROUP BY and HAVING.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Updates",
+        "url": "https://www.postgresql.org/docs/current/tutorial-update.html",
+        "minutes": 10,
+        "task": "Correct a temperature reading with UPDATE.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Deletions",
+        "url": "https://www.postgresql.org/docs/current/tutorial-delete.html",
+        "minutes": 10,
+        "task": "Delete one city's readings and check the result.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Views",
+        "url": "https://www.postgresql.org/docs/current/tutorial-views.html",
+        "minutes": 15,
+        "task": "Create a view over your join and query it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Foreign keys",
+        "url": "https://www.postgresql.org/docs/current/tutorial-fk.html",
+        "minutes": 15,
+        "task": "Add a foreign key from weather to cities and try to break it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Transactions",
+        "url": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+        "minutes": 25,
+        "task": "Run a transfer between two rows inside BEGIN and COMMIT, then try ROLLBACK.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Window functions",
+        "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+        "minutes": 30,
+        "task": "Rank readings per city with rank() OVER (PARTITION BY ...).",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Design a library database",
+        "url": "https://www.postgresql.org/docs/current/tutorial-fk.html",
+        "minutes": 0,
+        "task": "Add one piece per session: tables for books, members and loans, constraints, sample data, then reports with joins and window functions.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 13,
+    "lessons": [
+      {
+        "title": "What is a container?",
+        "url": "https://docs.docker.com/learn/content/what-is-a-container/?path=get-started-with-docker-containers",
+        "minutes": 30,
+        "task": "Install Docker Desktop and run the welcome-to-docker container from the page.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Run your first container",
+        "url": "https://docs.docker.com/learn/content/run-your-first-container/?path=get-started-with-docker-containers",
+        "minutes": 30,
+        "task": "Run nginx on port 8080 and open it in the browser, then stop it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Keep data with volumes and bind mounts",
+        "url": "https://docs.docker.com/learn/content/keep-data-with-volumes-and-bind-mounts/?path=get-started-with-docker-containers",
+        "minutes": 30,
+        "task": "Run postgres with a named volume, restart it and check the data is still there.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Run a multi-container app with Compose",
+        "url": "https://docs.docker.com/learn/content/run-a-multi-container-app-with-compose/?path=get-started-with-docker-containers",
+        "minutes": 40,
+        "task": "Write a compose.yaml with an app and a database and start both with docker compose up.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Containerise one of your own apps",
+        "url": "https://docs.docker.com/get-started/",
+        "minutes": 0,
+        "task": "Add one piece per session: a Dockerfile, a smaller multi-stage build, a compose file with a database, then a health check.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 9,
+    "lessons": [
+      {
+        "title": "Tutorial: Tic-Tac-Toe",
+        "url": "https://react.dev/learn/tutorial-tic-tac-toe",
+        "minutes": 60,
+        "task": "Build the tic-tac-toe game step by step in the page's sandbox.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Thinking in React",
+        "url": "https://react.dev/learn/thinking-in-react",
+        "minutes": 30,
+        "task": "Sketch the component tree of an app you use daily, as the page does.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Your first component",
+        "url": "https://react.dev/learn/your-first-component",
+        "minutes": 20,
+        "task": "Write a Profile component and render it three times in a Gallery.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Writing markup with JSX",
+        "url": "https://react.dev/learn/writing-markup-with-jsx",
+        "minutes": 20,
+        "task": "Convert the page's HTML snippet to JSX by hand.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Passing props to a component",
+        "url": "https://react.dev/learn/passing-props-to-a-component",
+        "minutes": 25,
+        "task": "Extract an Avatar component that takes person and size props.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Conditional rendering",
+        "url": "https://react.dev/learn/conditional-rendering",
+        "minutes": 20,
+        "task": "Show a ✔ next to packed items only, as the challenges ask.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Rendering lists",
+        "url": "https://react.dev/learn/rendering-lists",
+        "minutes": 25,
+        "task": "Render a filtered list with map and give each item a stable key.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Responding to events",
+        "url": "https://react.dev/learn/responding-to-events",
+        "minutes": 25,
+        "task": "Add a button that changes the page's background colour on click.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "State: a component's memory",
+        "url": "https://react.dev/learn/state-a-components-memory",
+        "minutes": 30,
+        "task": "Add Next and Previous buttons to the gallery with useState.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Updating objects in state",
+        "url": "https://react.dev/learn/updating-objects-in-state",
+        "minutes": 25,
+        "task": "Fix the challenge's form so it updates state without mutating it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Sharing state between components",
+        "url": "https://react.dev/learn/sharing-state-between-components",
+        "minutes": 25,
+        "task": "Lift state up so two inputs stay in sync.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Synchronizing with effects",
+        "url": "https://react.dev/learn/synchronizing-with-effects",
+        "minutes": 35,
+        "task": "Write an effect that starts a timer and cleans it up.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "You might not need an effect",
+        "url": "https://react.dev/learn/you-might-not-need-an-effect",
+        "minutes": 30,
+        "task": "Remove one unnecessary effect from the challenges by computing during render.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Reusing logic with custom hooks",
+        "url": "https://react.dev/learn/reusing-logic-with-custom-hooks",
+        "minutes": 30,
+        "task": "Write a useOnlineStatus hook and use it in two components.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a reading-list app",
+        "url": "https://react.dev/learn/thinking-in-react",
+        "minutes": 0,
+        "task": "Add one feature per session: list books, add a book form, mark as read, filter, then save to localStorage.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 233,
+    "lessons": [
+      {
+        "title": "What is Git?",
+        "url": "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+        "minutes": 15,
+        "task": "Write down the three states a file can be in.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "First-time Git setup",
+        "url": "https://git-scm.com/book/en/v2/Getting-Started-First-Time-Git-Setup",
+        "minutes": 10,
+        "task": "Set your user.name, user.email and default branch.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Getting a Git repository",
+        "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository",
+        "minutes": 15,
+        "task": "Run git init in a new folder and git clone one public repository.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Recording changes",
+        "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+        "minutes": 30,
+        "task": "Make three commits, with a .gitignore in the first one.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Viewing the commit history",
+        "url": "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History",
+        "minutes": 20,
+        "task": "Show your history with git log --oneline --graph and filter it by author.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Undoing things",
+        "url": "https://git-scm.com/book/en/v2/Git-Basics-Undoing-Things",
+        "minutes": 20,
+        "task": "Amend a commit and unstage a file with git restore --staged.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Working with remotes",
+        "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes",
+        "minutes": 20,
+        "task": "Push your repository to a new GitHub repository and fetch from it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Branches in a nutshell",
+        "url": "https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell",
+        "minutes": 20,
+        "task": "Create a branch, commit on it, and switch back and forth.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Basic branching and merging",
+        "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+        "minutes": 30,
+        "task": "Cause a merge conflict on purpose and resolve it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Remote branches",
+        "url": "https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches",
+        "minutes": 25,
+        "task": "Push a branch, set its upstream and delete it on the remote.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Rebasing",
+        "url": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
+        "minutes": 25,
+        "task": "Rebase a local feature branch onto main in a scratch repository.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Contributing to a project",
+        "url": "https://git-scm.com/book/en/v2/GitHub-Contributing-to-a-Project",
+        "minutes": 30,
+        "task": "Fork a repository, push a branch and open a pull request against your fork.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Practise branching on a visual board",
+        "url": "https://learngitbranching.js.org/",
+        "minutes": 0,
+        "task": "Solve one level of Learn Git Branching per session, main levels first.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 26,
+    "lessons": [
+      {
+        "title": "The basics",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/basic-types.html",
+        "minutes": 25,
+        "task": "Install TypeScript and compile a file with tsc --noEmitOnError.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Everyday types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+        "minutes": 35,
+        "task": "Type a function that takes a union of string and number and handles both.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Narrowing",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+        "minutes": 35,
+        "task": "Write a discriminated union Shape and an exhaustive switch with never.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "More on functions",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/functions.html",
+        "minutes": 30,
+        "task": "Write a generic firstElement<T> and an overloaded makeDate.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Object types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/objects.html",
+        "minutes": 30,
+        "task": "Model a readonly Point and extend it into Point3D.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Generics",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/generics.html",
+        "minutes": 30,
+        "task": "Write a generic Box<T> and a function constrained with extends { length: number }.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Keyof type operator",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/keyof-types.html",
+        "minutes": 10,
+        "task": "Write getProperty<T, K extends keyof T>(obj, key).",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Conditional types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/conditional-types.html",
+        "minutes": 30,
+        "task": "Write a Flatten<T> type that unwraps arrays.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Mapped types",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/mapped-types.html",
+        "minutes": 25,
+        "task": "Write your own Readonly<T> and a Getters<T> with key remapping.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Classes",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/classes.html",
+        "minutes": 35,
+        "task": "Write an abstract class with a protected field and two subclasses.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Modules",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/modules.html",
+        "minutes": 20,
+        "task": "Split your types into a module and import them with import type.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Port a JavaScript script to TypeScript",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+        "minutes": 0,
+        "task": "Each session, type one more file of a small JS project with strict mode on, until tsc reports no errors.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 204,
+    "lessons": [
+      {
+        "title": "What is the shell?",
+        "url": "https://linuxcommand.org/lc3_lts0010.php",
+        "minutes": 10,
+        "task": "Open a terminal and try date, cal, df and free.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Navigation",
+        "url": "https://linuxcommand.org/lc3_lts0020.php",
+        "minutes": 15,
+        "task": "Move around with cd, pwd and ls, using absolute and relative paths.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Looking around",
+        "url": "https://linuxcommand.org/lc3_lts0030.php",
+        "minutes": 15,
+        "task": "List a folder with ls -la and read a file with less.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "A guided tour",
+        "url": "https://linuxcommand.org/lc3_lts0040.php",
+        "minutes": 20,
+        "task": "Look into /etc, /var/log and /usr/bin and note what each holds.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Manipulating files",
+        "url": "https://linuxcommand.org/lc3_lts0050.php",
+        "minutes": 20,
+        "task": "Create, copy, move and delete files and folders with wildcards.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Working with commands",
+        "url": "https://linuxcommand.org/lc3_lts0060.php",
+        "minutes": 15,
+        "task": "Use type, which, help and man on three commands.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "I/O redirection",
+        "url": "https://linuxcommand.org/lc3_lts0070.php",
+        "minutes": 25,
+        "task": "Count the lines of every .log file with a pipe: cat, grep and wc.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Expansion",
+        "url": "https://linuxcommand.org/lc3_lts0080.php",
+        "minutes": 20,
+        "task": "Use brace expansion to create folders 2026-01 to 2026-12 in one command.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Permissions",
+        "url": "https://linuxcommand.org/lc3_lts0090.php",
+        "minutes": 25,
+        "task": "Make a script executable with chmod and explain each permission bit.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Job control",
+        "url": "https://linuxcommand.org/lc3_lts0100.php",
+        "minutes": 20,
+        "task": "Start a long job, move it to the background, list it and kill it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Write a backup script",
+        "url": "https://linuxcommand.org/lc3_lts0070.php",
+        "minutes": 0,
+        "task": "Add one piece per session: copy a folder to a dated archive with tar, keep the last 7, log to a file, then run it from cron.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 221,
+    "lessons": [
+      {
+        "title": "An overview of HTTP",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+        "minutes": 25,
+        "task": "Open your browser's network tab and find one request's method, status and headers.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP messages",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages",
+        "minutes": 20,
+        "task": "Send a GET request with curl -v and label each part of the request and response.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP request methods",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods",
+        "minutes": 20,
+        "task": "Write down which methods are safe and which are idempotent, and why.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP response status codes",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+        "minutes": 20,
+        "task": "Pick the right status for 6 cases: created, validation error, not found, conflict, unauthorised, rate limited.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP headers",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers",
+        "minutes": 20,
+        "task": "Find Content-Type, Cache-Control and Authorization in real requests.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP authentication",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication",
+        "minutes": 20,
+        "task": "Call an API with a bearer token using curl -H.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Explore a public API with curl",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+        "minutes": 0,
+        "task": "Each session, answer one question about a public API with curl only: list, get one, paginate, filter, then handle an error.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 377,
+    "lessons": [
+      {
+        "title": "Web API design best practices",
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design",
+        "minutes": 45,
+        "task": "Design the resource URLs for a small library API: books, authors and loans.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP caching",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+        "minutes": 30,
+        "task": "Add Cache-Control and ETag to one endpoint's response in your design.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Conditional requests",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests",
+        "minutes": 20,
+        "task": "Explain how If-None-Match saves bandwidth with a curl example.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Content negotiation",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation",
+        "minutes": 15,
+        "task": "Request JSON and then XML from one API with the Accept header.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Cross-Origin Resource Sharing (CORS)",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+        "minutes": 30,
+        "task": "Call your API from a page on another port and fix the CORS error.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Using HTTP cookies",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies",
+        "minutes": 25,
+        "task": "Set a cookie with HttpOnly, Secure and SameSite, and check it in DevTools.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a small REST API",
+        "url": "https://spring.io/guides/gs/rest-service",
+        "minutes": 0,
+        "task": "Add one endpoint per session for the library API you designed, with the right methods and status codes.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 71,
+    "lessons": [
+      {
+        "title": "The microservice architecture",
+        "url": "https://microservices.io/patterns/microservices.html",
+        "minutes": 25,
+        "task": "List three benefits and three drawbacks of microservices for a team you know.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Decompose by business capability",
+        "url": "https://microservices.io/patterns/decomposition/decompose-by-business-capability.html",
+        "minutes": 20,
+        "task": "Split an online shop into business capabilities and name one service for each.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Database per service",
+        "url": "https://microservices.io/patterns/data/database-per-service.html",
+        "minutes": 20,
+        "task": "Decide which data each of your shop's services owns.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Saga",
+        "url": "https://microservices.io/patterns/data/saga.html",
+        "minutes": 30,
+        "task": "Draw the steps and compensations of a place-order saga.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "API gateway",
+        "url": "https://microservices.io/patterns/apigateway.html",
+        "minutes": 20,
+        "task": "Sketch the gateway routes for your shop's mobile app.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Client-side discovery",
+        "url": "https://microservices.io/patterns/client-side-discovery.html",
+        "minutes": 15,
+        "task": "Write down how a client finds a service instance, and what happens when one dies.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Circuit breaker",
+        "url": "https://microservices.io/patterns/reliability/circuit-breaker.html",
+        "minutes": 20,
+        "task": "Describe the closed, open and half-open states with your shop's payment service.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Distributed tracing",
+        "url": "https://microservices.io/patterns/observability/distributed-tracing.html",
+        "minutes": 20,
+        "task": "Follow one request through three services with a shared trace id on paper.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Split a monolith on paper, then in code",
+        "url": "https://microservices.io/patterns/microservices.html",
+        "minutes": 0,
+        "task": "Each session, carry one piece of your shop design into code: a service, its database, a call through the gateway, then a circuit breaker.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 22,
+    "lessons": [
+      {
+        "title": "What is CSS?",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/What_is_CSS",
+        "minutes": 15,
+        "task": "Link a stylesheet to an HTML page and change the body font.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Getting started with CSS",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Getting_started",
+        "minutes": 25,
+        "task": "Style the page's sample document as the article walks through.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Challenge: styling a biography page",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Styling_a_bio_page",
+        "minutes": 25,
+        "task": "Do the bio page challenge without looking at the solution.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Basic selectors",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Basic_selectors",
+        "minutes": 20,
+        "task": "Style three elements with a type, a class and an id selector.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Pseudo-classes and pseudo-elements",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Pseudo_classes_and_elements",
+        "minutes": 25,
+        "task": "Style link hover and focus states and add ::before content.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Combinators",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Combinators",
+        "minutes": 15,
+        "task": "Style only the paragraphs that come straight after a heading.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "The box model",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model",
+        "minutes": 30,
+        "task": "Make two boxes the same width with box-sizing: border-box.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Handling conflicts",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Handling_conflicts",
+        "minutes": 30,
+        "task": "Predict which of three rules wins, then check in DevTools.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "CSS values and units",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Values_and_units",
+        "minutes": 30,
+        "task": "Rewrite pixel sizes as rem and percentages.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Sizing items",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Sizing",
+        "minutes": 20,
+        "task": "Make an image fit its box with max-width and object-fit.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Backgrounds and borders",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Backgrounds_and_borders",
+        "minutes": 25,
+        "task": "Build a card with a gradient background and rounded borders.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Overflowing content",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Overflow",
+        "minutes": 15,
+        "task": "Make a long text box scroll instead of spilling out.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Debugging CSS",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Debugging_CSS",
+        "minutes": 20,
+        "task": "Find why a rule doesn't apply using the DevTools rules panel.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Style a personal landing page",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Styling_a_bio_page",
+        "minutes": 0,
+        "task": "Add one piece per session: typography, colour scheme, a card grid, hover states, then dark mode with a media query.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 21,
+    "lessons": [
+      {
+        "title": "Basic HTML syntax",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax",
+        "minutes": 25,
+        "task": "Write a page with a heading, two paragraphs and a link from memory.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "What's in the head?",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Webpage_metadata",
+        "minutes": 20,
+        "task": "Add a title, a description meta tag and a favicon to your page.",
+        "kind": "LESSON",
+        "basics": true
+      },
+      {
+        "title": "Headings and paragraphs",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Headings_and_paragraphs",
+        "minutes": 20,
+        "task": "Mark up a short article with a proper heading outline.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Lists",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Lists",
+        "minutes": 15,
+        "task": "Mark up a recipe with an ordered and an unordered list.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Structuring documents",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_documents",
+        "minutes": 25,
+        "task": "Build a page skeleton with header, nav, main, aside and footer.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Creating links",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links",
+        "minutes": 25,
+        "task": "Link between two of your pages and to an anchor on the same page.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Challenge: structuring a page of content",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_a_page_of_content",
+        "minutes": 30,
+        "task": "Do the structuring challenge without looking at the solution.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTML images",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_images",
+        "minutes": 20,
+        "task": "Add an image with good alt text and a figure caption.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTML table basics",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_table_basics",
+        "minutes": 25,
+        "task": "Mark up a weekly timetable as a table with header cells.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Forms",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/HTML_forms",
+        "minutes": 30,
+        "task": "Build a contact form with labels, required fields and a submit button.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Debugging HTML",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Debugging_HTML",
+        "minutes": 15,
+        "task": "Run your page through the W3C validator and fix every error.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Mark up a personal site",
+        "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Structuring_a_page_of_content",
+        "minutes": 0,
+        "task": "Add one page per session: home, about, projects and contact, each one valid and accessible.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 33,
+    "lessons": [
+      {
+        "title": "Introduction to Node.js",
+        "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+        "minutes": 20,
+        "task": "Install Node.js and run the page's hello-world HTTP server.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Node.js and the browser",
+        "url": "https://nodejs.org/en/learn/getting-started/differences-between-nodejs-and-the-browser",
+        "minutes": 10,
+        "task": "Write down three things the browser has that Node.js doesn't, and the reverse.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "The npm package manager",
+        "url": "https://nodejs.org/en/learn/getting-started/an-introduction-to-the-npm-package-manager",
+        "minutes": 20,
+        "task": "Run npm init, install one package and add a start script.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Fetching data with Node.js",
+        "url": "https://nodejs.org/en/learn/getting-started/fetch",
+        "minutes": 20,
+        "task": "Fetch JSON from a public API with the built-in fetch and print one field.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Asynchronous programming and callbacks",
+        "url": "https://nodejs.org/en/learn/asynchronous-work/javascript-asynchronous-programming-and-callbacks",
+        "minutes": 20,
+        "task": "Read a file with a callback and handle the error argument.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Discover promises in Node.js",
+        "url": "https://nodejs.org/en/learn/asynchronous-work/discover-promises-in-nodejs",
+        "minutes": 25,
+        "task": "Rewrite your file read with fs/promises and await.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "The event loop, timers and process.nextTick()",
+        "url": "https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick",
+        "minutes": 30,
+        "task": "Predict the print order of setTimeout, setImmediate and nextTick, then run it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "The Node.js event emitter",
+        "url": "https://nodejs.org/en/learn/asynchronous-work/the-nodejs-event-emitter",
+        "minutes": 15,
+        "task": "Emit and handle a custom event with arguments.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Reading files",
+        "url": "https://nodejs.org/en/learn/manipulating-files/reading-files-with-nodejs",
+        "minutes": 15,
+        "task": "Read a JSON config file and print one setting.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Writing files",
+        "url": "https://nodejs.org/en/learn/manipulating-files/writing-files-with-nodejs",
+        "minutes": 15,
+        "task": "Append a line with a timestamp to a log file on every run.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a small JSON API without a framework",
+        "url": "https://nodejs.org/en/learn/getting-started/introduction-to-nodejs",
+        "minutes": 0,
+        "task": "Add one route per session with the http module: list, get one, create, delete, then save the data to a file.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 80,
+    "lessons": [
+      {
+        "title": "Developing your first Spring Boot application",
+        "url": "https://docs.spring.io/spring-boot/tutorial/first-application/index.html",
+        "minutes": 30,
+        "task": "Create the tutorial's app and run it with mvn spring-boot:run.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Building an application with Spring Boot",
+        "url": "https://spring.io/guides/gs/spring-boot/",
+        "minutes": 25,
+        "task": "Generate a project on start.spring.io and add a test for your controller.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Building a RESTful web service",
+        "url": "https://spring.io/guides/gs/rest-service",
+        "minutes": 25,
+        "task": "Build the greeting service and add a second endpoint of your own.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Consuming a RESTful web service",
+        "url": "https://spring.io/guides/gs/consuming-rest/",
+        "minutes": 20,
+        "task": "Call your greeting service from another app with RestClient.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Accessing data with MySQL",
+        "url": "https://spring.io/guides/gs/accessing-data-mysql/",
+        "minutes": 35,
+        "task": "Save and list users in a database through a Spring Data repository.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Accessing JPA data with REST",
+        "url": "https://spring.io/guides/gs/accessing-data-rest/",
+        "minutes": 25,
+        "task": "Expose a repository with Spring Data REST and page through it.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Enabling CORS for a RESTful web service",
+        "url": "https://spring.io/guides/gs/rest-service-cors/",
+        "minutes": 20,
+        "task": "Allow one origin on one endpoint and test it from a browser.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Securing a web application",
+        "url": "https://spring.io/guides/gs/securing-web/",
+        "minutes": 30,
+        "task": "Put a login page in front of one page with Spring Security.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Creating API documentation with REST Docs",
+        "url": "https://spring.io/guides/gs/testing-restdocs/",
+        "minutes": 30,
+        "task": "Generate a snippet for one endpoint from a test.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Spring Cloud Circuit Breaker",
+        "url": "https://spring.io/guides/gs/cloud-circuit-breaker/",
+        "minutes": 30,
+        "task": "Add a fallback to a call that fails when the other service is down.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Build a small library service",
+        "url": "https://spring.io/guides/gs/rest-service",
+        "minutes": 0,
+        "task": "Add one piece per session: entities, repository, REST endpoints, validation, error handling, then tests.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  },
+  {
+    "skillId": 1203,
+    "lessons": [
+      {
+        "title": "Introduction to JSON Web Tokens",
+        "url": "https://jwt.io/introduction",
+        "minutes": 25,
+        "task": "Decode a token in the jwt.io debugger and name its header, payload and signature.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "HTTP authentication",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication",
+        "minutes": 20,
+        "task": "Send a JWT to an API in the Authorization: Bearer header with curl.",
+        "kind": "LESSON",
+        "basics": false
+      },
+      {
+        "title": "Protect an API with JWTs",
+        "url": "https://jwt.io/introduction",
+        "minutes": 0,
+        "task": "Add one piece per session: issue a token on login, check it on one route, reject expired tokens, then add a role claim.",
+        "kind": "PROJECT",
+        "basics": false
+      }
+    ]
+  }
+]
