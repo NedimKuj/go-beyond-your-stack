@@ -130,7 +130,7 @@
             </plugin>
             <!--
                 Not bound to a phase: CI runs it on its own (./mvnw dependency-check:check),
-                so verify stays fast and works offline.
+                so verify stays fast and works offline. Pass an NVD key with -DnvdApiKey=...
             -->
             <plugin>
                 <groupId>org.owasp</groupId>
@@ -138,7 +138,6 @@
                 <version>${dependency-check.version}</version>
                 <configuration>
                     <failBuildOnCVSS>7</failBuildOnCVSS>
-                    <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
                     <formats>
                         <format>HTML</format>
                         <format>SARIF</format>
