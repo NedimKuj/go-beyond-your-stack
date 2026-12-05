@@ -35,7 +35,7 @@ The first command should list the commits for that decision. The second should s
 
 | | |
 |---|---|
-| Stack you built in | |
+| Stack you built in | Java 21, Spring Boot 4.2, Maven |
 | Interface (API, CLI, UI, other) | |
 | Coding agent(s) and model(s) | |
 | LLM used in the agent feature | |
@@ -44,6 +44,18 @@ The first command should list the commits for that decision. The second should s
 ## Decisions
 
 Copy the block below once per decision.
+
+### D1. Build in Java rather than C# (.NET)
+
+- **When:** day 1
+- **Area:** architecture
+- **Context:** my home stack is Kotlin at the Close tier, so the allowed stacks are Java and C# (.NET). Judges score how idiomatic the code is and how well the LLM feature holds up when a call fails.
+- **Options considered:** Java with Spring Boot; C# with ASP.NET Core and Microsoft.Extensions.AI.
+- **Choice:** Java.
+- **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
+- **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
 
 ### D1. Title of the decision
 
