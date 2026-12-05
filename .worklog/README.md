@@ -175,6 +175,18 @@ The first command should list the commits for that decision. The second should s
 - **Commits:** `5779b87`, `7f7292a`, `646ce1c`, `1b9b925`
 - **Looking back:** _to fill in at the end_
 
+### D12. Check every change in GitHub Actions: tests, Error Prone, CodeQL and OWASP
+
+- **When:** day 1
+- **Area:** tooling
+- **Context:** 128 tests ran only on my machine, nothing checked code quality, and nobody watched the dependencies for known CVEs.
+- **Options considered:** for lint, Checkstyle or Spotless with a Java style guide, or Error Prone in the compiler; for CVEs, OWASP dependency-check, GitHub dependency review, CodeQL, or several of them.
+- **Choice:** GitHub Actions on every pull request and push to `main`: `./mvnw verify` on Java 21 with the Maven cache; Error Prone in `javac` on every compile; CodeQL for the code; OWASP dependency-check against the NVD (fails at CVSS 7, weekly too); dependency review on pull requests. Tests need no Anthropic key, since the LLM step falls back without one.
+- **Why:** Error Prone finds bugs instead of reformatting 140 files, and runs locally as part of the build. The CVE checks overlap on purpose: CodeQL reads my code, OWASP and dependency review read the libraries. Trade-off: OWASP needs an NVD API key secret and skips itself without one; Error Prone's `AlreadyChecked` is off because it crashes on record patterns with `var`.
+- **Agent's role:** I asked for tests, lint and CVE checks in CI; the agent picked the tools, wired them up and fixed its own first OWASP job, which broke on an empty key.
+- **Commits:** _to record after the merge_
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
