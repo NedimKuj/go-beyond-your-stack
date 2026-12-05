@@ -47,9 +47,9 @@ class WebUiTest {
 
         page(id, "").contains("Skills you have", "id=\"ai-coach\"", "Ask the coach", "id=\"goal-coach\"");
         page(id, "/gaps").contains("Skills to learn", "Spring Boot", "What you can skip and why", "id=\"ai-coach\"",
-                "id=\"skip-card\"", "Claude is reading");
+                "id=\"skip-card\"", "AI coach is reading");
         page(id, "/gaps/skips").contains("What you can skip and why", "Spend the time on", "Kotlin", "Built-in rules")
-                .doesNotContain("Claude is reading", "In your terms");
+                .doesNotContain("AI coach is reading", "In your terms");
         page(id, "/path").contains("Your path", "Up next", "Where to learn", "id=\"ai-coach\"");
         page(id, "/progress").contains("Where you stand", "Mark done", "id=\"ai-coach\"");
         page(id, "/today").contains("before standup", "Start my mornings", "id=\"ai-coach\"");
