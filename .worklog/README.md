@@ -16,7 +16,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 | Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
 | Coding agent(s) and model(s) | |
 | LLM used in the agent feature | Claude Haiku 5.5 (Anthropic), through Spring AI 2.1 |
-| Extensions built, if any | What you can skip (head starts); where to learn each skill |
+| Extensions built, if any | What you can skip; where to learn each skill; minutes a day before standup |
 
 ## Decisions
 
@@ -185,6 +185,18 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 - **Choice:** `catalog/resources.json`: per skill, one to three resources (official docs first, then free tutorials, courses and books) with kind, provider and a free flag. Every link was opened and its page title checked before it went in; the loader rejects unknown skills and non-https links. `GET /api/skills/{id}/resources` and `GET /api/profiles/{id}/path/resources`; the path and progress pages fold the links out per step.
 - **Why:** LLMs invent plausible URLs, and a dead link in a demo costs more than a short list. Official sources move rarely. Trade-off: the list ages and needs a periodic link check; skills without an entry show none.
 - **Agent's role:** the agent proposed the sources and checked every link; I asked for "where to learn" to be part of the path.
+- **Commits:** _after merge_
+- **Looking back:** _to fill in at the end_
+
+### D15. A few minutes a day before standup, with no catch-up after a missed day
+
+- **When:** day 1
+- **Area:** extension
+- **Context:** the brief's daily-habit idea: a path that fits into a short slot each workday, and still works after a missed day.
+- **Options considered:** a calendar of dated sessions that falls behind when you skip; a streak counter; a running budget of minutes on the current step.
+- **Choice:** a `DailyRoutine` per profile (minutes a day, minutes into the current step, last session date). `GET /today` cuts the next step into sessions of that size and says what to do (head-start focus topics first, then a curated resource, a wrap-up last); `POST /today/done` adds the minutes and marks the step done when they are in. Workdays only. Starting it sets the weekly hours, so the path replans to match. A missed day is counted only to say "welcome back": the next bite stays the same size and the finish date moves.
+- **Why:** nothing to fall behind on means nothing to feel guilty about, and the step and profile stay the single truth (D8). Trade-off: the session plan is generic rather than a real syllabus.
+- **Agent's role:** the agent designed the session model and the tone of the messages from my brief.
 - **Commits:** _after merge_
 - **Looking back:** _to fill in at the end_
 

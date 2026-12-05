@@ -77,6 +77,11 @@ public class ProfileService {
                 "Removed %s from the goal".formatted(graph.get(skillId).name()));
     }
 
+    /** Changes only the weekly time budget, for example when a daily routine sets the pace. */
+    public Profile changeHoursPerWeek(UUID id, int hoursPerWeek, String cause) {
+        return save(get(id).withHoursPerWeek(hoursPerWeek), cause);
+    }
+
     /** Records that the person reached {@code level} in a skill, for example by finishing a path step. */
     public Profile raiseSkill(UUID id, int skillId, Level level) {
         var profile = get(id);
