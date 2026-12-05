@@ -28,6 +28,18 @@ The free-text goal feature (`POST /api/goals/interpret`) calls Claude with the k
 
 Never commit the key. Without one the app still runs: goals are matched by keywords, and the response says so. Other settings (model, timeout, token cap, `pathwise.agent.enabled`) are in `src/main/resources/application.yml`.
 
+### When the LLM fails
+
+Every fallback says why, in `fallbackReason` in the API and on the AI coach card. After 3 goals in a row fail to reach Claude, a circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
+
+To show each failure on purpose, start the demo profile:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+The AI coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`. A drill replaces only the call to Anthropic, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
+
 ---
 
 _The challenge brief from the starter kit follows._
