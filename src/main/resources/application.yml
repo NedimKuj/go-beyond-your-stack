@@ -51,7 +51,10 @@ pathwise:
     enabled: true
     timeout: 15s
     max-attempts: 2
-    max-output-tokens: 700
+    # Counts the main model's thinking too. Explain-skips raises it for its own calls by 400 per skill.
+    max-output-tokens: 2000
+    # Claude Haiku 5.5 thinks before it answers; low keeps that short, so the JSON answer fits the cap.
+    effort: low
     max-skills: 10
     # Failure drills simulate LLM failures on request; only the demo profile turns them on.
     drills: false
@@ -59,5 +62,5 @@ pathwise:
       failure-threshold: 3
       open-for: 60s
     # Asked when the main model fails or answers badly, before the built-in rules answer. Haiku 4.5 is
-    # served apart from Haiku 5.5 and does not think by default, so its answers fit the token cap. Blank turns it off.
+    # served apart from Haiku 5.5 and does not think by default, so it gets no effort setting. Blank turns it off.
     backup-model: claude-haiku-4-5

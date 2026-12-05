@@ -19,6 +19,7 @@ public final class AgentPropertiesFixture {
                 Duration.ofMillis(500),
                 2,
                 300,
+                AgentProperties.Effort.LOW,
                 10,
                 drills,
                 new AgentProperties.CircuitBreaker(3, Duration.ofSeconds(60)),

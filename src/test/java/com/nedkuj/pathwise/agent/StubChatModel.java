@@ -6,14 +6,16 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Supplier;
+import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 
-/** A chat model that plays back scripted answers and failures, and records every prompt it gets. */
+/** A chat model in Claude's place that plays back scripted answers and failures, and records every prompt it gets. */
 public final class StubChatModel implements ChatModel {
 
     private final Deque<Supplier<ChatResponse>> script = new ArrayDeque<>();
@@ -50,6 +52,12 @@ public final class StubChatModel implements ChatModel {
 
     public List<Prompt> prompts() {
         return prompts;
+    }
+
+    /** Anthropic's own options, as the real model has, so the ones only Claude takes survive the merge. */
+    @Override
+    public ChatOptions getOptions() {
+        return AnthropicChatOptions.builder().build();
     }
 
     @Override

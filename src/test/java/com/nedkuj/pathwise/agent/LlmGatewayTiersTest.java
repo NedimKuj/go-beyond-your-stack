@@ -6,12 +6,14 @@ import static com.nedkuj.pathwise.agent.WordTask.GOOD;
 import static com.nedkuj.pathwise.agent.WordTask.INVENTED;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.anthropic.models.messages.OutputConfig;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.anthropic.AnthropicChatOptions;
 
 /** The gateway's tiers: the main model, then the backup model, then the caller's own rules. */
 class LlmGatewayTiersTest {
@@ -58,6 +60,22 @@ class LlmGatewayTiersTest {
         assertThat(outcome.provenance().byBackup()).isTrue();
         assertThat(meters.get("pathwise.agent.answers").tag("source", "backup_llm").tag("reason", "provider_error")
                 .counter().count()).isEqualTo(1);
+    }
+
+    @Test
+    void onlyTheMainModelIsToldHowHardToThinkSinceTheBackupRejectsAnEffort() {
+        model.fails(overloaded()).fails(overloaded()).answers(GOOD);
+
+        gateway(true).ask(new WordTask(), FailureDrill.NONE);
+
+        assertThat(model.prompts().getFirst().getOptions()).isInstanceOfSatisfying(AnthropicChatOptions.class,
+                options -> assertThat(options.getOutputConfig()).isNotNull()
+                        .satisfies(config -> assertThat(config.effort()).contains(OutputConfig.Effort.LOW)));
+        assertThat(model.prompts().getLast().getOptions()).isInstanceOfSatisfying(AnthropicChatOptions.class,
+                options -> {
+                    assertThat(options.getModel()).isEqualTo(BACKUP);
+                    assertThat(options.getOutputConfig()).isNull();
+                });
     }
 
     @Test
