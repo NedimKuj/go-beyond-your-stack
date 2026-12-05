@@ -50,7 +50,7 @@ class ResilienceUiController {
             model.addAttribute("toast", switch (interpretation.source()) {
                 case LLM -> Toast.success("Claude answered", "Mapped in %d ms by %s."
                         .formatted(interpretation.durationMillis(), interpretation.model()));
-                case BACKUP_LLM -> Toast.success("The backup model answered", "The main model missed, so %s mapped it in %d ms."
+                case BACKUP_LLM, GEMINI -> Toast.success("The backup model answered", "The main model missed, so %s mapped it in %d ms."
                         .formatted(interpretation.model(), interpretation.durationMillis()));
                 case FALLBACK -> Toast.info("The built-in rules answered", interpretation.fallbackReason().message());
             });

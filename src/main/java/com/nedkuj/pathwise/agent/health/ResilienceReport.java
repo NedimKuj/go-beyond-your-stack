@@ -14,7 +14,7 @@ import java.util.List;
  *
  * @param overall every task together
  * @param tasks one row per agent task that has been asked at least once
- * @param models the main model first, then the backup if one is set
+ * @param models the main model first, then each backup that is set
  * @param misses why the main model did not answer, most common first
  * @param recent the latest answers, newest first
  */

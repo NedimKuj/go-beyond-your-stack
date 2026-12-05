@@ -3,9 +3,9 @@
 <body>
 <!--/* Shared parts of every AI coach card. */-->
 
-<!--/* Who answered: Claude, the backup model or the built-in rules. Called with p (Provenance). */-->
+<!--/* Who answered: Claude, a backup model or the built-in rules. Called with p (Provenance). */-->
 <span th:fragment="badge(p)" class="badge" th:classappend="${p.byLlm()} ? 'badge--llm' : 'badge--fallback'"
-      th:text="${!p.byLlm()} ? 'Built-in rules' : (${p.byBackup()} ? 'Claude backup' : 'Claude')"
+      th:text="${p.source().label()}"
       th:title="${p.model()}">Claude</span>
 
 <!--/* Why the rules answered, what went wrong on the way, and how long it took. Called with p (Provenance). */-->

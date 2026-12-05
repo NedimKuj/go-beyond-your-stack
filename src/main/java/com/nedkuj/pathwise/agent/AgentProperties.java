@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.agent;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -18,12 +19,13 @@ import org.springframework.validation.annotation.Validated;
  * @param maxAttempts attempts per task, so a malformed or failed answer gets one more try
  * @param maxOutputTokens token cap on each answer, thinking included; a task whose answer grows with its
  *     input may raise it for its own calls
- * @param effort how hard the main model thinks before it answers; its thinking counts toward the token cap
+ * @param effort how hard the main model and Gemini think before they answer; thinking counts toward the token cap
  * @param maxSkills the most skills a goal mapped from free text may hold
  * @param drills whether callers may ask for a simulated LLM failure, for demos; off by default
  * @param circuitBreaker when to stop calling a model that keeps failing; each model has its own breaker
  * @param backupModel a second Claude model to ask when the main one fails or answers badly, before the
  *     built-in rules answer; blank to go straight to the rules
+ * @param gemini Google's Gemini, asked after the Claude models and before the rules, when its key is set
  */
 @Validated
 @ConfigurationProperties("pathwise.agent")
@@ -36,11 +38,29 @@ public record AgentProperties(
         @DefaultValue("10") @Min(1) @Max(20) int maxSkills,
         @DefaultValue("false") boolean drills,
         @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker,
-        @DefaultValue("") String backupModel) {
+        @DefaultValue("") String backupModel,
+        @DefaultValue @Valid @NotNull Gemini gemini) {
 
     /** Whether a backup model is set. */
     public boolean hasBackupModel() {
         return StringUtils.hasText(backupModel);
+    }
+
+    /**
+     * @param apiKey a Gemini API key from Google AI Studio; blank leaves Gemini out
+     * @param model the Gemini model to ask
+     */
+    public record Gemini(@DefaultValue("") String apiKey, @DefaultValue("gemini-3.5-flash-lite") @NotBlank String model) {
+
+        /** Whether a key is set, so Gemini can be asked. */
+        public boolean hasApiKey() {
+            return StringUtils.hasText(apiKey);
+        }
+
+        @Override
+        public String toString() {
+            return "Gemini[model=%s, apiKey=%s]".formatted(model, hasApiKey() ? "(set)" : "(blank)");
+        }
     }
 
     /** How much the main model may think before it answers. */
