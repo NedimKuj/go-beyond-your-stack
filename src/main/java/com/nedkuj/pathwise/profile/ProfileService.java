@@ -1,6 +1,7 @@
 package com.nedkuj.pathwise.profile;
 
 import com.nedkuj.pathwise.config.PathwiseProperties;
+import com.nedkuj.pathwise.goal.Goal;
 import com.nedkuj.pathwise.goal.GoalResolver;
 import com.nedkuj.pathwise.goal.Requirement;
 import com.nedkuj.pathwise.skill.Level;
@@ -51,6 +52,13 @@ public class ProfileService {
         var adjustments = current.goal().equals(request.goal()) ? current.adjustments() : GoalAdjustments.none();
         var cause = current.goal().equals(request.goal()) ? "Profile updated" : "Goal changed";
         return save(toProfile(id, request, adjustments), cause);
+    }
+
+    /** Replaces only the goal, for example with one interpreted from free text. */
+    public Profile changeGoal(UUID id, Goal goal) {
+        goals.requirementsFor(goal);
+        var profile = get(id);
+        return save(profile.withGoal(goal), "Goal changed");
     }
 
     public Profile addGoalSkill(UUID id, Requirement requirement) {
