@@ -174,4 +174,95 @@
     };
     document.addEventListener('DOMContentLoaded', setUpTimers);
     document.addEventListener('htmx:afterSettle', setUpTimers);
+    // The coach palette: Ctrl+K (Cmd+K on a Mac), the floating button or the sidebar card opens it. The
+    // input stays at the top, so after each answer the next question is one keystroke away.
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+    const palette = () => document.getElementById('coach-palette');
+    const paletteInput = () => palette()?.querySelector('textarea[name="question"]');
+    const showShortcuts = () => {
+        document.querySelectorAll('[data-shortcut]').forEach((key) => {
+            key.textContent = isMac ? '⌘ K' : 'Ctrl K';
+        });
+    };
+    const openPalette = (question) => {
+        const dialog = palette();
+        if (!dialog) {
+            return;
+        }
+        if (!dialog.open) {
+            dialog.classList.remove('is-closing');
+            dialog.showModal();
+        }
+        const input = paletteInput();
+        if (question) {
+            input.value = question;
+            dialog.querySelector('form').requestSubmit();
+        } else {
+            input.focus();
+            input.select();
+        }
+    };
+    const closePalette = () => {
+        const dialog = palette();
+        if (!dialog?.open || dialog.classList.contains('is-closing')) {
+            return;
+        }
+        dialog.classList.add('is-closing');
+        setTimeout(() => dialog.close(), 160);
+    };
+    document.addEventListener('keydown', (event) => {
+        if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey) && !event.altKey) {
+            if (!palette()) {
+                return;
+            }
+            event.preventDefault();
+            palette().open ? closePalette() : openPalette();
+            return;
+        }
+        // Enter asks, Shift+Enter starts a new line.
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing
+                && event.target === paletteInput() && event.target.value.trim() !== '') {
+            event.preventDefault();
+            event.target.form.requestSubmit();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        const opener = event.target.closest?.('[data-coach-open]');
+        if (opener) {
+            openPalette();
+            return;
+        }
+        const suggestion = event.target.closest?.('[data-ask]');
+        if (suggestion) {
+            openPalette(suggestion.dataset.ask);
+            return;
+        }
+        if (event.target.closest?.('[data-coach-close]') || event.target.matches?.('dialog.palette[open]')) {
+            closePalette();
+        }
+    });
+    // Esc closes with the same exit animation as the close button.
+    document.addEventListener('cancel', (event) => {
+        if (event.target.matches?.('dialog.palette')) {
+            event.preventDefault();
+            closePalette();
+        }
+    }, true);
+    // A new answer lands under the input: fold the earlier ones, clear the input and keep the focus there.
+    document.addEventListener('htmx:afterSwap', (event) => {
+        if (event.detail.target?.id !== 'coach-thread') {
+            return;
+        }
+        const thread = event.detail.target;
+        thread.querySelectorAll('.exchange details[open]').forEach((details, index) => {
+            details.open = index === 0;
+        });
+        thread.scrollTop = 0;
+        palette().querySelector('.palette__empty')?.remove();
+        const input = paletteInput();
+        input.value = '';
+        input.focus();
+    });
+    document.addEventListener('DOMContentLoaded', showShortcuts);
+    document.addEventListener('htmx:afterSettle', showShortcuts);
 })();

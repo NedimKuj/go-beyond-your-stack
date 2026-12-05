@@ -216,17 +216,22 @@ class WebUiTest {
     }
 
     @Test
-    void theCoachAnswersAQuestionInPlaceOnAnyStep() {
+    void theCoachPaletteAnswersUnderTheInputAndKeepsTheConversation() {
         var id = createSample();
+        page(id, "/path").contains("id=\"coach-palette\"", "data-coach-open", "What could I leave out?",
+                "Answers show up here");
 
-        assertThat(mvc.post().uri("/profiles/{id}/ask", id)
-                        .param("question", "What about Kafka?")
-                        .param("step", "PATH"))
+        assertThat(mvc.post().uri("/profiles/{id}/ask", id).param("question", "What about Kafka?"))
                 .hasStatusOk()
                 .bodyText()
-                .contains("id=\"ai-coach\"", "“What about Kafka?”", "Kafka: not in the catalog", "Built-in rules",
-                        "What could I leave out?")
-                .doesNotContain("journey-main");
+                .startsWith("<li class=\"exchange\">")
+                .contains("<details open", "What about Kafka?", "Kafka: not in the catalog", "Built-in rules")
+                .doesNotContain("journey-main", "coach-palette");
+        mvc.post().uri("/profiles/{id}/ask", id).param("question", "What's missing and why?").exchange();
+
+        page(id, "/gaps").contains("2 earlier questions, kept in the coach.")
+                .containsSubsequence("What&#39;s missing and why?", "What about Kafka?")
+                .doesNotContain("Answers show up here");
         page(id, "/gaps").doesNotContain("id=\"goal-coach\"");
     }
 
@@ -237,7 +242,7 @@ class WebUiTest {
         assertThat(mvc.post().uri("/profiles/{id}/ask", id).param("question", " "))
                 .hasStatusOk()
                 .bodyText()
-                .contains("Write a question of up to 300 characters.");
+                .contains("exchange--refused", "Write a question of up to 300 characters.");
     }
 
     @Test
