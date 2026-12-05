@@ -39,6 +39,8 @@
                     <span class="routine-note__icon" aria-hidden="true"
                           th:text="${bite.missedWorkdays() > 0} ? '👋' : (${bite.doneToday()} ? '✓' : '☀')">☀</span>
                     <p th:text="${bite.message()}">Session 3 of 40 on Java.</p>
+                    <a th:if="${bite.missedWorkdays() >= 3 and !bite.finished()}" class="link-arrow routine-note__link"
+                       th:href="@{/profiles/{id}/progress(id=${profile.id()},_fragment='recovery')}">Rather catch up? Tighten the plan</a>
                 </div>
 
                 <section th:if="${bite.finished()}" class="card card--progress is-finished reveal" style="--i: 1">

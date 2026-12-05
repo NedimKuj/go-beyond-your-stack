@@ -74,6 +74,8 @@
 
             <section th:replace="~{fragments/change :: change(${progress.lastChange()})}"></section>
 
+            <section th:replace="~{fragments/recovery :: recovery}"></section>
+
             <a class="button button--ghost button--next reveal" style="--i: 3"
                th:href="@{/profiles/{id}/path(id=${profile.id()})}"><span aria-hidden="true">←</span> Back to the path</a>
         </div>
