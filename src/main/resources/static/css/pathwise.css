@@ -3027,6 +3027,52 @@ textarea:disabled {
     cursor: pointer;
 }
 
+/* An undoable toast: the Undo button, and a thin bar that runs down until the toast leaves. */
+.toast[data-lifetime] {
+    position: relative;
+    overflow: hidden;
+    align-items: center;
+}
+
+.toast[data-lifetime]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--gradient);
+    transform-origin: left;
+    animation: toast-countdown var(--lifetime, 10s) linear forwards;
+}
+
+.toast.is-paused::after {
+    animation-play-state: paused;
+}
+
+.toast__undo {
+    flex-shrink: 0;
+}
+
+.toast__undo-button {
+    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(167, 139, 250, 0.14);
+}
+
+.toast__undo-button:hover {
+    border-color: var(--violet);
+    box-shadow: 0 8px 24px -10px rgba(167, 139, 250, 0.9);
+}
+
+@keyframes toast-countdown {
+    from {
+        transform: scaleX(1);
+    }
+    to {
+        transform: scaleX(0);
+    }
+}
+
 /* ---------- Entrance animations ---------- */
 
 .reveal {
@@ -3225,7 +3271,8 @@ textarea:disabled {
         scroll-behavior: auto !important;
     }
 
-    .trail__runner {
+    .trail__runner,
+    .toast[data-lifetime]::after {
         display: none;
     }
 }

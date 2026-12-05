@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.path.LearningPathService;
 import com.nedkuj.pathwise.path.PathStep;
+import com.nedkuj.pathwise.skill.Level;
+import java.util.Map;
 import java.util.UUID;
 import org.assertj.core.api.AbstractStringAssert;
 import org.junit.jupiter.api.Test;
@@ -118,6 +120,51 @@ class WebUiTest {
         assertThat(result).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
         assertThat(toast(result).title()).contains("Added RabbitMQ to the goal");
         assertThat(toast(result).message()).contains("+1 step");
+    }
+
+    @Test
+    void removingAGoalSkillCanBeUndoneFromTheToast() {
+        var id = createSample();
+        var skill = paths.path(id).steps().getFirst().skill();
+
+        var removed = mvc.post().uri("/profiles/{id}/goal/skills/{skill}/remove", id, skill.id()).exchange();
+
+        assertThat(removed).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
+        assertThat(toast(removed).title()).contains("Removed " + skill.name());
+        var undo = toast(removed).undo();
+        assertThat(undo.action()).isEqualTo("/profiles/%s/goal/skills/%d/restore".formatted(id, skill.id()));
+        assertThat(undo.fields()).isEmpty();
+        assertThat(paths.path(id).steps()).noneMatch(step -> step.skill().id() == skill.id());
+
+        var restored = mvc.post().uri(undo.action()).exchange();
+
+        assertThat(restored).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/gaps");
+        assertThat(toast(restored).title()).contains("Restored " + skill.name());
+        assertThat(toast(restored).undo()).isNull();
+        assertThat(paths.path(id).steps()).anyMatch(step -> step.skill().id() == skill.id());
+    }
+
+    @Test
+    void undoBringsAHandAddedSkillBackAtItsLevel() {
+        var id = createSample();
+        mvc.post().uri("/profiles/{id}/goal/skills", id)
+                .param("skillId", "238")
+                .param("level", "INTERMEDIATE")
+                .exchange();
+
+        var removed = mvc.post().uri("/profiles/{id}/goal/skills/238/remove", id).exchange();
+        var undo = toast(removed).undo();
+        assertThat(undo.fields()).containsExactly(Map.entry("level", "INTERMEDIATE"));
+
+        var restore = mvc.post().uri(undo.action());
+        undo.fields().forEach(restore::param);
+        assertThat(restore.exchange()).hasStatus(HttpStatus.FOUND);
+
+        assertThat(paths.path(id).steps())
+                .filteredOn(step -> step.skill().id() == 238)
+                .singleElement()
+                .extracting(PathStep::targetLevel)
+                .isEqualTo(Level.INTERMEDIATE);
     }
 
     @Test

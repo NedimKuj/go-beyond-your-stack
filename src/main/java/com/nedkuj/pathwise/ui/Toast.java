@@ -2,9 +2,14 @@ package com.nedkuj.pathwise.ui;
 
 import com.nedkuj.pathwise.path.PathChange;
 import java.util.ArrayList;
+import java.util.Map;
 
-/** A short notice shown after an action, carried across the redirect as a flash attribute. */
-record Toast(Tone tone, String title, String message) {
+/**
+ * A short notice shown after an action, carried across the redirect as a flash attribute.
+ *
+ * @param undo how to take the action back, or {@code null} when it can't be undone from the toast
+ */
+record Toast(Tone tone, String title, String message, Undo undo) {
 
     enum Tone {
         SUCCESS,
@@ -12,16 +17,33 @@ record Toast(Tone tone, String title, String message) {
         ERROR
     }
 
+    /**
+     * A form the toast's Undo button posts.
+     *
+     * @param action the URL to post to
+     * @param fields hidden form fields to send with it
+     */
+    record Undo(String action, Map<String, String> fields) {
+
+        Undo {
+            fields = Map.copyOf(fields);
+        }
+    }
+
     static Toast success(String title, String message) {
-        return new Toast(Tone.SUCCESS, title, message);
+        return new Toast(Tone.SUCCESS, title, message, null);
     }
 
     static Toast info(String title, String message) {
-        return new Toast(Tone.INFO, title, message);
+        return new Toast(Tone.INFO, title, message, null);
     }
 
     static Toast error(String title, String message) {
-        return new Toast(Tone.ERROR, title, message);
+        return new Toast(Tone.ERROR, title, message, null);
+    }
+
+    Toast withUndo(Undo undo) {
+        return new Toast(tone, title, message, undo);
     }
 
     /** Says in one line what a replan did to the remaining path. */

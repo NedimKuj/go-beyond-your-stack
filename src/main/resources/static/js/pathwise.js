@@ -17,12 +17,44 @@
         document.body.classList.toggle('calm', verb !== 'get' && event.detail.target !== document.body);
     });
 
-    // Toasts leave on their own after a few seconds.
+    // Toasts leave on their own after a few seconds; one with an Undo button stays longer. The clock
+    // stops while the pointer or keyboard focus is on the toast, so Undo can't vanish under the cursor.
     const dismissToasts = () => {
         document.querySelectorAll('.toast:not([data-timed])').forEach((toast) => {
             toast.dataset.timed = 'true';
-            setTimeout(() => toast.classList.add('is-leaving'), 5200);
-            setTimeout(() => toast.remove(), 5700);
+            const lifetime = Number(toast.dataset.lifetime ?? 5200);
+            toast.style.setProperty('--lifetime', `${lifetime}ms`);
+            let left = lifetime;
+            let startedAt = 0;
+            let timer = null;
+            const leave = () => {
+                toast.classList.add('is-leaving');
+                setTimeout(() => toast.remove(), 500);
+            };
+            const run = () => {
+                startedAt = Date.now();
+                timer = setTimeout(leave, left);
+                toast.classList.remove('is-paused');
+            };
+            const pause = () => {
+                if (timer === null) {
+                    return;
+                }
+                clearTimeout(timer);
+                timer = null;
+                left = Math.max(left - (Date.now() - startedAt), 1500);
+                toast.classList.add('is-paused');
+            };
+            const resume = () => {
+                if (timer === null && !toast.matches(':hover, :focus-within')) {
+                    run();
+                }
+            };
+            toast.addEventListener('pointerenter', pause);
+            toast.addEventListener('pointerleave', resume);
+            toast.addEventListener('focusin', pause);
+            toast.addEventListener('focusout', () => setTimeout(resume));
+            run();
         });
     };
     document.addEventListener('DOMContentLoaded', dismissToasts);
