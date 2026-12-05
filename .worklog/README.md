@@ -69,6 +69,18 @@ Copy the block below once per decision.
 - **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
 - **Looking back:** would you decide the same way? What would you change with more time?
 
+### D2. Spring Boot 4.2 on Java 21, built with Maven
+
+- **When:** day 1
+- **Area:** tooling
+- **Context:** the skeleton needs a Java version, a framework version and a build tool before any feature code.
+- **Options considered:** Java 21 or Java 25 (both LTS); Maven or Gradle (Groovy or Kotlin DSL); Spring Boot 4.2 or the older 3.5 line.
+- **Choice:** Java 21, Spring Boot 4.2 (current release), Maven with the wrapper committed.
+- **Why:** Java 21 already has records, sealed types, pattern matching and virtual threads, which is all the language I need, and every tool supports it. Maven is the most common Java build and keeps Kotlin out of the repo, which a Gradle Kotlin DSL would bring back in. Boot 4.2 is current and lines up with Spring AI 2.x for the LLM step. Trade-off: Maven XML is verbose, and Boot 4 is new enough that some older examples online no longer apply.
+- **Agent's role:** the agent proposed the versions and build tool and generated the skeleton. Its first test injected `RestClient.Builder`, which Boot 4 no longer auto-configures without the restclient starter; it switched to Boot 4's `MockMvcTester` with AssertJ, which reads more idiomatically anyway.
+- **Commits:** filled in as I go
+- **Looking back:** _to fill in at the end_
+
 ---
 
 ### Example
