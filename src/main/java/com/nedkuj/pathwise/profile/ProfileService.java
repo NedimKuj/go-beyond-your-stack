@@ -95,6 +95,37 @@ public class ProfileService {
                 "Restored %s to the goal".formatted(graph.get(requirement.skillId()).name()));
     }
 
+    /**
+     * Makes the goal smaller in one change, so the path replans once: drops some goal skills and
+     * settles for a lower level of others.
+     */
+    public Profile tightenGoal(UUID id, List<Integer> dropped, List<Requirement> lowered, String cause) {
+        var profile = get(id);
+        var adjustments = profile.adjustments();
+        for (int skillId : dropped) {
+            graph.get(skillId);
+            adjustments = adjustments.withRemoved(skillId);
+        }
+        for (var requirement : lowered) {
+            graph.get(requirement.skillId());
+            adjustments = adjustments.withLowered(requirement);
+        }
+        return save(profile.withAdjustments(adjustments), cause);
+    }
+
+    /** Takes back {@link #tightenGoal}: the dropped skills return and the lowered ones aim for the goal's level again. */
+    public Profile loosenGoal(UUID id, List<Integer> restored, List<Integer> raised, String cause) {
+        var profile = get(id);
+        var adjustments = profile.adjustments();
+        for (int skillId : restored) {
+            adjustments = adjustments.withRestored(skillId);
+        }
+        for (int skillId : raised) {
+            adjustments = adjustments.withoutLowering(skillId);
+        }
+        return save(profile.withAdjustments(adjustments), cause);
+    }
+
     /** Changes only the weekly time budget, for example when a daily routine sets the pace. */
     public Profile changeHoursPerWeek(UUID id, int hoursPerWeek, String cause) {
         return save(get(id).withHoursPerWeek(hoursPerWeek), cause);
