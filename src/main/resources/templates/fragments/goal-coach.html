@@ -18,7 +18,7 @@
         <p class="coach__quote" th:text="|“${interpretation.text()}”|">“Backend at a fintech”</p>
         <p th:if="${interpretation.source().name() == 'FALLBACK'}" class="coach__why" role="status"
            th:text="${interpretation.fallbackReason().message()}">The AI coach took too long, so keyword matching answered.</p>
-        <p class="coach__summary" th:text="${interpretation.summary()}">Summary</p>
+        <p class="coach__summary"><th:block th:replace="~{fragments/agent :: text(${interpretation.summary()})}">Summary</th:block></p>
         <ul class="chips chips--compact">
             <li th:each="skill : ${interpretation.skills()}" class="chip" th:title="${skill.reason()}">
                 <span th:text="${skill.name()}">Java</span>

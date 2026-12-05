@@ -59,13 +59,13 @@
             <div th:if="${loading}" class="skeleton skip__coach-skeleton" aria-hidden="true"><span></span><span></span></div>
             <div th:if="${item.hasCoachNotes()}" class="skip__coach" th:with="notes=${item.coachNotes()}">
                 <h3 class="skip__label skip__label--coach"><span class="sparkle" aria-hidden="true">✦</span> In your terms</h3>
-                <p th:text="${notes.carriesOver()}">Classes, lambdas and collections work the same on the JVM.</p>
+                <p><th:block th:replace="~{fragments/agent :: text(${notes.carriesOver()})}">Classes, lambdas and collections work the same on the JVM.</th:block></p>
                 <h3 class="skip__label skip__label--focus" th:text="|What's really new in ${headStart.skill().name()}|">What's new</h3>
                 <ul class="skip-coach__differences">
-                    <li th:each="difference : ${notes.differences()}" th:text="${difference}">Checked exceptions</li>
+                    <li th:each="difference : ${notes.differences()}"><th:block th:replace="~{fragments/agent :: text(${difference})}">Checked exceptions</th:block></li>
                 </ul>
                 <p th:if="${notes.watchOut()}" class="skip-coach__watch">
-                    <strong>Watch out</strong> <span th:text="${notes.watchOut()}">No null safety in the type system.</span>
+                    <strong>Watch out</strong> <span><th:block th:replace="~{fragments/agent :: text(${notes.watchOut()})}">No null safety in the type system.</th:block></span>
                 </p>
             </div>
         </li>

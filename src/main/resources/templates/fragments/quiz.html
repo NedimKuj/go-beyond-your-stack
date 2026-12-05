@@ -17,7 +17,7 @@
           th:hx-post="@{/profiles/{id}/quizzes/{quiz}(id=${profile.id()},quiz=${quiz.quizId()})}">
         <ol class="quiz__questions">
             <li th:each="question, it : ${quiz.questions()}" th:style="|--i: ${it.index}|">
-                <label th:for="|answer-${it.index}|" th:text="${question}">Why does Java have checked exceptions?</label>
+                <label th:for="|answer-${it.index}|"><th:block th:replace="~{fragments/agent :: text(${question})}">Why does Java have checked exceptions?</th:block></label>
                 <textarea th:id="|answer-${it.index}|" class="coach__input" name="answers" rows="2" maxlength="1000"
                           placeholder="Two or three sentences…"></textarea>
             </li>
@@ -50,10 +50,10 @@
             th:classappend="|is-${#strings.toLowerCase(graded.verdict())}|">
             <p class="quiz__question">
                 <span class="quiz__verdict" th:text="${#strings.toLowerCase(graded.verdict())}">correct</span>
-                <span th:text="${graded.question()}">Why does Java have checked exceptions?</span>
+                <span><th:block th:replace="~{fragments/agent :: text(${graded.question()})}">Why does Java have checked exceptions?</th:block></span>
             </p>
             <p class="quiz__answer" th:text="${graded.answer().isBlank()} ? '(no answer)' : |“${graded.answer()}”|">“Because…”</p>
-            <p class="quiz__feedback" th:text="${graded.feedback()}">Spot on.</p>
+            <p class="quiz__feedback"><th:block th:replace="~{fragments/agent :: text(${graded.feedback()})}">Spot on.</th:block></p>
         </li>
     </ol>
     <div th:replace="~{fragments/agent :: provenance(${quizResult.provenance()})}"></div>

@@ -15,6 +15,16 @@
        th:text="|Answered in ${p.durationMillis()} ms|">Answered in 900 ms</p>
 </div>
 
+<!--/*
+  AI coach text with its code shown as code: `inline` in a code font, fenced blocks as a block.
+  Every part goes through th:text, so nothing the model writes is ever rendered as HTML. Put it in a
+  div, not a p, where the text may hold a block.
+*/-->
+<th:block th:fragment="text(t)"><th:block th:each="part : ${@codeText.parts(t)}"><code th:if="${part.isCode()}"
+        class="code-inline" th:text="${part.text()}">record</code><pre th:if="${part.isBlock()}" class="code-block"><code
+        th:text="${part.text()}">record Money(long cents) {}</code></pre><th:block th:if="${part.isText()}"
+        th:text="${part.text()}">text</th:block></th:block></th:block>
+
 <!--/* The failure drill menu, shown only when drills are on (the demo profile). */-->
 <label th:fragment="drill" th:unless="${drills.isEmpty()}" class="coach__drill">
     <span class="field__label">Failure drill (demo)</span>

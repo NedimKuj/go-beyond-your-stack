@@ -13,7 +13,7 @@
     </header>
 
     <div th:if="${recovery}" class="coach__result">
-        <p class="order-proposal__reply" th:text="${recovery.message()}">Drop Kafka and aim lower on Spring.</p>
+        <p class="order-proposal__reply"><th:block th:replace="~{fragments/agent :: text(${recovery.message()})}">Drop Kafka and aim lower on Spring.</th:block></p>
         <div class="change__deltas recovery__deltas">
             <div class="delta">
                 <span class="delta__label">Hours left</span>
@@ -41,7 +41,7 @@
                 <strong th:text="${action.skill().name()}">Kafka</strong>
                 <span class="muted" th:if="${action.to()}"
                       th:text="|${#strings.toLowerCase(action.from())} → ${#strings.toLowerCase(action.to())}|">advanced → intermediate</span>
-                <span class="recovery__why" th:text="${action.why()}">It comes last.</span>
+                <span class="recovery__why"><th:block th:replace="~{fragments/agent :: text(${action.why()})}">It comes last.</th:block></span>
             </li>
         </ul>
         <div th:replace="~{fragments/agent :: provenance(${recovery.provenance()})}"></div>
