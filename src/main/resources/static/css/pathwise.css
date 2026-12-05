@@ -823,7 +823,7 @@ a:hover {
 
 .features {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 14px;
     margin: 30px 0 60px;
 }
@@ -1073,7 +1073,7 @@ a:hover {
     grid-column: 1 / -1;
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 10px;
     padding: 6px;
     border: 1px solid var(--border);
@@ -2635,6 +2635,286 @@ textarea:disabled {
     margin-top: 16px;
 }
 
+/* ---------- Today: minutes a day before standup ---------- */
+
+.card--routine {
+    border-color: rgba(251, 191, 36, 0.3);
+    background:
+        radial-gradient(90% 120% at 0% 0%, rgba(251, 191, 36, 0.14), transparent 55%),
+        radial-gradient(80% 100% at 100% 100%, rgba(244, 114, 182, 0.1), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+
+.sun {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fde68a, var(--amber));
+    color: #3b2500;
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.6);
+    animation: float 4s ease-in-out infinite;
+}
+
+.routine__lead {
+    max-width: 62ch;
+    margin-bottom: 18px;
+    color: #cfcde6;
+}
+
+.routine__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+}
+
+.minute-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.minute-option {
+    position: relative;
+    cursor: pointer;
+}
+
+.minute-option input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.minute-option span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.85rem;
+    transition: transform 0.3s var(--ease-spring), border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.minute-option strong {
+    color: var(--text);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.minute-option:hover span {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+}
+
+.minute-option input:checked + span {
+    border-color: rgba(251, 191, 36, 0.6);
+    background: linear-gradient(160deg, rgba(251, 191, 36, 0.18), rgba(244, 114, 182, 0.1));
+    color: var(--text);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.12);
+}
+
+.minute-option input:focus-visible + span {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+
+.routine__form--compact .minute-option span {
+    padding: 6px 11px;
+}
+
+.routine-note {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.routine-note__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(251, 191, 36, 0.16);
+    color: var(--amber);
+}
+
+.routine-note--welcome {
+    border-color: rgba(34, 211, 238, 0.4);
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.12), transparent 80%);
+}
+
+.routine-note--welcome .routine-note__icon {
+    background: rgba(34, 211, 238, 0.16);
+}
+
+.routine-note--done {
+    border-color: rgba(52, 211, 153, 0.4);
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.12), transparent 80%);
+}
+
+.routine-note--done .routine-note__icon {
+    background: var(--green);
+    color: #04261a;
+    font-weight: 800;
+}
+
+.card--bite {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 30px;
+    padding: 28px;
+    overflow: hidden;
+    border-color: rgba(244, 114, 182, 0.3);
+    background:
+        radial-gradient(70% 120% at 0% 50%, rgba(251, 191, 36, 0.1), transparent 60%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+}
+
+.card--bite.just-logged .timer {
+    animation: celebrate 0.9s var(--ease-spring);
+}
+
+.timer {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 196px;
+    height: 196px;
+}
+
+.timer svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.timer__value {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: calc(var(--p) * 1) 100;
+    filter: drop-shadow(0 0 8px rgba(244, 114, 182, 0.55));
+    transition: stroke-dasharray 0.9s linear;
+}
+
+.timer__label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -18px;
+}
+
+.timer__time {
+    font-size: 2.4rem;
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer__label small {
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.timer__toggle {
+    position: absolute;
+    bottom: 24px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+}
+
+.timer.is-running .timer__time {
+    background: linear-gradient(120deg, var(--amber), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.timer.is-over {
+    animation: beacon 2.2s ease-in-out infinite;
+    border-radius: 50%;
+}
+
+.bite__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.bite__skill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 1.7rem;
+    letter-spacing: -0.03em;
+}
+
+.bite__levels {
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.bite__focus {
+    font-size: 1.08rem;
+    line-height: 1.45;
+}
+
+.bite__track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+}
+
+.bite__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--w);
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--amber), var(--pink));
+    animation: grow-bar 1.2s var(--ease-out) 0.3s both;
+}
+
+.bite__resource {
+    margin-top: 2px;
+}
+
+.bite__actions {
+    margin-top: 4px;
+}
+
+.timer.is-over ~ .bite__body .bite__done {
+    animation: beacon 2.2s ease-in-out infinite;
+}
+
+@media (max-width: 680px) {
+    .card--bite {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+}
+
 /* ---------- Toasts ---------- */
 
 .toast-region {
@@ -2864,7 +3144,7 @@ textarea:disabled {
 
 @media (max-width: 680px) {
     .stepper {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
     }
 
     .stepper__text small,
