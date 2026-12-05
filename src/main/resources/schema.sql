@@ -20,8 +20,12 @@ CREATE TABLE IF NOT EXISTS learning_plan (
     id             UUID PRIMARY KEY,
     profile_id     UUID NOT NULL UNIQUE REFERENCES profile (id) ON DELETE CASCADE,
     hours_per_week INT  NOT NULL,
-    last_change    CHARACTER VARYING
+    last_change    CHARACTER VARYING,
+    step_order     CHARACTER VARYING
 );
+
+-- Added after the first release: databases created before then get the column here.
+ALTER TABLE learning_plan ADD COLUMN IF NOT EXISTS step_order CHARACTER VARYING;
 
 CREATE TABLE IF NOT EXISTS path_step (
     plan_id         UUID         NOT NULL REFERENCES learning_plan (id) ON DELETE CASCADE,

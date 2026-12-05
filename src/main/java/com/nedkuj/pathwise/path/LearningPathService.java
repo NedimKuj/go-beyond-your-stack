@@ -92,6 +92,28 @@ public class LearningPathService {
         return report(planFor(profiles.get(profileId)), todo);
     }
 
+    /**
+     * Puts the steps still to do in the order given. The order must name every remaining step once
+     * and keep each step after its prerequisites; later replans follow it as far as they can.
+     *
+     * @throws InvalidStepOrderException if the order leaves a step out, names an unknown one or
+     *     breaks a prerequisite
+     */
+    public LearningPath reorder(UUID profileId, List<Integer> skillIds) {
+        var plan = planFor(profiles.get(profileId));
+        var problems = planner.problemsWith(plan.todo(), skillIds);
+        if (!problems.isEmpty()) {
+            throw new InvalidStepOrderException(problems);
+        }
+        plans.save(plan.reorder(planner.arrange(plan.todo(), skillIds), new StepOrder(skillIds, clock.instant())));
+        return path(profileId);
+    }
+
+    /** The steps still to do, in their current order. */
+    public List<PathStep> todo(UUID profileId) {
+        return planFor(profiles.get(profileId)).todo();
+    }
+
     @EventListener
     void onProfileChanged(ProfileChangedEvent event) {
         replan(event.profile(), event.cause());
@@ -102,8 +124,9 @@ public class LearningPathService {
     }
 
     private LearningPlan replan(Profile profile, String cause) {
-        var todo = planner.plan(analyzer.analyze(profile));
         var existing = plans.findByProfileId(profile.id());
+        var preferred = existing.map(LearningPlan::preferredOrder).orElse(List.of());
+        var todo = planner.plan(analyzer.analyze(profile), preferred);
         if (existing.isEmpty()) {
             return plans.save(LearningPlan.create(profile.id(), todo, profile.hoursPerWeek()));
         }

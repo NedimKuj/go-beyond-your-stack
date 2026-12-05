@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.persistence;
 import com.nedkuj.pathwise.gap.HeadStart;
 import com.nedkuj.pathwise.goal.Goal;
 import com.nedkuj.pathwise.path.PathChange;
+import com.nedkuj.pathwise.path.StepOrder;
 import com.nedkuj.pathwise.profile.GoalAdjustments;
 import java.util.List;
 import org.springframework.context.annotation.Configuration;
@@ -14,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Spring Data JDBC setup. Values that are small, nested and always read whole (a goal, its hand-made
- * adjustments, the last path change, a step's head start) go into JSON columns rather than tables of their own.
+ * adjustments, the last path change, a step's head start, the chosen step order) go into JSON columns rather than tables of their own.
  */
 @Configuration(proxyBeanMethods = false)
 class JdbcConfiguration extends AbstractJdbcConfiguration {
@@ -31,7 +32,8 @@ class JdbcConfiguration extends AbstractJdbcConfiguration {
                 new GoalWriter(json), new GoalReader(json),
                 new AdjustmentsWriter(json), new AdjustmentsReader(json),
                 new PathChangeWriter(json), new PathChangeReader(json),
-                new HeadStartWriter(json), new HeadStartReader(json));
+                new HeadStartWriter(json), new HeadStartReader(json),
+                new StepOrderWriter(json), new StepOrderReader(json));
     }
 
     @WritingConverter
@@ -95,6 +97,22 @@ class JdbcConfiguration extends AbstractJdbcConfiguration {
         @Override
         public HeadStart convert(String value) {
             return json.readValue(value, HeadStart.class);
+        }
+    }
+
+    @WritingConverter
+    record StepOrderWriter(JsonMapper json) implements Converter<StepOrder, String> {
+        @Override
+        public String convert(StepOrder order) {
+            return json.writeValueAsString(order);
+        }
+    }
+
+    @ReadingConverter
+    record StepOrderReader(JsonMapper json) implements Converter<String, StepOrder> {
+        @Override
+        public StepOrder convert(String value) {
+            return json.readValue(value, StepOrder.class);
         }
     }
 }
