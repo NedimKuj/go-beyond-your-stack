@@ -2,72 +2,114 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <!--/*
-  Ask the coach: the sidebar card on every journey step. Free-text questions about the goal and the
-  path, answered by Claude from the gap analysis, or by the facts alone when Claude can't. Needs
-  profile, step and progress; shows coachAnswer once a question is answered.
+  Ask the coach: free-text questions about the goal and the path, answered by the AI coach from the
+  gap analysis, or by the facts alone when it can't answer. The questions live in a palette (a modal
+  dialog) that opens from any journey step with Ctrl+K or Cmd+K, the floating button or the sidebar
+  card. The input stays at the top; each answer lands right under it, and earlier ones fold away.
+  Needs profile, step, progress and coachHistory.
 */-->
-<section th:fragment="card" id="ai-coach" class="card card--coach card--ask reveal" style="--i: 2"
-         hx-target="this" hx-select="#ai-coach" hx-select-oob="unset" hx-swap="outerHTML">
+
+<!--/* The sidebar card: what the coach can do, a few questions to try, and the way into the palette. */-->
+<section th:fragment="launcher" id="ai-coach" class="card card--coach card--ask reveal" style="--i: 2">
     <header class="card__header">
         <span class="sparkle" aria-hidden="true">✦</span>
         <h2>Ask the coach</h2>
-        <th:block th:if="${coachAnswer}">
-            <span th:replace="~{fragments/agent :: badge(${coachAnswer.provenance()})}"></span>
-        </th:block>
     </header>
-
-    <div th:if="${coachAnswer}" class="coach__result ask__answer" th:with="answer=${coachAnswer}">
-        <p class="coach__quote" th:text="|“${answer.question()}”|">“What about Kafka?”</p>
-        <p class="ask__verdicts" th:if="${answer.notInCatalog() != null or answer.relevance().name() != 'OPEN'}">
-            <span th:if="${answer.subject()}" class="verdict verdict--skill" th:text="${answer.subject().skill().name()}">Docker</span>
-            <span th:if="${answer.notInCatalog()}" class="verdict verdict--other"
-                  th:text="|${answer.notInCatalog()}: not in the catalog|">Kafka: not in the catalog</span>
-            <span th:unless="${answer.relevance().name() == 'OPEN'}" class="verdict"
-                  th:classappend="|verdict--${#strings.toLowerCase(answer.relevance().name())}|"
-                  th:text="${answer.relevance().label()}">Useful, not required</span>
-        </p>
-        <div class="coach__summary ask__reply"><th:block th:replace="~{fragments/agent :: text(${answer.reply()})}">Kafka is not in Pathwise's catalog…</th:block></div>
-        <p th:if="${answer.subject() != null and answer.provenance().byLlm()}" class="ask__fact">
-            <strong>From your path</strong> <span th:text="${answer.subject().detail()}">Docker is on your path…</span>
-        </p>
-        <ul class="chips chips--compact" th:unless="${answer.related().isEmpty()}" aria-label="Related skills">
-            <li th:each="skill : ${answer.related()}" class="chip" th:text="${skill.name()}">Spring Boot</li>
-        </ul>
-        <div th:replace="~{fragments/agent :: provenance(${answer.provenance()})}"></div>
-    </div>
-
-    <p th:unless="${coachAnswer}" class="muted">Ask about your goal or path, or about any skill, even one Pathwise
-        doesn't know. The answer comes from your gap analysis, and says when a skill isn't in the catalog.</p>
-    <p th:if="${askError}" class="coach__why" role="alert" th:text="${askError}">Write a question first.</p>
-
-    <ul class="ask__suggestions" aria-label="Questions to try">
-        <li th:if="${progress.nextStep()}">
-            <form th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
-                <input type="hidden" name="step" th:value="${step}">
-                <input type="hidden" name="question" th:value="|Why do I need ${progress.nextStep().skill().name()}?|">
-                <button class="chip chip--ask" type="submit" th:text="|Why do I need ${progress.nextStep().skill().name()}?|">Why do I need Java?</button>
-            </form>
-        </li>
-        <li th:each="suggestion : ${step.questions()}">
-            <form th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
-                <input type="hidden" name="step" th:value="${step}">
-                <input type="hidden" name="question" th:value="${suggestion}">
-                <button class="chip chip--ask" type="submit" th:text="${suggestion}">What about Kafka?</button>
-            </form>
-        </li>
-    </ul>
-
-    <form class="coach__form" th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}">
-        <input type="hidden" name="step" th:value="${step}">
-        <label class="sr-only" for="ask-text">Your question for the coach</label>
-        <textarea id="ask-text" class="coach__input" name="question" rows="2" maxlength="300" required
-                  placeholder="What about Kafka?"></textarea>
-        <label th:replace="~{fragments/agent :: drill}"></label>
-        <button class="button button--glow button--block coach__submit" type="submit">
-            <span class="coach__label">Ask the coach</span>
-            <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
-        </button>
-    </form>
+    <p class="muted">Ask about your goal or path, or about any skill, even one Pathwise doesn't know. Answers come
+        from your gap analysis, and say when a skill isn't in the catalog.</p>
+    <ul th:replace="~{fragments/ask :: suggestions}"></ul>
+    <button class="button button--glow button--block ask__open" type="button" data-coach-open>
+        Ask the coach <kbd class="kbd" data-shortcut>Ctrl K</kbd>
+    </button>
+    <p th:unless="${coachHistory.isEmpty()}" class="muted small ask__history-note"
+       th:text="${coachHistory.size() == 1} ? '1 earlier question, kept in the coach.' : |${coachHistory.size()} earlier questions, kept in the coach.|">
+        3 earlier questions, kept in the coach.</p>
 </section>
+
+<!--/* Questions to try, for this step. Each one opens the palette and asks it. */-->
+<ul th:fragment="suggestions" class="ask__suggestions" aria-label="Questions to try">
+    <li th:if="${progress.nextStep()}">
+        <button class="chip chip--ask" type="button"
+                th:data-ask="|Why do I need ${progress.nextStep().skill().name()}?|"
+                th:text="|Why do I need ${progress.nextStep().skill().name()}?|">Why do I need Java?</button>
+    </li>
+    <li th:each="suggestion : ${step.questions()}">
+        <button class="chip chip--ask" type="button" th:data-ask="${suggestion}" th:text="${suggestion}">What about Kafka?</button>
+    </li>
+</ul>
+
+<!--/* The floating way in, for when the sidebar has scrolled out of view. */-->
+<button th:fragment="fab" class="ask-fab" type="button" data-coach-open aria-label="Ask the coach">
+    <span class="sparkle" aria-hidden="true">✦</span>
+    <span class="ask-fab__label">Ask the coach</span>
+    <kbd class="kbd" data-shortcut>Ctrl K</kbd>
+</button>
+
+<!--/* The palette itself. */-->
+<dialog th:fragment="palette" id="coach-palette" class="palette" aria-labelledby="coach-palette-title">
+  <div class="palette__body">
+    <form class="palette__form" th:hx-post="@{/profiles/{id}/ask(id=${profile.id()})}"
+          hx-target="#coach-thread" hx-swap="afterbegin" hx-select-oob="unset" hx-disabled-elt="find button[type=submit]">
+        <header class="palette__header">
+            <span class="sparkle" aria-hidden="true">✦</span>
+            <h2 id="coach-palette-title">Ask the coach</h2>
+            <span class="muted small palette__hint"><kbd class="kbd">Enter</kbd> to ask · <kbd class="kbd">Esc</kbd> to close</span>
+            <button class="icon-button palette__close" type="button" data-coach-close aria-label="Close">×</button>
+        </header>
+        <div class="palette__input">
+            <label class="sr-only" for="coach-question">Your question for the coach</label>
+            <textarea id="coach-question" class="coach__input" name="question" rows="2" maxlength="300" required
+                      placeholder="What about Kafka? Why is SQL on my path? What could I leave out?"></textarea>
+            <button class="button button--glow coach__submit" type="submit">
+                <span class="coach__label">Ask</span>
+                <span class="coach__busy" aria-hidden="true"><span class="spinner"></span> Thinking…</span>
+            </button>
+        </div>
+        <div class="palette__tools">
+            <ul th:replace="~{fragments/ask :: suggestions}"></ul>
+            <label th:replace="~{fragments/agent :: drill}"></label>
+        </div>
+    </form>
+    <ol id="coach-thread" class="palette__thread" aria-live="polite" aria-label="Answers, newest first">
+        <th:block th:each="answer, it : ${coachHistory}">
+            <li th:replace="~{fragments/ask :: exchange(${answer}, ${it.first})}"></li>
+        </th:block>
+    </ol>
+    <p th:if="${coachHistory.isEmpty()}" class="muted small palette__empty">Answers show up here, newest first.</p>
+  </div>
+</dialog>
+
+<!--/* One question and its answer. The newest is open; earlier ones fold to their question. */-->
+<li th:fragment="exchange(answer, open)" class="exchange">
+    <details th:open="${open}">
+        <summary class="exchange__question">
+            <span class="exchange__quote" th:text="${answer.question()}">What about Kafka?</span>
+            <span th:replace="~{fragments/agent :: badge(${answer.provenance()})}"></span>
+        </summary>
+        <div class="exchange__answer coach__result">
+            <p class="ask__verdicts" th:if="${answer.notInCatalog() != null or answer.relevance().name() != 'OPEN'}">
+                <span th:if="${answer.subject()}" class="verdict verdict--skill" th:text="${answer.subject().skill().name()}">Docker</span>
+                <span th:if="${answer.notInCatalog()}" class="verdict verdict--other"
+                      th:text="|${answer.notInCatalog()}: not in the catalog|">Kafka: not in the catalog</span>
+                <span th:unless="${answer.relevance().name() == 'OPEN'}" class="verdict"
+                      th:classappend="|verdict--${#strings.toLowerCase(answer.relevance().name())}|"
+                      th:text="${answer.relevance().label()}">Useful, not required</span>
+            </p>
+            <div class="coach__summary ask__reply"><th:block th:replace="~{fragments/agent :: text(${answer.reply()})}">Kafka
+                is not in Pathwise's catalog…</th:block></div>
+            <p th:if="${answer.subject() != null and answer.provenance().byLlm()}" class="ask__fact">
+                <strong>From your path</strong> <span th:text="${answer.subject().detail()}">Docker is on your path…</span>
+            </p>
+            <ul class="chips chips--compact" th:unless="${answer.related().isEmpty()}" aria-label="Related skills">
+                <li th:each="skill : ${answer.related()}" class="chip" th:text="${skill.name()}">Spring Boot</li>
+            </ul>
+            <div th:replace="~{fragments/agent :: provenance(${answer.provenance()})}"></div>
+        </div>
+    </details>
+</li>
+
+<!--/* A question the coach could not take, in the thread's place for an answer. */-->
+<li th:fragment="refused(message)" class="exchange exchange--refused" role="alert" th:text="${message}">
+    Write a question of up to 300 characters.</li>
 </body>
 </html>

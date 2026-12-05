@@ -45,8 +45,10 @@
 
 <!--/* Side column: ask the coach, and where the same data lives in the REST API. */-->
 <aside th:fragment="sidebar" id="journey-side" class="journey-side">
-    <!--/* The coach that answers any question about the goal and path, on every step. */-->
-    <section th:replace="~{fragments/ask :: card}"></section>
+    <!--/* The coach that answers any question about the goal and path, on every step, in a Ctrl+K palette. */-->
+    <section th:replace="~{fragments/ask :: launcher}"></section>
+    <dialog th:replace="~{fragments/ask :: palette}"></dialog>
+    <button th:replace="~{fragments/ask :: fab}"></button>
 
     <section class="card card--api reveal" style="--i: 3">
         <header class="card__header">

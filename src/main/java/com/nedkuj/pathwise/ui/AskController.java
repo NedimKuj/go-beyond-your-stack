@@ -15,18 +15,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The "Ask the coach" card in the sidebar of every journey step. A question is answered in place:
- * htmx swaps in the card with the answer, and the page around it stays as it is.
+ * The coach palette's questions. Each answer comes back as one exchange that htmx puts at the top of
+ * the palette's thread, under the input, so the next question is always one keystroke away.
  */
 @Controller
 class AskController {
 
     private final QuestionCoach coach;
-    private final JourneyHeader header;
 
-    AskController(QuestionCoach coach, JourneyHeader header) {
+    AskController(QuestionCoach coach) {
         this.coach = coach;
-        this.header = header;
     }
 
     @PostMapping("/profiles/{id}/ask")
@@ -34,20 +32,18 @@ class AskController {
             @PathVariable UUID id,
             @Valid @ModelAttribute QuestionRequest request,
             BindingResult result,
-            @RequestParam(defaultValue = "PROFILE") JourneyStep step,
             @RequestParam(defaultValue = "NONE") FailureDrill drill,
             Model model) {
-        header.addTo(id, model);
-        model.addAttribute("step", step);
         if (result.hasErrors()) {
-            model.addAttribute("askError", "Write a question of up to 300 characters.");
-        } else {
-            try {
-                model.addAttribute("coachAnswer", coach.ask(id, request.question(), drill));
-            } catch (DrillsDisabledException e) {
-                model.addAttribute("askError", e.getMessage());
-            }
+            model.addAttribute("message", "Write a question of up to 300 characters.");
+            return "fragments/ask :: refused(message=${message})";
         }
-        return "fragments/ask :: card";
+        try {
+            model.addAttribute("answer", coach.ask(id, request.question(), drill));
+            return "fragments/ask :: exchange(answer=${answer}, open=true)";
+        } catch (DrillsDisabledException e) {
+            model.addAttribute("message", e.getMessage());
+            return "fragments/ask :: refused(message=${message})";
+        }
     }
 }
