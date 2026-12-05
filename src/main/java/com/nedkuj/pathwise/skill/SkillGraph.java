@@ -43,6 +43,17 @@ public final class SkillGraph {
         return skill;
     }
 
+    /**
+     * Checks that {@code id} names a skill in the graph.
+     *
+     * @throws UnknownSkillException if it does not
+     */
+    public void requireKnown(int id) {
+        if (!contains(id)) {
+            throw new UnknownSkillException(id);
+        }
+    }
+
     public boolean contains(int id) {
         return skills.containsKey(id);
     }

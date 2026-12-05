@@ -66,37 +66,37 @@ public class ProfileService {
     }
 
     public Profile addGoalSkill(UUID id, Requirement requirement) {
-        graph.get(requirement.skillId());
+        var skill = graph.get(requirement.skillId());
         var profile = get(id);
         return save(
                 profile.withAdjustments(profile.adjustments().withAdded(requirement)),
-                "Added %s to the goal".formatted(graph.get(requirement.skillId()).name()));
+                "Added %s to the goal".formatted(skill.name()));
     }
 
     public Profile removeGoalSkill(UUID id, int skillId) {
-        graph.get(skillId);
+        var skill = graph.get(skillId);
         var profile = get(id);
         return save(
                 profile.withAdjustments(profile.adjustments().withRemoved(skillId)),
-                "Removed %s from the goal".formatted(graph.get(skillId).name()));
+                "Removed %s from the goal".formatted(skill.name()));
     }
 
     /** Undoes {@link #removeGoalSkill} for a skill that came with the goal. */
     public Profile restoreGoalSkill(UUID id, int skillId) {
-        graph.get(skillId);
+        var skill = graph.get(skillId);
         var profile = get(id);
         return save(
                 profile.withAdjustments(profile.adjustments().withRestored(skillId)),
-                "Restored %s to the goal".formatted(graph.get(skillId).name()));
+                "Restored %s to the goal".formatted(skill.name()));
     }
 
     /** Undoes {@link #removeGoalSkill} for a skill the person had added by hand, at the level they had chosen. */
     public Profile restoreGoalSkill(UUID id, Requirement requirement) {
-        graph.get(requirement.skillId());
+        var skill = graph.get(requirement.skillId());
         var profile = get(id);
         return save(
                 profile.withAdjustments(profile.adjustments().withAdded(requirement)),
-                "Restored %s to the goal".formatted(graph.get(requirement.skillId()).name()));
+                "Restored %s to the goal".formatted(skill.name()));
     }
 
     /**
@@ -107,11 +107,11 @@ public class ProfileService {
         var profile = get(id);
         var adjustments = profile.adjustments();
         for (int skillId : dropped) {
-            graph.get(skillId);
+            graph.requireKnown(skillId);
             adjustments = adjustments.withRemoved(skillId);
         }
         for (var requirement : lowered) {
-            graph.get(requirement.skillId());
+            graph.requireKnown(requirement.skillId());
             adjustments = adjustments.withLowered(requirement);
         }
         return save(profile.withAdjustments(adjustments), cause);
@@ -152,7 +152,7 @@ public class ProfileService {
     private Profile toProfile(UUID id, ProfileRequest request, GoalAdjustments adjustments) {
         var seen = new HashSet<Integer>();
         for (var skill : request.skills()) {
-            graph.get(skill.skillId());
+            graph.requireKnown(skill.skillId());
             if (!seen.add(skill.skillId())) {
                 throw new InvalidProfileException("Skill %d is listed more than once".formatted(skill.skillId()));
             }
