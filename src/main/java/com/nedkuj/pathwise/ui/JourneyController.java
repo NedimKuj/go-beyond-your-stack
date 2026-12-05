@@ -2,7 +2,10 @@ package com.nedkuj.pathwise.ui;
 
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
+import com.nedkuj.pathwise.agent.Provenance;
 import com.nedkuj.pathwise.agent.skips.SkipExplainer;
+import com.nedkuj.pathwise.agent.skips.SkipExplanation;
+import com.nedkuj.pathwise.agent.skips.SkipExplanations;
 import com.nedkuj.pathwise.gap.GapAnalyzer;
 import com.nedkuj.pathwise.gap.GapItem;
 import com.nedkuj.pathwise.goal.GoalResolver;
@@ -113,22 +116,27 @@ class JourneyController {
         model.addAttribute("maxHours", analysis.missing().stream().mapToInt(GapItem::estimatedHours).max().orElse(1));
         model.addAttribute("gapWeeks", Math.ceilDiv(analysis.totalHours(), profile.hoursPerWeek()));
         model.addAttribute("skillGroups", skillOptions.groups());
+        model.addAttribute("skips", new SkipExplanations(
+                SkipExplanation.factsOnly(analysis.headStarts()), Provenance.rulesOnly()));
         return page(model, JourneyStep.GAPS);
     }
 
-    /** The coach's explanation of the head starts, as a card the gap page loads after it is shown. */
+    /** The head starts with the coach's notes added, replacing the facts-only card once the gap page is shown. */
     @GetMapping("/gaps/skips")
     String skips(@PathVariable UUID id, @RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
+        SkipExplanations skips;
         try {
-            var skips = skipExplainer.explain(id, drill);
-            if (skips.explanations().isEmpty()) {
-                return "fragments/skips :: none";
-            }
-            model.addAttribute("skips", skips);
-            return "fragments/skips :: explained";
+            skips = skipExplainer.explain(id, drill);
         } catch (DrillsDisabledException e) {
+            // The facts never depend on Claude, so a refused drill still leaves them on screen.
+            skips = new SkipExplanations(
+                    SkipExplanation.factsOnly(gaps.analyze(profiles.get(id)).headStarts()), Provenance.rulesOnly());
+        }
+        if (skips.explanations().isEmpty()) {
             return "fragments/skips :: none";
         }
+        model.addAttribute("skips", skips);
+        return "fragments/skips :: card(skips=${skips}, loading=false)";
     }
 
     @GetMapping("/path")

@@ -50,10 +50,10 @@ class ExplainSkipsTaskTest {
             @SuppressWarnings("unchecked")
             var explained = (List<SkipExplanation>) answered.value();
             assertThat(explained).singleElement().satisfies(item -> {
-                assertThat(item.from().name()).isEqualTo("Kotlin");
-                assertThat(item.differences()).containsExactly(
+                assertThat(item.headStart()).isEqualTo(KOTLIN_TO_JAVA);
+                assertThat(item.coachNotes().differences()).containsExactly(
                         "Checked exceptions: Kotlin has none", "Records instead of data classes");
-                assertThat(item.watchOut()).isEqualTo("Java types are nullable by default.");
+                assertThat(item.coachNotes().watchOut()).isEqualTo("Java types are nullable by default.");
             });
         });
         assertThat(model.prompts().getFirst().getUserMessage().getText())
@@ -81,14 +81,14 @@ class ExplainSkipsTaskTest {
     }
 
     @Test
-    void theInventedSkillsDrillFallsBackToTheCuratedNotes() {
+    void theInventedSkillsDrillFallsBackToTheFactsAlone() {
         var outcome = gateway.ask(task(), FailureDrill.INVENTED_SKILLS);
 
         assertThat(outcome).isInstanceOf(LlmOutcome.FellBack.class);
-        assertThat(outcome.notices()).last().isEqualTo("Showed the curated head-start notes instead.");
-        assertThat(ExplainSkipsTask.curated(List.of(KOTLIN_TO_JAVA))).singleElement().satisfies(item -> {
-            assertThat(item.carriesOver()).isEqualTo(KOTLIN_TO_JAVA.why());
-            assertThat(item.differences()).isEqualTo(KOTLIN_TO_JAVA.focus());
+        assertThat(outcome.notices()).last().isEqualTo("Showed the curated head-start facts without the coach's notes.");
+        assertThat(SkipExplanation.factsOnly(List.of(KOTLIN_TO_JAVA))).singleElement().satisfies(item -> {
+            assertThat(item.headStart()).isEqualTo(KOTLIN_TO_JAVA);
+            assertThat(item.hasCoachNotes()).isFalse();
         });
     }
 

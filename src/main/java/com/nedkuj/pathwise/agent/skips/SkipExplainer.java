@@ -14,9 +14,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
- * Explains a person's head starts in their own terms: why their Kotlin carries over to Java, and
- * what is really different. Claude writes it from the curated rules; when it can't, the rules' own
- * notes are shown. Explanations Claude wrote are kept until the head starts change.
+ * Adds to a person's head starts in their own terms: why their Kotlin carries over to Java, and
+ * what is really different. The facts always come from the curated rules; Claude's notes are added
+ * when it can write them, and left out when it can't. Notes Claude wrote are kept until the head
+ * starts change.
  */
 @Service
 public class SkipExplainer {
@@ -49,7 +50,7 @@ public class SkipExplainer {
         var outcome = llm.ask(new ExplainSkipsTask(headStarts, profile.yearsOfExperience()), drill);
         var explanations = switch (outcome) {
             case LlmOutcome.Answered<List<SkipExplanation>> answered -> answered.value();
-            case LlmOutcome.FellBack<List<SkipExplanation>> fellBack -> ExplainSkipsTask.curated(headStarts);
+            case LlmOutcome.FellBack<List<SkipExplanation>> fellBack -> SkipExplanation.factsOnly(headStarts);
         };
         var result = new SkipExplanations(explanations, outcome.provenance());
         if (drill == FailureDrill.NONE && result.provenance().byLlm()) {
