@@ -61,6 +61,16 @@ class ExplainSkipsTaskTest {
     }
 
     @Test
+    void theTokenCapGrowsWithTheNumberOfSkillsToExplain() {
+        var one = task();
+        var five = new ExplainSkipsTask(List.of(KOTLIN_TO_JAVA, KOTLIN_TO_JAVA, KOTLIN_TO_JAVA, KOTLIN_TO_JAVA,
+                KOTLIN_TO_JAVA), 6);
+
+        assertThat(one.maxOutputTokens(2000)).isEqualTo(2000);
+        assertThat(five.maxOutputTokens(2000)).isEqualTo(2800);
+    }
+
+    @Test
     void refusesAnExplanationForASkillWithNoHeadStart() {
         model.answers(GOOD_ANSWER.replace("\"skillId\": 56", "\"skillId\": 80")).answers(GOOD_ANSWER);
 
