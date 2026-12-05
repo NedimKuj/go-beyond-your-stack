@@ -63,11 +63,8 @@ class TodayController {
         }
         try {
             var plan = coach.plan(id, drill);
-            if (plan.isEmpty()) {
-                return "fragments/bite :: none";
-            }
-            model.addAttribute("plan", plan.get());
-            return "fragments/bite :: plan";
+            plan.ifPresent(found -> model.addAttribute("plan", found));
+            return plan.isPresent() ? "fragments/bite :: plan" : "fragments/bite :: none";
         } catch (DrillsDisabledException e) {
             return "fragments/bite :: none";
         }
