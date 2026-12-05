@@ -1996,6 +1996,272 @@ textarea:disabled {
     color: #fecaca;
 }
 
+/* ---------- Custom dropdown (static/js/select.js) ---------- */
+
+.pw-select {
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+/* The real select stays in the form for submitting and validation, out of sight. */
+.pw-select__native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pw-select__trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-small);
+    background: rgba(0, 0, 0, 0.32);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.pw-select__trigger:hover {
+    border-color: rgba(255, 255, 255, 0.32);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.pw-select__trigger:focus-visible,
+.pw-select.is-open .pw-select__trigger {
+    outline: none;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 4px rgba(167, 139, 250, 0.18);
+}
+
+.pw-select.is-invalid .pw-select__trigger {
+    border-color: var(--red);
+    box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.15);
+}
+
+.pw-select__value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pw-select.is-placeholder .pw-select__value {
+    color: var(--muted);
+}
+
+.pw-select__chevron {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transition: transform 0.35s var(--ease-spring), color 0.2s;
+}
+
+.pw-select__chevron svg {
+    width: 16px;
+    height: 16px;
+}
+
+.pw-select.is-open .pw-select__chevron {
+    color: var(--cyan);
+    transform: rotate(180deg);
+}
+
+.pw-select__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    min-width: 100%;
+    max-height: 340px;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #15152b, #0e0e1d);
+    box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(167, 139, 250, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    transform-origin: top center;
+    animation: dropdown-in 0.28s var(--ease-out);
+}
+
+.pw-select.is-up .pw-select__panel {
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform-origin: bottom center;
+}
+
+.pw-select__panel[hidden] {
+    display: none;
+}
+
+.pw-select__search {
+    flex-shrink: 0;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 9px 12px 9px 34px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='%239c9ab8' stroke-width='1.6'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='%239c9ab8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+        no-repeat 11px center / 15px;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.pw-select__search:focus {
+    outline: none;
+    border-color: rgba(167, 139, 250, 0.6);
+}
+
+.pw-select__search::-webkit-search-cancel-button {
+    filter: invert(0.7);
+}
+
+.pw-select__list,
+.pw-select__list ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pw-select__list {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(167, 139, 250, 0.4) transparent;
+}
+
+.pw-select__group[hidden] {
+    display: none;
+}
+
+.pw-select__group-label {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: block;
+    padding: 8px 10px 4px;
+    background: #13132a;
+    color: var(--violet);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.pw-select__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 8px 32px 8px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.92rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, padding-left 0.2s var(--ease-out);
+}
+
+.pw-select__option[hidden] {
+    display: none;
+}
+
+.pw-select__option.is-active {
+    padding-left: 16px;
+    background: linear-gradient(90deg, rgba(124, 58, 237, 0.4), rgba(8, 145, 178, 0.22));
+}
+
+.pw-select__option.is-active::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--gradient);
+}
+
+.pw-select__option[aria-selected="true"] {
+    color: #c4b5fd;
+    font-weight: 650;
+}
+
+.pw-select__option[aria-selected="true"]::after {
+    content: "✓";
+    position: absolute;
+    right: 12px;
+    color: var(--cyan);
+    font-weight: 800;
+}
+
+.pw-select__option[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pw-select__empty {
+    padding: 14px 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    text-align: center;
+}
+
+/* Lift the card or row with an open dropdown above its neighbours. */
+.card:has(.pw-select.is-open),
+.skill-row:has(.pw-select.is-open),
+.tile:has(.pw-select.is-open) {
+    z-index: 30;
+}
+
+.skill-row:has(.pw-select.is-open) {
+    position: relative;
+}
+
+.inline-fields .pw-select {
+    width: 170px;
+}
+
+.inline-fields .pw-select:first-child {
+    flex: 1;
+    min-width: 180px;
+    width: auto;
+}
+
+@keyframes dropdown-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.97);
+    }
+}
+
+.pw-select.is-up .pw-select__panel {
+    animation-name: dropdown-in-up;
+}
+
+@keyframes dropdown-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.97);
+    }
+}
+
 /* ---------- Toasts ---------- */
 
 .toast-region {
