@@ -17,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
  * @param maxAttempts attempts per goal, so a malformed or failed answer gets one more try
  * @param maxOutputTokens token cap on each answer
  * @param maxSkills the most skills a mapped goal may hold
+ * @param drills whether callers may ask for a simulated LLM failure, for demos; off by default
  * @param circuitBreaker when to stop calling a provider that keeps failing
  */
 @Validated
@@ -27,6 +28,7 @@ public record AgentProperties(
         @DefaultValue("2") @Min(1) @Max(3) int maxAttempts,
         @DefaultValue("700") @Min(100) @Max(4000) int maxOutputTokens,
         @DefaultValue("10") @Min(1) @Max(20) int maxSkills,
+        @DefaultValue("false") boolean drills,
         @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker) {
 
     /**

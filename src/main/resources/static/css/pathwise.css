@@ -1257,6 +1257,13 @@ a:hover {
     font-size: 0.85rem;
 }
 
+.coach__drill {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
 .coach__busy {
     display: none;
     align-items: center;

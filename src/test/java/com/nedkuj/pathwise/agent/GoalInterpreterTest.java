@@ -21,6 +21,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
@@ -282,6 +284,32 @@ class GoalInterpreterTest {
         assertThat(model.prompts()).hasSize(8);
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "TIMEOUT,          TIMEOUT,        1, no answer within",
+        "BAD_KEY,          REJECTED,       1, answered 401 (invalid x-api-key (simulated))",
+        "OVERLOADED,       PROVIDER_ERROR, 2, answered 529 (Overloaded (simulated))",
+        "MALFORMED_ANSWER, INVALID_ANSWER, 2, not valid JSON",
+        "INVENTED_SKILLS,  INVALID_ANSWER, 2, none of its skills are in the skill graph"
+    })
+    void drillsRunTheRealFailureHandlingWithoutCallingTheProvider(
+            FailureDrill drill, FallbackReason reason, int attempts, String detail) {
+        var result = interpreter(false, "", true).interpret(GOAL, drill);
+
+        assertThat(model.prompts()).isEmpty();
+        assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.fallbackReason()).isEqualTo(reason);
+        assertThat(result.notices()).hasSize(attempts + 1).first().asString().contains(detail);
+        assertThat(result.notices()).last().isEqualTo("Matched your goal by keywords instead.");
+    }
+
+    @Test
+    void refusesDrillsUnlessTheyAreSwitchedOn() {
+        assertThatThrownBy(() -> interpreter().interpret(GOAL, FailureDrill.BAD_KEY))
+                .isInstanceOf(DrillsDisabledException.class);
+        assertThat(model.prompts()).isEmpty();
+    }
+
     @Test
     void countsEveryInterpretationBySourceAndReason() {
         model.answers(GOOD_ANSWER).fails(unauthorized());
@@ -305,7 +333,11 @@ class GoalInterpreterTest {
     }
 
     private GoalInterpreter interpreter(boolean enabled, String apiKey) {
-        var properties = AgentPropertiesFixture.properties(enabled);
+        return interpreter(enabled, apiKey, false);
+    }
+
+    private GoalInterpreter interpreter(boolean enabled, String apiKey, boolean drills) {
+        var properties = AgentPropertiesFixture.properties(enabled, drills);
         breaker = new LlmCircuitBreaker(clock, properties);
         var connection = new AnthropicConnectionProperties();
         connection.setApiKey(apiKey);

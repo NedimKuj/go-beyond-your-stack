@@ -61,12 +61,25 @@ public class GoalInterpreter {
 
     /** @throws GoalNotUnderstoodException if neither the LLM nor the fallback finds a known skill */
     public GoalInterpretation interpret(String text) {
+        return interpret(text, FailureDrill.NONE);
+    }
+
+    /**
+     * Like {@link #interpret(String)}, but plays a simulated LLM failure in place of the provider call.
+     *
+     * @throws DrillsDisabledException if a drill is asked for while drills are off
+     * @throws GoalNotUnderstoodException if neither the LLM nor the fallback finds a known skill
+     */
+    public GoalInterpretation interpret(String text, FailureDrill drill) {
+        if (drill != FailureDrill.NONE && !properties.drills()) {
+            throw new DrillsDisabledException(drill);
+        }
         var goalText = text.strip();
         long started = System.nanoTime();
         var notices = new ArrayList<String>();
 
-        return switch (askLlmIfAvailable(goalText, notices)) {
-            case Answered(var selection) -> result(goalText, null, selection, notices, started);
+        return switch (askLlmIfAvailable(goalText, drill, notices)) {
+            case Answered(var selection) -> result(goalText, null, selection, notices, started, drill);
             case Skipped(var reason) -> {
                 var fromKeywords = fallback.match(goalText);
                 if (fromKeywords.isEmpty()) {
@@ -74,17 +87,18 @@ public class GoalInterpreter {
                     log.info("Goal not understood by LLM or keywords ({}): {}", reason, notices);
                     throw new GoalNotUnderstoodException(goalText, notices);
                 }
-                yield result(goalText, reason, fromKeywords.get(), notices, started);
+                yield result(goalText, reason, fromKeywords.get(), notices, started, drill);
             }
         };
     }
 
-    private LlmOutcome askLlmIfAvailable(String text, List<String> notices) {
-        if (!properties.enabled()) {
+    private LlmOutcome askLlmIfAvailable(String text, FailureDrill drill, List<String> notices) {
+        // A drill never reaches the provider, so it runs even when the LLM is off or has no key.
+        if (drill == FailureDrill.NONE && !properties.enabled()) {
             notices.add("The LLM is switched off, so your goal was matched by keywords.");
             return new Skipped(FallbackReason.SWITCHED_OFF);
         }
-        if (!llm.isConfigured()) {
+        if (drill == FailureDrill.NONE && !llm.isConfigured()) {
             notices.add("No ANTHROPIC_API_KEY is set, so your goal was matched by keywords.");
             return new Skipped(FallbackReason.NO_API_KEY);
         }
@@ -94,7 +108,7 @@ public class GoalInterpreter {
             return new Skipped(FallbackReason.CIRCUIT_OPEN);
         }
 
-        var outcome = askLlm(text, notices);
+        var outcome = askLlm(text, drill, notices);
         switch (outcome) {
             case Answered answered -> breaker.recordSuccess();
             // The model answered, just badly: it is up, so the breaker should not trip on it.
@@ -113,11 +127,11 @@ public class GoalInterpreter {
         return outcome;
     }
 
-    private LlmOutcome askLlm(String text, List<String> notices) {
+    private LlmOutcome askLlm(String text, FailureDrill drill, List<String> notices) {
         var feedback = "";
         var lastFailure = Failure.PROVIDER_ERROR;
         for (int attempt = 1; attempt <= properties.maxAttempts(); attempt++) {
-            switch (attempt(text, feedback)) {
+            switch (attempt(text, feedback, drill)) {
                 case Mapped(var selection) -> {
                     return new Answered(selection);
                 }
@@ -137,9 +151,9 @@ public class GoalInterpreter {
         return new Skipped(lastFailure.reason());
     }
 
-    private Attempt attempt(String text, String feedback) {
+    private Attempt attempt(String text, String feedback, FailureDrill drill) {
         var timer = Timer.start(meters);
-        var result = timedAttempt(text, feedback);
+        var result = timedAttempt(text, feedback, drill);
         var outcome = switch (result) {
             case Mapped mapped -> "success";
             case Failed(var failure, var detail) -> failure.name().toLowerCase(Locale.ROOT);
@@ -151,8 +165,8 @@ public class GoalInterpreter {
         return result;
     }
 
-    private Attempt timedAttempt(String text, String feedback) {
-        var future = executor.submit(() -> validator.validate(llm.map(text, feedback)));
+    private Attempt timedAttempt(String text, String feedback, FailureDrill drill) {
+        var future = executor.submit(() -> validator.validate(llm.map(text, feedback, drill)));
         try {
             return new Mapped(future.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {
@@ -178,15 +192,16 @@ public class GoalInterpreter {
             FallbackReason reason,
             SkillSelection selection,
             List<String> notices,
-            long started) {
+            long started,
+            FailureDrill drill) {
         var source = reason == null ? InterpretationSource.LLM : InterpretationSource.FALLBACK;
         var allNotices = new ArrayList<>(notices);
         allNotices.addAll(selection.notices());
         var goal = new ProjectGoal(text, selection.skills().stream().map(SuggestedSkill::requirement).toList());
         long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         count(source, reason, "mapped");
-        log.info("Goal mapped to {} skills by {} (fallback reason: {}) in {} ms",
-                selection.skills().size(), source, reason, millis);
+        log.info("Goal mapped to {} skills by {} (fallback reason: {}, drill: {}) in {} ms",
+                selection.skills().size(), source, reason, drill, millis);
         return new GoalInterpretation(
                 text, source, reason, selection.summary(), selection.skills(), goal, allNotices, millis);
     }

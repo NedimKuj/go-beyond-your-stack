@@ -131,7 +131,7 @@ class WebUiTest {
         assertThat(toast(result).title()).isEqualTo("Goal mapped by keywords");
         assertThat(toast(result).message()).startsWith("The AI coach is switched off");
         assertThat(result.getMvcResult().getFlashMap().get("interpretation")).isNotNull();
-        page(id, "").contains("Project goal");
+        page(id, "").contains("Project goal").doesNotContain("Failure drill");
     }
 
     @Test
