@@ -75,6 +75,10 @@
                 </ul>
             </section>
 
+            <th:block th:unless="${gap.headStarts().isEmpty()}">
+                <section th:replace="~{fragments/skips :: placeholder}"></section>
+            </th:block>
+
             <section class="card reveal" style="--i: 4">
                 <header class="card__header">
                     <h2>What stands between you and the goal</h2>
