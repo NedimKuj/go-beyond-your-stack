@@ -2633,6 +2633,16 @@ textarea:disabled {
     color: #6ee7b7;
 }
 
+.kind--lesson {
+    background: rgba(34, 211, 238, 0.12);
+    color: #67e8f9;
+}
+
+.kind--project {
+    background: rgba(244, 114, 182, 0.12);
+    color: #f9a8d4;
+}
+
 .card--next .learn {
     margin-top: 16px;
 }
@@ -2876,9 +2886,40 @@ textarea:disabled {
     letter-spacing: 0;
 }
 
-.bite__focus {
+.bite__step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.bite__resource .learn__title,
+.bite__title {
     font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.bite__task {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--amber);
+    border-radius: 10px;
+    background: rgba(251, 191, 36, 0.06);
     line-height: 1.45;
+}
+
+.bite__task strong {
+    color: var(--amber);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.bite__skipped {
+    font-size: 0.85rem;
 }
 
 .bite__track {

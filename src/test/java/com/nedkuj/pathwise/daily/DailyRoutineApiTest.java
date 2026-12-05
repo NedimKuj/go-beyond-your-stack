@@ -85,7 +85,10 @@ class DailyRoutineApiTest {
         bite.extractingPath("$.sessionsInStep").isEqualTo(40);
         bite.extractingPath("$.sessionsLeft").isEqualTo(160);
         bite.extractingPath("$.message").asString().startsWith("Day one: 30 minutes on Java");
-        bite.extractingPath("$.resource.url").asString().startsWith("https://");
+        bite.extractingPath("$.activity.title").isEqualTo("Your first steps in Java");
+        bite.extractingPath("$.activity.url").isEqualTo("https://dev.java/learn/first-steps/");
+        bite.extractingPath("$.activity.number").isEqualTo(1);
+        bite.extractingPath("$.activity.task").asString().contains("javac");
         // 160 workdays from Monday 7 Dec 2026
         bite.extractingPath("$.finishOn").isEqualTo("2027-07-16");
 
@@ -103,13 +106,15 @@ class DailyRoutineApiTest {
         var done = assertThat(mvc.post().uri(profile + "/today/done")).hasStatusOk().bodyJson();
         done.extractingPath("$.doneToday").isEqualTo(true);
         done.extractingPath("$.session").isEqualTo(2);
-        done.extractingPath("$.message").asString().startsWith("Today's bite is done");
+        done.extractingPath("$.message")
+                .isEqualTo("Today's bite is done. Next time: Your first Java program.");
 
         clock.advanceDays(1);
         var tuesday = assertThat(mvc.get().uri(profile + "/today")).hasStatusOk().bodyJson();
         tuesday.extractingPath("$.doneToday").isEqualTo(false);
         tuesday.extractingPath("$.missedWorkdays").isEqualTo(0);
-        tuesday.extractingPath("$.message").isEqualTo("Session 2 of 40 on Java.");
+        tuesday.extractingPath("$.message").isEqualTo("Java: Your first Java program.");
+        tuesday.extractingPath("$.activity.url").isEqualTo("https://dev.java/learn/first-steps/first-java-code/");
     }
 
     @Test
@@ -133,17 +138,18 @@ class DailyRoutineApiTest {
 
     @Test
     void finishingAStepsMinutesMarksItDoneAndMovesOn() {
-        // Git to beginner is 4 h and Jira to beginner 2 h: two and one sessions of two hours
+        // Prompt engineering to beginner is 4 h and Jira to beginner 2 h: two and one sessions of two
+        // hours. Neither has a lesson plan, so their estimates set the number of sessions.
         var profile = createProfile("""
                 {"type": "PROJECT", "description": "Team workflow",
-                 "requirements": [{"skillId": 233, "level": "BEGINNER"}, {"skillId": 225, "level": "BEGINNER"}]}
+                 "requirements": [{"skillId": 559, "level": "BEGINNER"}, {"skillId": 225, "level": "BEGINNER"}]}
                 """);
         startRoutine(profile, 120).assertThat().hasStatusOk();
 
         mvc.post().uri(profile + "/today/done").exchange();
         clock.advanceDays(1);
         var stepDone = assertThat(mvc.post().uri(profile + "/today/done")).hasStatusOk().bodyJson();
-        stepDone.extractingPath("$.message").isEqualTo("Git is done. Next up: Jira.");
+        stepDone.extractingPath("$.message").isEqualTo("Prompt Engineering is done. Next up: Jira.");
         stepDone.extractingPath("$.step.skill.name").isEqualTo("Jira");
         assertThat(mvc.get().uri(profile + "/progress")).bodyJson().extractingPath("$.completedSteps").isEqualTo(1);
 
@@ -151,6 +157,31 @@ class DailyRoutineApiTest {
         var finished = assertThat(mvc.post().uri(profile + "/today/done")).hasStatusOk().bodyJson();
         finished.extractingPath("$.finished").isEqualTo(true);
         finished.extractingPath("$.step").isNull();
+    }
+
+    @Test
+    void longLessonsSplitIntoPartsAndTheLessonPlanCanOutlastTheEstimate() {
+        // Git to beginner is 4 h, but its 12 chapters and a project need 29 sessions of 10 minutes
+        var profile = createProfile("""
+                {"type": "PROJECT", "description": "Version control",
+                 "requirements": [{"skillId": 233, "level": "BEGINNER"}]}
+                """);
+        var bite = assertThat(startRoutine(profile, 10)).hasStatusOk().bodyJson();
+        bite.extractingPath("$.sessionsInStep").isEqualTo(29);
+        bite.extractingPath("$.activity.of").isEqualTo(13);
+
+        for (int day = 0; day < 5; day++) {
+            mvc.post().uri(profile + "/today/done").exchange();
+            clock.advanceDays(1);
+        }
+        clock.advanceDays(2);
+        // Lessons 1 to 3 took 2, 1 and 2 sessions; "Recording changes" is 30 minutes
+        var monday = assertThat(mvc.get().uri(profile + "/today")).hasStatusOk().bodyJson();
+        monday.extractingPath("$.activity.title").isEqualTo("Recording changes");
+        monday.extractingPath("$.activity.number").isEqualTo(4);
+        monday.extractingPath("$.activity.part").isEqualTo(1);
+        monday.extractingPath("$.activity.parts").isEqualTo(3);
+        monday.extractingPath("$.message").isEqualTo("Git: Recording changes (part 1 of 3).");
     }
 
     @Test
