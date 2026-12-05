@@ -81,23 +81,34 @@
                             <span class="muted bite__levels"
                                   th:text="|${#strings.toLowerCase(bite.step().fromLevel())} → ${#strings.toLowerCase(bite.step().targetLevel())}|">none → beginner</span>
                         </h2>
-                        <p class="bite__focus" th:text="${bite.focus()}">Records instead of data classes.</p>
                         <div class="bite__track" th:style="|--w: ${(bite.session() - 1) * 100 / bite.sessionsInStep()}%|"
                              th:attr="aria-label=|Session ${bite.session()} of ${bite.sessionsInStep()}|">
                             <span class="bite__fill"></span>
                         </div>
-                        <a th:if="${bite.resource()}" class="learn__link bite__resource" th:href="${bite.resource().url()}"
-                           target="_blank" rel="noopener" hx-boost="false">
-                            <span class="kind" th:classappend="|kind--${#strings.toLowerCase(bite.resource().kind())}|"
-                                  th:text="${#strings.toLowerCase(bite.resource().kind())}">docs</span>
-                            <span class="learn__title" th:text="${bite.resource().title()}">Learn Java</span>
-                            <span class="learn__meta">
-                                <span th:text="${bite.resource().provider()}">Dev.java</span>
-                                <span class="learn__free" th:if="${bite.resource().free()}">free</span>
-                                <span class="learn__paid" th:unless="${bite.resource().free()}">paid</span>
-                            </span>
-                            <span class="learn__arrow" aria-hidden="true">↗</span>
-                        </a>
+                        <th:block th:with="act=${bite.activity()}">
+                            <p class="bite__step">
+                                <span class="kind" th:classappend="|kind--${#strings.toLowerCase(act.kind())}|"
+                                      th:text="${#strings.toLowerCase(act.kind())}">lesson</span>
+                                <span th:text="|${act.number()} of ${act.of()}|">4 of 13</span>
+                                <span th:if="${act.parts() > 1}" class="muted"
+                                      th:text="|· part ${act.part()} of ${act.parts()}|">· part 1 of 2</span>
+                            </p>
+                            <a th:if="${act.url()}" class="learn__link bite__resource" th:href="${act.url()}"
+                               target="_blank" rel="noopener" hx-boost="false">
+                                <span class="learn__title" th:text="${act.title()}">Classes and objects</span>
+                                <span class="learn__meta"><span th:text="${act.source()}">dev.java</span></span>
+                                <span class="learn__arrow" aria-hidden="true">↗</span>
+                            </a>
+                            <p th:unless="${act.url()}" class="bite__title" th:text="${act.title()}">Practise Jira</p>
+                            <p class="bite__task">
+                                <strong>Your task</strong>
+                                <span th:text="${act.task()}">Model a BankAccount class with deposit and withdraw.</span>
+                            </p>
+                        </th:block>
+                        <p th:if="${bite.basicsSkipped() > 0}" class="bite__skipped muted"
+                           th:text="|${bite.basicsSkipped()} basics lessons skipped: you know them from ${bite.step().headStart().from().name()}.|">
+                            3 basics lessons skipped: you know them from Kotlin.
+                        </p>
                         <form method="post" class="bite__actions"
                               th:action="@{/profiles/{id}/today/done(id=${profile.id()})}"
                               th:hx-post="@{/profiles/{id}/today/done(id=${profile.id()})}">
