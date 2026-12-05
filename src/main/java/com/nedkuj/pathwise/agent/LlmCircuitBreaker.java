@@ -14,20 +14,11 @@ import java.time.Instant;
  */
 class LlmCircuitBreaker {
 
-    enum State {
-        /** Calls go through. */
-        CLOSED,
-        /** Calls are skipped until the cooldown ends. */
-        OPEN,
-        /** The cooldown ended and one trial call is in flight; the others are still skipped. */
-        HALF_OPEN
-    }
-
     private final Clock clock;
     private final int failureThreshold;
     private final Duration openFor;
 
-    private State state = State.CLOSED;
+    private CircuitState state = CircuitState.CLOSED;
     private int consecutiveFailures;
     private Instant openedAt = Instant.MIN;
 
@@ -49,26 +40,26 @@ class LlmCircuitBreaker {
                 if (remainingOpen().isPositive()) {
                     yield false;
                 }
-                state = State.HALF_OPEN;
+                state = CircuitState.HALF_OPEN;
                 yield true;
             }
         };
     }
 
     synchronized void recordSuccess() {
-        state = State.CLOSED;
+        state = CircuitState.CLOSED;
         consecutiveFailures = 0;
     }
 
     synchronized void recordFailure() {
         consecutiveFailures++;
-        if (state == State.HALF_OPEN || consecutiveFailures >= failureThreshold) {
-            state = State.OPEN;
+        if (state == CircuitState.HALF_OPEN || consecutiveFailures >= failureThreshold) {
+            state = CircuitState.OPEN;
             openedAt = clock.instant();
         }
     }
 
-    synchronized State state() {
+    synchronized CircuitState state() {
         return state;
     }
 
@@ -78,7 +69,7 @@ class LlmCircuitBreaker {
 
     /** Time left before a trial call is allowed; zero unless the breaker is open. */
     synchronized Duration remainingOpen() {
-        if (state != State.OPEN) {
+        if (state != CircuitState.OPEN) {
             return Duration.ZERO;
         }
         var left = Duration.between(clock.instant(), openedAt.plus(openFor));

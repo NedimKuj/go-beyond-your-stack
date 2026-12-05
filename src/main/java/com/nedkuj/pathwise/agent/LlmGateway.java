@@ -76,7 +76,7 @@ public class LlmGateway {
                 : List.of(main);
         for (var tier : tiers) {
             Gauge.builder("pathwise.agent.circuit.open", tier.breaker(),
-                            circuit -> circuit.state() == LlmCircuitBreaker.State.CLOSED ? 0 : 1)
+                            circuit -> circuit.state() == CircuitState.CLOSED ? 0 : 1)
                     .description("1 while a model's circuit breaker skips calls, else 0")
                     .tag("model", tier.model())
                     .register(meters);
@@ -156,7 +156,7 @@ public class LlmGateway {
             case Unusable<R>(var reason) when reason == FallbackReason.INVALID_ANSWER -> breaker.recordSuccess();
             case Unusable<R> unusable -> {
                 breaker.recordFailure();
-                if (breaker.state() == LlmCircuitBreaker.State.OPEN) {
+                if (breaker.state() == CircuitState.OPEN) {
                     log.warn("LLM circuit breaker for {} opened after {} failed calls; skipping it for {}",
                             tier.model(), breaker.consecutiveFailures(), properties.circuitBreaker().openFor());
                 }
