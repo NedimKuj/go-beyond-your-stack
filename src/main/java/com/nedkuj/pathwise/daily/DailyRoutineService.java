@@ -83,11 +83,12 @@ public class DailyRoutineService {
     /** Logs today's session. After the step's last session, the step is marked done. */
     public TodaysBite logSession(UUID profileId) {
         var routine = routine(profileId);
-        var next = paths.path(profileId).steps().stream().filter(step -> !step.isDone()).findFirst();
-        if (next.isEmpty()) {
-            return today(profileId);
-        }
-        var step = next.get();
+        return paths.path(profileId).nextStep()
+                .map(step -> logSession(profileId, routine, step))
+                .orElseGet(() -> today(profileId));
+    }
+
+    private TodaysBite logSession(UUID profileId, DailyRoutine routine, PathStep step) {
         var today = LocalDate.now(clock);
         int minutes = routine.minutesPerDay();
         int into = routine.minutesInto(step.skill().id());
@@ -114,7 +115,7 @@ public class DailyRoutineService {
         boolean doneToday = today.equals(routine.lastSessionOn());
         int missed = routine.lastSessionOn() == null || doneToday ? 0 : Workdays.between(routine.lastSessionOn(), today);
 
-        var next = path.steps().stream().filter(step -> !step.isDone()).findFirst();
+        var next = path.nextStep();
         if (next.isEmpty()) {
             var message = path.steps().isEmpty()
                     ? "Nothing to learn for this goal: you already have every skill it needs."
@@ -123,7 +124,7 @@ public class DailyRoutineService {
                     message, 0, today, true);
         }
 
-        var step = next.get();
+        var step = next.orElseThrow();
         int into = routine.minutesInto(step.skill().id());
         int sessionsInStep = sessionsFor(step, minutes);
         int session = Math.min(sessionsInStep, session(into, minutes));
