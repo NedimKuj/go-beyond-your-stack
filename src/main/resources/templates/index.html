@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your next stack, mapped')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell">
+    <section class="hero">
+        <div class="hero__copy">
+            <p class="eyebrow reveal" style="--i: 0">Go beyond your stack</p>
+            <h1 class="hero__title reveal" style="--i: 1">Your next stack,<br><span class="gradient-text">mapped step by step.</span></h1>
+            <p class="hero__lead reveal" style="--i: 2">Tell Pathwise what you know and where you want to go.
+                It finds the gaps, orders them by prerequisites, estimates the hours, and replans the moment anything changes.</p>
+            <div class="hero__actions reveal" style="--i: 3">
+                <a class="button button--glow button--large" th:href="@{/profiles/new}">Create your profile</a>
+                <form method="post" th:action="@{/profiles/sample}">
+                    <button class="button button--ghost button--large" type="submit">Try a sample profile</button>
+                </form>
+            </div>
+        </div>
+        <div class="hero__art reveal" style="--i: 2" aria-hidden="true">
+            <svg viewBox="0 0 420 340" class="trail">
+                <defs>
+                    <linearGradient id="trail-gradient" x1="0" y1="1" x2="1" y2="0">
+                        <stop offset="0" stop-color="#a78bfa"/>
+                        <stop offset=".55" stop-color="#22d3ee"/>
+                        <stop offset="1" stop-color="#f472b6"/>
+                    </linearGradient>
+                    <filter id="trail-glow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="6"/>
+                    </filter>
+                </defs>
+                <path id="trail-path" class="trail__line trail__line--glow" filter="url(#trail-glow)"
+                      d="M30 300 C 120 300, 90 190, 170 190 S 250 110, 300 120 S 360 60, 390 40"/>
+                <path class="trail__line" d="M30 300 C 120 300, 90 190, 170 190 S 250 110, 300 120 S 360 60, 390 40"/>
+                <g class="trail__nodes">
+                    <circle cx="30" cy="300" r="9"/>
+                    <circle cx="170" cy="190" r="9"/>
+                    <circle cx="300" cy="120" r="9"/>
+                    <circle cx="390" cy="40" r="11" class="trail__goal"/>
+                </g>
+                <circle r="6" class="trail__runner">
+                    <animateMotion dur="5s" repeatCount="indefinite" rotate="auto">
+                        <mpath href="#trail-path"/>
+                    </animateMotion>
+                </circle>
+            </svg>
+            <div class="float-card float-card--a">Kotlin <span class="level-tag level-tag--advanced">advanced</span></div>
+            <div class="float-card float-card--b">Spring Boot · 90 h</div>
+            <div class="float-card float-card--c"><span class="gradient-text">Java backend</span> in 31 weeks</div>
+        </div>
+    </section>
+
+    <section class="features">
+        <article th:each="s : ${steps}" class="feature reveal" th:style="|--i: ${s.number() + 3}|">
+            <span class="feature__num" th:text="|0${s.number()}|">01</span>
+            <h3 th:text="${s.title()}">Profile</h3>
+            <p class="muted" th:text="${s.tagline()}">Where you stand</p>
+        </article>
+        <article class="feature feature--ai reveal" style="--i: 8">
+            <span class="feature__num">05</span>
+            <h3>AI coach <span class="sparkle" aria-hidden="true">✦</span></h3>
+            <p class="muted">Goals in plain words</p>
+        </article>
+    </section>
+
+    <section class="profiles">
+        <header class="section-header">
+            <h2>Profiles</h2>
+            <span class="muted" th:text="|${cards.size()} saved|">2 saved</span>
+        </header>
+        <div th:if="${cards.isEmpty()}" class="card empty reveal">
+            <span class="empty__icon" aria-hidden="true">✦</span>
+            <p>No profiles yet. Create one, or try the sample to see the whole flow.</p>
+        </div>
+        <div class="profile-grid">
+            <a th:each="card, iter : ${cards}" class="profile-card reveal" th:style="|--i: ${iter.index + 4}|"
+               th:href="@{/profiles/{id}(id=${card.profile().id()})}">
+                <div class="ring ring--small" th:style="|--p: ${card.progress().percentComplete()}|">
+                    <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle class="ring__track" cx="60" cy="60" r="52"/>
+                        <circle class="ring__value" cx="60" cy="60" r="52" pathLength="100"/>
+                    </svg>
+                    <span class="ring__label"><strong th:text="${card.progress().percentComplete()}">0</strong>%</span>
+                </div>
+                <div class="profile-card__body">
+                    <strong th:text="${card.profile().name()}">Sam</strong>
+                    <span class="gradient-text" th:text="${card.goal()}">Java backend developer</span>
+                    <span class="muted small" th:if="${card.progress().nextStep()}"
+                          th:text="|Next: ${card.progress().nextStep().skill().name()} · ${card.progress().weeksRemaining()} weeks left|">Next</span>
+                    <span class="muted small" th:if="${card.progress().finished()}">Goal reached</span>
+                </div>
+                <span class="profile-card__go" aria-hidden="true">→</span>
+            </a>
+        </div>
+    </section>
+</main>
+<footer class="footer muted small">Pathwise · Java 21, Spring Boot, Thymeleaf and htmx · data from a 100-skill graph</footer>
+<div th:replace="~{fragments/layout :: toast}"></div>
+</body>
+</html>

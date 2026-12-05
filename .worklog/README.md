@@ -57,18 +57,6 @@ Copy the block below once per decision.
 - **Commits:** `0489b67`, `d902f0a`
 - **Looking back:** _to fill in at the end_
 
-### D1. Title of the decision
-
-- **When:** day 1, 2, 3, 4 or 5
-- **Area:** for example architecture, data, testing, tooling, interface, agent setup
-- **Context:** what problem or question you faced
-- **Options considered:** the alternatives you weighed, at least two
-- **Choice:** what you went with
-- **Why:** the reasons, including trade-offs you accepted
-- **Agent's role:** what you asked your coding agent to do here, and where you steered, corrected or overruled it
-- **Commits:** short hashes of the commits tagged `Decision: D1`, filled in as you go
-- **Looking back:** would you decide the same way? What would you change with more time?
-
 ### D2. Spring Boot 4.2 on Java 21, built with Maven
 
 - **When:** day 1
@@ -163,6 +151,18 @@ Copy the block below once per decision.
 - **Why:** real persistence with nothing to install. Spring Data JDBC maps records without the entity proxies and lazy loading JPA brings. Trade-off: H2 needs `CASE_INSENSITIVE_IDENTIFIERS` to match lower-case mapped names; moving to PostgreSQL later means a new URL and driver, not new code.
 - **Agent's role:** the agent offered the three storage options and recommended this one; I chose it.
 - **Commits:** `8670b40`
+- **Looking back:** _to fill in at the end_
+
+### D10. Server-rendered UI pages that htmx slices, with htmx as a webjar
+
+- **When:** day 1
+- **Area:** interface
+- **Context:** D4 picked Thymeleaf and htmx; the pages still needed a way to load htmx and to update after each action (mark a step done, change hours, edit the goal) without a JavaScript build.
+- **Options considered:** htmx from a CDN, a copied `htmx.min.js`, or the htmx webjar; small fragment endpoints per widget, or full pages that htmx cuts the changed part out of.
+- **Choice:** htmx 2 as a Maven webjar. A `ui` package of `@Controller`s calls the same services as the API. Every action posts, redirects back to a full page, and htmx swaps in the changed parts (`hx-select`) with view transitions; notices travel as flash attributes. Hand-written CSS, no framework.
+- **Why:** the webjar keeps htmx versioned in the pom and works offline for the demo. Full pages mean one template per page, no fragment API to keep in step, and every page works without JavaScript. Trade-off: each action renders a whole page on the server, which is fine at demo scale.
+- **Agent's role:** the agent built the pages and styles to my brief (modern, animated, fully styled) and left a marked slot for the AI coach.
+- **Commits:** _to fill in_
 - **Looking back:** _to fill in at the end_
 
 ---
