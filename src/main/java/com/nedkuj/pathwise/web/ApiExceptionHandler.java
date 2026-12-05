@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.web;
 
+import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.goal.UnknownRoleException;
 import com.nedkuj.pathwise.path.PrerequisitesNotDoneException;
 import com.nedkuj.pathwise.path.StepNotFoundException;
@@ -28,6 +29,13 @@ class ApiExceptionHandler {
     @ExceptionHandler({UnknownSkillException.class, UnknownRoleException.class, InvalidProfileException.class})
     ProblemDetail badRequest(RuntimeException e) {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", e);
+    }
+
+    @ExceptionHandler(GoalNotUnderstoodException.class)
+    ProblemDetail goalNotUnderstood(GoalNotUnderstoodException e) {
+        var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Goal not understood", e);
+        problem.setProperty("notices", e.notices());
+        return problem;
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {

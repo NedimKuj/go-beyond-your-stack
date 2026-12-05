@@ -1,12 +1,25 @@
 spring:
   application:
     name: pathwise
+  config:
+    # Reads KEY=value lines from a .env file in the working directory, if there is one (git ignores it).
+    import: optional:file:.env[.properties]
   datasource:
     # A file next to where the app runs, so profiles and paths survive restarts.
     # Case-insensitive identifiers let the lower-case names in the mapping match H2 tables.
     url: jdbc:h2:file:./data/pathwise;CASE_INSENSITIVE_IDENTIFIERS=TRUE
     username: sa
     password: ""
+  ai:
+    anthropic:
+      # Read from the environment only; see .env.example. Without a key the goal mapping falls back to keywords.
+      api-key: ${ANTHROPIC_API_KEY:}
+      # Pathwise does its own timeout and retry, so the SDK must not stack its own on top.
+      max-retries: 0
+      timeout: 20s
+      chat:
+        options:
+          model: claude-haiku-5-5
   sql:
     init:
       mode: always
@@ -31,3 +44,9 @@ pathwise:
   skill-catalog: classpath:catalog/skill-catalog.json
   role-templates: classpath:catalog/role-templates.json
   default-hours-per-week: 8
+  agent:
+    enabled: true
+    timeout: 15s
+    max-attempts: 2
+    max-output-tokens: 700
+    max-skills: 10
