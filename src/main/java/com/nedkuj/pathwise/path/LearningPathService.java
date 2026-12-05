@@ -79,13 +79,7 @@ public class LearningPathService {
         }
 
         var todo = step.get();
-        Set<Integer> pendingIds = plan.todo().stream().map(pending -> pending.skill().id()).collect(Collectors.toSet());
-        List<Prerequisite> pending = todo.prerequisites().stream()
-                .filter(prerequisite -> pendingIds.contains(prerequisite.id()))
-                .toList();
-        if (!pending.isEmpty()) {
-            throw new PrerequisitesNotDoneException(todo.skill(), pending);
-        }
+        requirePrerequisitesDone(plan, todo);
 
         plans.save(plan.replaceStep(todo, todo.markDone(clock.instant())));
         profiles.raiseSkill(profileId, skillId, todo.targetLevel());
@@ -112,6 +106,33 @@ public class LearningPathService {
     /** The steps still to do, in their current order. */
     public List<PathStep> todo(UUID profileId) {
         return planFor(profiles.get(profileId)).todo();
+    }
+
+    /**
+     * The step for {@code skillId}, if it can be marked done now: it is still to do and every
+     * prerequisite is done.
+     *
+     * @throws StepNotFoundException if the path has no such step still to do
+     * @throws PrerequisitesNotDoneException if a prerequisite is still to do
+     */
+    public PathStep stepReadyToComplete(UUID profileId, int skillId) {
+        var plan = planFor(profiles.get(profileId));
+        var step = plan.todo().stream()
+                .filter(candidate -> candidate.skill().id() == skillId)
+                .findFirst()
+                .orElseThrow(() -> new StepNotFoundException(skillId));
+        requirePrerequisitesDone(plan, step);
+        return step;
+    }
+
+    private static void requirePrerequisitesDone(LearningPlan plan, PathStep step) {
+        Set<Integer> pendingIds = plan.todo().stream().map(pending -> pending.skill().id()).collect(Collectors.toSet());
+        List<Prerequisite> pending = step.prerequisites().stream()
+                .filter(prerequisite -> pendingIds.contains(prerequisite.id()))
+                .toList();
+        if (!pending.isEmpty()) {
+            throw new PrerequisitesNotDoneException(step.skill(), pending);
+        }
     }
 
     @EventListener
