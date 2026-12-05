@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* The check-in before a step is marked done: the questions, or the graded answers. */-->
+<th:block th:fragment="check-in">
+<section th:if="${quiz}" id="check-in" class="card card--coach card--quiz reveal" style="--i: 1">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2 th:text="|Check-in: ${quiz.skill().name()}|">Check-in: Java</h2>
+        <span th:replace="~{fragments/agent :: badge(${quiz.provenance()})}"></span>
+    </header>
+    <p class="muted">Three quick questions before this step counts as done. Two right answers pass; a partly
+        right one counts half.</p>
+    <div th:replace="~{fragments/agent :: provenance(${quiz.provenance()})}"></div>
+    <form class="quiz__form" method="post"
+          th:action="@{/profiles/{id}/quizzes/{quiz}(id=${profile.id()},quiz=${quiz.quizId()})}"
+          th:hx-post="@{/profiles/{id}/quizzes/{quiz}(id=${profile.id()},quiz=${quiz.quizId()})}">
+        <ol class="quiz__questions">
+            <li th:each="question, it : ${quiz.questions()}" th:style="|--i: ${it.index}|">
+                <label th:for="|answer-${it.index}|" th:text="${question}">Why does Java have checked exceptions?</label>
+                <textarea th:id="|answer-${it.index}|" class="coach__input" name="answers" rows="2" maxlength="1000"
+                          placeholder="Two or three sentences…"></textarea>
+            </li>
+        </ol>
+        <div class="order-coach__row">
+            <label th:replace="~{fragments/agent :: drill}"></label>
+            <button th:replace="~{fragments/agent :: ask('Check my answers')}"></button>
+        </div>
+    </form>
+    <form class="quiz__skip" method="post"
+          th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${quiz.skill().id()},returnTo='PATH')}"
+          th:hx-post="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${quiz.skill().id()},returnTo='PATH')}">
+        <button class="button button--small button--ghost" type="submit">Skip the check-in and mark done</button>
+    </form>
+</section>
+
+<section th:if="${quizResult}" id="check-in" class="card card--coach card--quiz reveal" style="--i: 1"
+         th:classappend="${quizResult.passed()} ? 'is-passed' : 'is-failed'">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2 th:text="|Check-in: ${quizResult.skill().name()}|">Check-in: Java</h2>
+        <span th:replace="~{fragments/agent :: badge(${quizResult.provenance()})}"></span>
+    </header>
+    <p class="quiz__score">
+        <strong th:text="|${#numbers.formatDecimal(quizResult.score(), 1, 1)} / ${quizResult.outOf()}|">2.5 / 3</strong>
+        <span th:text="${quizResult.passed()} ? 'Passed: the step is marked done.' : 'Not quite yet: the step stays open.'">Passed</span>
+    </p>
+    <ol class="quiz__questions quiz__questions--graded">
+        <li th:each="graded, it : ${quizResult.answers()}" th:style="|--i: ${it.index}|"
+            th:classappend="|is-${#strings.toLowerCase(graded.verdict())}|">
+            <p class="quiz__question">
+                <span class="quiz__verdict" th:text="${#strings.toLowerCase(graded.verdict())}">correct</span>
+                <span th:text="${graded.question()}">Why does Java have checked exceptions?</span>
+            </p>
+            <p class="quiz__answer" th:text="${graded.answer().isBlank()} ? '(no answer)' : |“${graded.answer()}”|">“Because…”</p>
+            <p class="quiz__feedback" th:text="${graded.feedback()}">Spot on.</p>
+        </li>
+    </ol>
+    <div th:replace="~{fragments/agent :: provenance(${quizResult.provenance()})}"></div>
+    <div th:unless="${quizResult.passed()}" class="order-proposal__actions">
+        <form method="post"
+              th:action="@{/profiles/{id}/steps/{skill}/quiz(id=${profile.id()},skill=${quizResult.skill().id()})}"
+              th:hx-post="@{/profiles/{id}/steps/{skill}/quiz(id=${profile.id()},skill=${quizResult.skill().id()})}">
+            <button th:replace="~{fragments/agent :: ask('Try new questions')}"></button>
+        </form>
+        <form method="post"
+              th:action="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${quizResult.skill().id()},returnTo='PATH')}"
+              th:hx-post="@{/profiles/{id}/steps/{skill}/complete(id=${profile.id()},skill=${quizResult.skill().id()},returnTo='PATH')}">
+            <button class="button button--ghost" type="submit">Mark done anyway</button>
+        </form>
+    </div>
+</section>
+</th:block>
+</body>
+</html>
