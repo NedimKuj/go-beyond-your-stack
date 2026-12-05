@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* The coach's take on what you can skip, loaded once the gap page is on screen. */-->
+<section th:fragment="placeholder" id="skip-coach" class="card card--coach card--skip-coach is-loading reveal"
+         style="--i: 5"
+         th:hx-get="@{/profiles/{id}/gaps/skips(id=${profile.id()})}" hx-trigger="load"
+         hx-target="this" hx-select="#skip-coach" hx-select-oob="unset" hx-swap="outerHTML">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Why your head start works</h2>
+    </header>
+    <p class="muted"><span class="spinner"></span> Claude is reading what you already know…</p>
+    <div class="skeleton" aria-hidden="true"><span></span><span></span></div>
+</section>
+
+<section th:fragment="explained" id="skip-coach" class="card card--coach card--skip-coach">
+    <header class="card__header">
+        <span class="sparkle" aria-hidden="true">✦</span>
+        <h2>Why your head start works</h2>
+        <span th:replace="~{fragments/agent :: badge(${skips.provenance()})}"></span>
+    </header>
+    <ul class="skip-coach__list">
+        <li th:each="item, it : ${skips.explanations()}" class="skip-coach__item" th:style="|--i: ${it.index}|">
+            <p class="skip-coach__title">
+                <strong th:text="${item.from().name()}">Kotlin</strong>
+                <span aria-hidden="true">→</span>
+                <strong th:text="${item.skill().name()}">Java</strong>
+                <span class="muted small" th:text="${item.skipped()} ? 'skip the step' : |−${item.hoursSaved()} h|">−32 h</span>
+            </p>
+            <p th:text="${item.carriesOver()}">Classes, lambdas and collections work the same on the JVM.</p>
+            <h3 class="skip__label skip__label--focus" th:text="|What's really new in ${item.skill().name()}|">What's new</h3>
+            <ul class="skip-coach__differences">
+                <li th:each="difference : ${item.differences()}" th:text="${difference}">Checked exceptions</li>
+            </ul>
+            <p th:if="${item.watchOut()}" class="skip-coach__watch">
+                <strong>Watch out</strong> <span th:text="${item.watchOut()}">No null safety in the type system.</span>
+            </p>
+        </li>
+    </ul>
+    <div th:replace="~{fragments/agent :: provenance(${skips.provenance()})}"></div>
+    <form th:unless="${drills.isEmpty()}" class="bite-plan__drill"
+          th:hx-get="@{/profiles/{id}/gaps/skips(id=${profile.id()})}"
+          hx-target="#skip-coach" hx-select="#skip-coach" hx-select-oob="unset" hx-swap="outerHTML">
+        <label th:replace="~{fragments/agent :: drill}"></label>
+        <button th:replace="~{fragments/agent :: ask('Explain again')}"></button>
+    </form>
+</section>
+
+<div th:fragment="none" id="skip-coach" hidden></div>
+</body>
+</html>

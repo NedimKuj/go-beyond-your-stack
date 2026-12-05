@@ -35,6 +35,7 @@ Each task goes through the same guarded call (`LlmGateway`): a timeout, a token 
 | Task | Where | API | When Claude can't answer |
 |---|---|---|---|
 | Read a goal written in your own words | AI coach card | `POST /api/goals/interpret` | Keyword matching on role templates |
+| Explain each skip: why what you know carries over, and what is really different | Gap analysis | `GET /api/profiles/{id}/head-starts/explained` | Shows the curated head-start rule's own notes |
 | Write today's bite as timed steps with an outcome you can check | Today | `GET /api/profiles/{id}/today/plan` | Lays out the lesson plan's own task as reading, doing and a short note |
 | Argue about the step order: defend it or change it, never breaking a prerequisite | Learning path | `POST /api/profiles/{id}/path/order/discuss`, then `PUT .../path/order` to accept | Moves the step you named as far as prerequisites allow, and says what held it back |
 

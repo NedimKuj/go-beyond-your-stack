@@ -1,5 +1,8 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.DrillsDisabledException;
+import com.nedkuj.pathwise.agent.FailureDrill;
+import com.nedkuj.pathwise.agent.skips.SkipExplainer;
 import com.nedkuj.pathwise.gap.GapAnalyzer;
 import com.nedkuj.pathwise.gap.GapItem;
 import com.nedkuj.pathwise.goal.GoalResolver;
@@ -53,6 +56,7 @@ class JourneyController {
     private final SkillGraph graph;
     private final SkillOptions skillOptions;
     private final ResourceCatalog resources;
+    private final SkipExplainer skipExplainer;
     private final Clock clock;
 
     JourneyController(
@@ -64,6 +68,7 @@ class JourneyController {
             SkillGraph graph,
             SkillOptions skillOptions,
             ResourceCatalog resources,
+            SkipExplainer skipExplainer,
             Clock clock) {
         this.profiles = profiles;
         this.gaps = gaps;
@@ -73,6 +78,7 @@ class JourneyController {
         this.graph = graph;
         this.skillOptions = skillOptions;
         this.resources = resources;
+        this.skipExplainer = skipExplainer;
         this.clock = clock;
     }
 
@@ -108,6 +114,21 @@ class JourneyController {
         model.addAttribute("gapWeeks", Math.ceilDiv(analysis.totalHours(), profile.hoursPerWeek()));
         model.addAttribute("skillGroups", skillOptions.groups());
         return page(model, JourneyStep.GAPS);
+    }
+
+    /** The coach's explanation of the head starts, as a card the gap page loads after it is shown. */
+    @GetMapping("/gaps/skips")
+    String skips(@PathVariable UUID id, @RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
+        try {
+            var skips = skipExplainer.explain(id, drill);
+            if (skips.explanations().isEmpty()) {
+                return "fragments/skips :: none";
+            }
+            model.addAttribute("skips", skips);
+            return "fragments/skips :: explained";
+        } catch (DrillsDisabledException e) {
+            return "fragments/skips :: none";
+        }
     }
 
     @GetMapping("/path")
