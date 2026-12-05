@@ -97,6 +97,21 @@ class ResilienceMonitorTest {
     }
 
     @Test
+    void eachAnswerSaysWhichCheckRejectedTheAttemptsBeforeIt() {
+        model.answers(WordTask.INVENTED).answers(WordTask.INVENTED)
+                .answers(WordTask.INVENTED).answers(WordTask.INVENTED);
+
+        gateway.ask(new WordTask(), FailureDrill.NONE);
+
+        assertThat(monitor.report().recent()).singleElement().satisfies(answer -> {
+            assertThat(answer.source()).isEqualTo(AnswerSource.FALLBACK);
+            assertThat(answer.problems()).hasSize(4)
+                    .first().asString().isEqualTo("LLM attempt 1 of 2 failed: \"invented\" is not a real word.");
+            assertThat(answer.problems()).noneMatch(problem -> problem.equals(WordTask.FALLBACK_NOTE));
+        });
+    }
+
+    @Test
     void listsTheLatestAnswersNewestFirst() {
         model.answers(GOOD).fails(unauthorized());
         gateway.ask(new WordTask(), FailureDrill.NONE);

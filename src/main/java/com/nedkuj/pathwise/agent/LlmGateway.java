@@ -128,7 +128,7 @@ public class LlmGateway {
                 case Usable<R>(var value) -> {
                     long millis = elapsedMillis(started);
                     count(task, tier.source(), missedBecause);
-                    publish(task, tier.source(), tier.model(), missedBecause, millis, drill);
+                    publish(task, tier.source(), tier.model(), missedBecause, millis, drill, notices);
                     log.info("LLM task {} answered by {} in {} ms (drill: {})", task.name(), tier.model(), millis, drill);
                     return new LlmOutcome.Answered<>(value, tier.source(), tier.model(), missedBecause, notices, millis);
                 }
@@ -145,9 +145,9 @@ public class LlmGateway {
         }
 
         long millis = elapsedMillis(started);
-        notices.add(task.fallbackNote());
         count(task, AnswerSource.FALLBACK, missedBecause);
-        publish(task, AnswerSource.FALLBACK, null, missedBecause, millis, drill);
+        publish(task, AnswerSource.FALLBACK, null, missedBecause, millis, drill, notices);
+        notices.add(task.fallbackNote());
         log.info("LLM task {} fell back ({}, drill: {}) after {} ms", task.name(), missedBecause, drill, millis);
         return new LlmOutcome.FellBack<>(missedBecause, notices, millis);
     }
@@ -363,8 +363,9 @@ public class LlmGateway {
 
     private void publish(
             LlmTask<?, ?> task, AnswerSource source, String model, FallbackReason missedBecause, long millis,
-            FailureDrill drill) {
-        events.publishEvent(new AgentAnswer(clock.instant(), task.name(), source, model, missedBecause, millis, drill));
+            FailureDrill drill, List<String> problems) {
+        events.publishEvent(
+                new AgentAnswer(clock.instant(), task.name(), source, model, missedBecause, millis, drill, problems));
     }
 
     private void count(LlmTask<?, ?> task, AnswerSource source, FallbackReason reason) {

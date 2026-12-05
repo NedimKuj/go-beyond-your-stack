@@ -4057,7 +4057,7 @@ textarea:disabled {
 .health-feed__row {
     display: grid;
     grid-template-columns: 70px 100px 1fr auto;
-    grid-template-areas: "badge task why time" "badge task drill time";
+    grid-template-areas: "badge task why time" "badge task drill time" "problems problems problems problems";
     align-items: center;
     column-gap: 10px;
     padding: 8px 10px;
@@ -4076,6 +4076,20 @@ textarea:disabled {
 
 .health-feed__why {
     grid-area: why;
+}
+
+.health-feed__problems {
+    grid-area: problems;
+    margin: 6px 0 0;
+    padding: 8px 10px 8px 26px;
+    border-left: 3px solid var(--amber);
+    border-radius: var(--radius-small);
+    background: rgba(251, 191, 36, 0.07);
+    color: #fde68a;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
 .health-feed__row .chip--drill {
