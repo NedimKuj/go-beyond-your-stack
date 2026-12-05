@@ -29,6 +29,7 @@ import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicChatProperties;
 import org.springframework.ai.model.anthropic.autoconfigure.AnthropicConnectionProperties;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -54,6 +55,8 @@ public class LlmGateway {
     private final AgentProperties properties;
     private final ExecutorService executor;
     private final MeterRegistry meters;
+    private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final Map<Class<?>, BeanOutputConverter<?>> converters = new ConcurrentHashMap<>();
 
     LlmGateway(
@@ -63,12 +66,15 @@ public class LlmGateway {
             AgentProperties properties,
             Clock clock,
             @Qualifier("agentExecutor") ExecutorService executor,
-            MeterRegistry meters) {
+            MeterRegistry meters,
+            ApplicationEventPublisher events) {
         this.chat = chatClientBuilder.build();
         this.configured = StringUtils.hasText(connection.getApiKey());
         this.properties = properties;
         this.executor = executor;
         this.meters = meters;
+        this.clock = clock;
+        this.events = events;
         var main = new Tier(AnswerSource.LLM, chatProperties.getModel(), new LlmCircuitBreaker(clock, properties));
         this.tiers = properties.hasBackupModel()
                 ? List.of(main, new Tier(AnswerSource.BACKUP_LLM, properties.backupModel().strip(),
@@ -108,6 +114,7 @@ public class LlmGateway {
                 case Usable<R>(var value) -> {
                     long millis = elapsedMillis(started);
                     count(task, tier.source(), missedBecause);
+                    publish(task, tier.source(), tier.model(), missedBecause, millis, drill);
                     log.info("LLM task {} answered by {} in {} ms (drill: {})", task.name(), tier.model(), millis, drill);
                     return new LlmOutcome.Answered<>(value, tier.source(), tier.model(), missedBecause, notices, millis);
                 }
@@ -123,8 +130,17 @@ public class LlmGateway {
         long millis = elapsedMillis(started);
         notices.add(task.fallbackNote());
         count(task, AnswerSource.FALLBACK, missedBecause);
+        publish(task, AnswerSource.FALLBACK, null, missedBecause, millis, drill);
         log.info("LLM task {} fell back ({}, drill: {}) after {} ms", task.name(), missedBecause, drill, millis);
         return new LlmOutcome.FellBack<>(missedBecause, notices, millis);
+    }
+
+    /** Each model the gateway asks, main model first, with its circuit breaker's state. */
+    public List<ModelHealth> models() {
+        return tiers.stream()
+                .map(tier -> new ModelHealth(tier.source(), tier.model(), tier.breaker().state(),
+                        tier.breaker().consecutiveFailures(), tier.breaker().remainingOpen()))
+                .toList();
     }
 
     /** The circuit breaker of the main model or the backup; empty when no backup is set. */
@@ -295,6 +311,12 @@ public class LlmGateway {
     @SuppressWarnings("unchecked") // the map only ever holds a converter under its own type
     private <A> BeanOutputConverter<A> converterFor(Class<A> type) {
         return (BeanOutputConverter<A>) converters.computeIfAbsent(type, BeanOutputConverter::new);
+    }
+
+    private void publish(
+            LlmTask<?, ?> task, AnswerSource source, String model, FallbackReason missedBecause, long millis,
+            FailureDrill drill) {
+        events.publishEvent(new AgentAnswer(clock.instant(), task.name(), source, model, missedBecause, millis, drill));
     }
 
     private void count(LlmTask<?, ?> task, AnswerSource source, FallbackReason reason) {
