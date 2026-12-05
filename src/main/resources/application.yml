@@ -37,7 +37,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics
 
 pathwise:
   skill-graph: classpath:skills.json
@@ -50,3 +50,6 @@ pathwise:
     max-attempts: 2
     max-output-tokens: 700
     max-skills: 10
+    circuit-breaker:
+      failure-threshold: 3
+      open-for: 60s

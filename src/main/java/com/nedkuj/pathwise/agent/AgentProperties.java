@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -16,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
  * @param maxAttempts attempts per goal, so a malformed or failed answer gets one more try
  * @param maxOutputTokens token cap on each answer
  * @param maxSkills the most skills a mapped goal may hold
+ * @param circuitBreaker when to stop calling a provider that keeps failing
  */
 @Validated
 @ConfigurationProperties("pathwise.agent")
@@ -24,5 +26,15 @@ public record AgentProperties(
         @DefaultValue("15s") @NotNull Duration timeout,
         @DefaultValue("2") @Min(1) @Max(3) int maxAttempts,
         @DefaultValue("700") @Min(100) @Max(4000) int maxOutputTokens,
-        @DefaultValue("10") @Min(1) @Max(20) int maxSkills) {
+        @DefaultValue("10") @Min(1) @Max(20) int maxSkills,
+        @DefaultValue @Valid @NotNull CircuitBreaker circuitBreaker) {
+
+    /**
+     * @param failureThreshold goals in a row that may fail to reach the LLM before we stop calling it
+     * @param openFor how long to skip the LLM once tripped, before one trial call is let through
+     */
+    public record CircuitBreaker(
+            @DefaultValue("3") @Min(1) int failureThreshold,
+            @DefaultValue("60s") @NotNull Duration openFor) {
+    }
 }

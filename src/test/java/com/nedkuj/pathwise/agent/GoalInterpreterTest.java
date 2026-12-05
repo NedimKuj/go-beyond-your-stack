@@ -14,6 +14,7 @@ import com.anthropic.errors.OverloadedException;
 import com.anthropic.errors.UnauthorizedException;
 import com.nedkuj.pathwise.goal.Requirement;
 import com.nedkuj.pathwise.skill.Level;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -37,6 +38,9 @@ class GoalInterpreterTest {
 
     private final StubChatModel model = new StubChatModel();
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+    private final MutableClock clock = new MutableClock();
+    private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
+    private LlmCircuitBreaker breaker;
 
     @AfterEach
     void closeExecutor() {
@@ -55,6 +59,7 @@ class GoalInterpreterTest {
         assertThat(result.goal().description()).isEqualTo(GOAL);
         assertThat(result.goal().requirements()).containsExactly(
                 new Requirement(JAVA, Level.ADVANCED), new Requirement(SPRING_BOOT, Level.INTERMEDIATE));
+        assertThat(result.fallbackReason()).isNull();
         assertThat(result.notices()).isEmpty();
     }
 
@@ -170,6 +175,7 @@ class GoalInterpreterTest {
 
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2));
         assertThat(result.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(result.fallbackReason()).isEqualTo(FallbackReason.TIMEOUT);
         assertThat(result.notices()).first().asString().contains("no answer within");
         assertThat(model.prompts()).hasSize(1);
     }
@@ -227,12 +233,80 @@ class GoalInterpreterTest {
         assertThat(result.summary()).hasSize(240).endsWith("…");
     }
 
+    @Test
+    void opensTheCircuitAfterThreeFailedGoalsAndSkipsTheLlm() {
+        model.fails(unauthorized()).fails(unauthorized()).fails(unauthorized());
+        var interpreter = interpreter();
+        for (int i = 0; i < 3; i++) {
+            interpreter.interpret(GOAL);
+        }
+
+        var skipped = interpreter.interpret(GOAL);
+
+        assertThat(model.prompts()).hasSize(3);
+        assertThat(skipped.source()).isEqualTo(InterpretationSource.FALLBACK);
+        assertThat(skipped.fallbackReason()).isEqualTo(FallbackReason.CIRCUIT_OPEN);
+        assertThat(skipped.notices()).singleElement().asString()
+                .startsWith("Claude is paused for 60 more seconds after 3 failed goals in a row");
+        assertThat(meters.get("pathwise.agent.circuit.open").gauge().value()).isEqualTo(1);
+    }
+
+    @Test
+    void triesTheLlmAgainOnceThePauseIsOver() {
+        model.fails(unauthorized()).fails(unauthorized()).fails(unauthorized()).answers(GOOD_ANSWER);
+        var interpreter = interpreter();
+        for (int i = 0; i < 3; i++) {
+            interpreter.interpret(GOAL);
+        }
+        clock.advance(Duration.ofSeconds(60));
+
+        var result = interpreter.interpret(GOAL);
+
+        assertThat(result.source()).isEqualTo(InterpretationSource.LLM);
+        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.CLOSED);
+        assertThat(meters.get("pathwise.agent.circuit.open").gauge().value()).isZero();
+    }
+
+    @Test
+    void doesNotTripTheCircuitOnAnswersThatAreMerelyInvalid() {
+        for (int i = 0; i < 4; i++) {
+            model.answers("not json").answers("still not json");
+        }
+        var interpreter = interpreter();
+
+        for (int i = 0; i < 4; i++) {
+            assertThat(interpreter.interpret(GOAL).fallbackReason()).isEqualTo(FallbackReason.INVALID_ANSWER);
+        }
+
+        assertThat(breaker.state()).isEqualTo(LlmCircuitBreaker.State.CLOSED);
+        assertThat(model.prompts()).hasSize(8);
+    }
+
+    @Test
+    void countsEveryInterpretationBySourceAndReason() {
+        model.answers(GOOD_ANSWER).fails(unauthorized());
+        var interpreter = interpreter();
+
+        interpreter.interpret(GOAL);
+        interpreter.interpret(GOAL);
+
+        assertThat(meters.get("pathwise.agent.interpretations").tag("source", "llm").counter().count())
+                .isEqualTo(1);
+        assertThat(meters.get("pathwise.agent.interpretations").tag("reason", "rejected").counter().count())
+                .isEqualTo(1);
+        assertThat(meters.get("pathwise.agent.llm.attempts").tag("outcome", "success").timer().count())
+                .isEqualTo(1);
+        assertThat(meters.get("pathwise.agent.llm.attempts").tag("outcome", "rejected").timer().count())
+                .isEqualTo(1);
+    }
+
     private GoalInterpreter interpreter() {
         return interpreter(true, "test-key");
     }
 
     private GoalInterpreter interpreter(boolean enabled, String apiKey) {
-        var properties = new AgentProperties(enabled, Duration.ofMillis(500), 2, 300, 10);
+        var properties = AgentPropertiesFixture.properties(enabled);
+        breaker = new LlmCircuitBreaker(clock, properties);
         var connection = new AnthropicConnectionProperties();
         connection.setApiKey(apiKey);
         var mapper = new LlmGoalMapper(ChatClient.builder(model), connection, GRAPH, properties);
@@ -240,8 +314,10 @@ class GoalInterpreterTest {
                 mapper,
                 new GoalDraftValidator(GRAPH, properties),
                 new KeywordGoalMatcher(GRAPH, ROLES),
+                breaker,
                 properties,
-                executor);
+                executor,
+                meters);
     }
 
     private static UnauthorizedException unauthorized() {

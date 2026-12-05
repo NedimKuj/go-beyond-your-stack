@@ -1,9 +1,13 @@
 package com.nedkuj.pathwise.agent;
 
 import com.nedkuj.pathwise.goal.ProjectGoal;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.Gauge;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.Locale;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -16,8 +20,9 @@ import org.springframework.stereotype.Service;
 /**
  * Turns a free-text goal ("backend dev at a fintech, coming from Kotlin") into skills from the graph.
  * The LLM gets the first go, with a timeout, a token cap and its answer checked against the graph.
- * A rejected answer gets one more try with the reason attached. When the LLM is off, too slow or
- * keeps failing, keyword matching on the role templates answers instead, and the response says so.
+ * A rejected answer gets one more try with the reason attached. When the LLM is off, too slow, keeps
+ * failing or has been tripped by the circuit breaker, keyword matching on the role templates answers
+ * instead, and the response says so and why.
  */
 @Service
 public class GoalInterpreter {
@@ -28,20 +33,30 @@ public class GoalInterpreter {
     private final LlmGoalMapper llm;
     private final GoalDraftValidator validator;
     private final KeywordGoalMatcher fallback;
+    private final LlmCircuitBreaker breaker;
     private final AgentProperties properties;
     private final ExecutorService executor;
+    private final MeterRegistry meters;
 
     GoalInterpreter(
             LlmGoalMapper llm,
             GoalDraftValidator validator,
             KeywordGoalMatcher fallback,
+            LlmCircuitBreaker breaker,
             AgentProperties properties,
-            @Qualifier("agentExecutor") ExecutorService executor) {
+            @Qualifier("agentExecutor") ExecutorService executor,
+            MeterRegistry meters) {
         this.llm = llm;
         this.validator = validator;
         this.fallback = fallback;
+        this.breaker = breaker;
         this.properties = properties;
         this.executor = executor;
+        this.meters = meters;
+        Gauge.builder("pathwise.agent.circuit.open", breaker,
+                        circuit -> circuit.state() == LlmCircuitBreaker.State.CLOSED ? 0 : 1)
+                .description("1 while the LLM circuit breaker skips calls, else 0")
+                .register(meters);
     }
 
     /** @throws GoalNotUnderstoodException if neither the LLM nor the fallback finds a known skill */
@@ -50,58 +65,93 @@ public class GoalInterpreter {
         long started = System.nanoTime();
         var notices = new ArrayList<String>();
 
-        var fromLlm = askLlmIfAvailable(goalText, notices);
-        if (fromLlm.isPresent()) {
-            return result(goalText, InterpretationSource.LLM, fromLlm.get(), notices, started);
-        }
-
-        var fromKeywords = fallback.match(goalText);
-        if (fromKeywords.isEmpty()) {
-            log.info("Goal not understood by LLM or keywords: {}", notices);
-            throw new GoalNotUnderstoodException(goalText, notices);
-        }
-        return result(goalText, InterpretationSource.FALLBACK, fromKeywords.get(), notices, started);
+        return switch (askLlmIfAvailable(goalText, notices)) {
+            case Answered(var selection) -> result(goalText, null, selection, notices, started);
+            case Skipped(var reason) -> {
+                var fromKeywords = fallback.match(goalText);
+                if (fromKeywords.isEmpty()) {
+                    count(InterpretationSource.FALLBACK, reason, "not_understood");
+                    log.info("Goal not understood by LLM or keywords ({}): {}", reason, notices);
+                    throw new GoalNotUnderstoodException(goalText, notices);
+                }
+                yield result(goalText, reason, fromKeywords.get(), notices, started);
+            }
+        };
     }
 
-    private Optional<SkillSelection> askLlmIfAvailable(String text, List<String> notices) {
+    private LlmOutcome askLlmIfAvailable(String text, List<String> notices) {
         if (!properties.enabled()) {
             notices.add("The LLM is switched off, so your goal was matched by keywords.");
-            return Optional.empty();
+            return new Skipped(FallbackReason.SWITCHED_OFF);
         }
         if (!llm.isConfigured()) {
             notices.add("No ANTHROPIC_API_KEY is set, so your goal was matched by keywords.");
-            return Optional.empty();
+            return new Skipped(FallbackReason.NO_API_KEY);
         }
-        var selection = askLlm(text, notices);
-        if (selection.isEmpty()) {
+        if (!breaker.tryAcquire()) {
+            notices.add("Claude is paused for %d more seconds after %d failed goals in a row, so your goal was matched by keywords."
+                    .formatted(Math.max(1, breaker.remainingOpen().toSeconds()), breaker.consecutiveFailures()));
+            return new Skipped(FallbackReason.CIRCUIT_OPEN);
+        }
+
+        var outcome = askLlm(text, notices);
+        switch (outcome) {
+            case Answered answered -> breaker.recordSuccess();
+            // The model answered, just badly: it is up, so the breaker should not trip on it.
+            case Skipped(var reason) when reason == FallbackReason.INVALID_ANSWER -> breaker.recordSuccess();
+            case Skipped skipped -> {
+                breaker.recordFailure();
+                if (breaker.state() == LlmCircuitBreaker.State.OPEN) {
+                    log.warn("LLM circuit breaker opened after {} failed goals; skipping the LLM for {}",
+                            breaker.consecutiveFailures(), properties.circuitBreaker().openFor());
+                }
+            }
+        }
+        if (outcome instanceof Skipped) {
             notices.add("Matched your goal by keywords instead.");
         }
-        return selection;
+        return outcome;
     }
 
-    private Optional<SkillSelection> askLlm(String text, List<String> notices) {
+    private LlmOutcome askLlm(String text, List<String> notices) {
         var feedback = "";
+        var lastFailure = Failure.PROVIDER_ERROR;
         for (int attempt = 1; attempt <= properties.maxAttempts(); attempt++) {
             switch (attempt(text, feedback)) {
                 case Mapped(var selection) -> {
-                    return Optional.of(selection);
+                    return new Answered(selection);
                 }
                 case Failed(var failure, var detail) -> {
                     log.warn("LLM attempt {} of {} failed ({}): {}",
                             attempt, properties.maxAttempts(), failure, detail);
                     notices.add("LLM attempt %d of %d failed: %s."
                             .formatted(attempt, properties.maxAttempts(), detail));
+                    lastFailure = failure;
                     if (!failure.worthRetrying()) {
-                        return Optional.empty();
+                        return new Skipped(failure.reason());
                     }
                     feedback = failure == Failure.INVALID_OUTPUT ? detail : "";
                 }
             }
         }
-        return Optional.empty();
+        return new Skipped(lastFailure.reason());
     }
 
     private Attempt attempt(String text, String feedback) {
+        var timer = Timer.start(meters);
+        var result = timedAttempt(text, feedback);
+        var outcome = switch (result) {
+            case Mapped mapped -> "success";
+            case Failed(var failure, var detail) -> failure.name().toLowerCase(Locale.ROOT);
+        };
+        timer.stop(Timer.builder("pathwise.agent.llm.attempts")
+                .description("LLM calls made to map a goal, by outcome")
+                .tag("outcome", outcome)
+                .register(meters));
+        return result;
+    }
+
+    private Attempt timedAttempt(String text, String feedback) {
         var future = executor.submit(() -> validator.validate(llm.map(text, feedback)));
         try {
             return new Mapped(future.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS));
@@ -124,14 +174,31 @@ public class GoalInterpreter {
     }
 
     private GoalInterpretation result(
-            String text, InterpretationSource source, SkillSelection selection, List<String> notices, long started) {
+            String text,
+            FallbackReason reason,
+            SkillSelection selection,
+            List<String> notices,
+            long started) {
+        var source = reason == null ? InterpretationSource.LLM : InterpretationSource.FALLBACK;
         var allNotices = new ArrayList<>(notices);
         allNotices.addAll(selection.notices());
         var goal = new ProjectGoal(text, selection.skills().stream().map(SuggestedSkill::requirement).toList());
         long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
-        log.info("Goal mapped to {} skills by {} in {} ms", selection.skills().size(), source, millis);
+        count(source, reason, "mapped");
+        log.info("Goal mapped to {} skills by {} (fallback reason: {}) in {} ms",
+                selection.skills().size(), source, reason, millis);
         return new GoalInterpretation(
-                text, source, selection.summary(), selection.skills(), goal, allNotices, millis);
+                text, source, reason, selection.summary(), selection.skills(), goal, allNotices, millis);
+    }
+
+    private void count(InterpretationSource source, FallbackReason reason, String result) {
+        Counter.builder("pathwise.agent.interpretations")
+                .description("Free-text goals interpreted, by who answered and why the fallback did")
+                .tag("source", source.name().toLowerCase(Locale.ROOT))
+                .tag("reason", reason == null ? "none" : reason.name().toLowerCase(Locale.ROOT))
+                .tag("result", result)
+                .register(meters)
+                .increment();
     }
 
     /** A short, key-free description of a provider error, fit to show to the person. */
@@ -144,22 +211,29 @@ public class GoalInterpreter {
     }
 
     private enum Failure {
-        TIMEOUT(false),
-        PROVIDER_ERROR(true),
-        REJECTED(false),
-        INVALID_OUTPUT(true);
+        TIMEOUT(false, FallbackReason.TIMEOUT),
+        PROVIDER_ERROR(true, FallbackReason.PROVIDER_ERROR),
+        REJECTED(false, FallbackReason.REJECTED),
+        INVALID_OUTPUT(true, FallbackReason.INVALID_ANSWER);
 
         private final boolean worthRetrying;
+        private final FallbackReason reason;
 
-        Failure(boolean worthRetrying) {
+        Failure(boolean worthRetrying, FallbackReason reason) {
             this.worthRetrying = worthRetrying;
+            this.reason = reason;
         }
 
         boolean worthRetrying() {
             return worthRetrying;
         }
+
+        FallbackReason reason() {
+            return reason;
+        }
     }
 
+    /** The result of one call to the LLM. */
     private sealed interface Attempt permits Mapped, Failed {
     }
 
@@ -167,5 +241,15 @@ public class GoalInterpreter {
     }
 
     private record Failed(Failure failure, String detail) implements Attempt {
+    }
+
+    /** Whether the LLM answered a goal, after any retries, or why it did not. */
+    private sealed interface LlmOutcome permits Answered, Skipped {
+    }
+
+    private record Answered(SkillSelection selection) implements LlmOutcome {
+    }
+
+    private record Skipped(FallbackReason reason) implements LlmOutcome {
     }
 }
