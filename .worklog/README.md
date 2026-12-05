@@ -8,7 +8,7 @@ Each decision gets an ID (`D1`, `D2`, ...), is logged in the same commit as the 
 |---|---|
 | Stack you built in | Java 21, Spring Boot 4.2, Maven |
 | Interface (API, CLI, UI, other) | REST API, plus a Thymeleaf and htmx web UI |
-| Coding agent(s) and model(s) | |
+| Coding agent(s) and model(s) | Claude Code (Claude Opus 5.5), in cloud sessions coordinated as a Claude project |
 | LLM used in the agent feature | Claude Haiku 5.5 (Anthropic), through Spring AI 2.1 |
 | Extensions built, if any | What you can skip; where to learn each skill; minutes a day before standup |
 
