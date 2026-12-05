@@ -3073,6 +3073,105 @@ textarea:disabled {
     }
 }
 
+/* ---------- Confirm dialog (static/js/pathwise.js) ---------- */
+
+.confirm {
+    width: min(420px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: rgba(16, 16, 32, 0.92);
+    color: var(--text);
+    box-shadow: 0 40px 100px -30px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(167, 139, 250, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(22px);
+}
+
+.confirm[open] {
+    animation: confirm-in 0.45s var(--ease-spring) both;
+}
+
+.confirm::backdrop {
+    background: rgba(4, 4, 12, 0.6);
+    backdrop-filter: blur(6px);
+    animation: backdrop-in 0.3s var(--ease-out) both;
+}
+
+.confirm.is-closing {
+    animation: confirm-out 0.2s var(--ease-out) forwards;
+}
+
+.confirm__body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    padding: 24px 24px 18px;
+}
+
+.confirm__icon {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(248, 113, 113, 0.14);
+    color: var(--red);
+    font-size: 1.25rem;
+    font-weight: 800;
+    box-shadow: 0 0 0 6px rgba(248, 113, 113, 0.06);
+}
+
+.confirm__title {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.35;
+}
+
+.confirm__detail {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.confirm__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 24px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.button--danger {
+    border-color: rgba(248, 113, 113, 0.55);
+    background: linear-gradient(90deg, rgba(248, 113, 113, 0.28), rgba(244, 114, 182, 0.24));
+}
+
+.button--danger:hover {
+    border-color: var(--red);
+    box-shadow: 0 12px 30px -12px rgba(248, 113, 113, 0.9);
+}
+
+@keyframes confirm-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.96);
+    }
+}
+
+@keyframes backdrop-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes confirm-out {
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+}
+
 /* ---------- Entrance animations ---------- */
 
 .reveal {
