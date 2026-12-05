@@ -11,6 +11,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.gap.EffortEstimator;
 import com.nedkuj.pathwise.gap.GapAnalyzer;
+import com.nedkuj.pathwise.gap.HeadStartRules;
 import com.nedkuj.pathwise.goal.RoleGoal;
 import com.nedkuj.pathwise.goal.StackGoal;
 import com.nedkuj.pathwise.skill.Level;
@@ -19,7 +20,7 @@ import org.junit.jupiter.api.Test;
 
 class LearningPathPlannerTest {
 
-    private final GapAnalyzer analyzer = new GapAnalyzer(GRAPH, GOALS, new EffortEstimator());
+    private final GapAnalyzer analyzer = new GapAnalyzer(GRAPH, GOALS, new EffortEstimator(), HeadStartRules.none(GRAPH));
     private final LearningPathPlanner planner = new LearningPathPlanner();
 
     @Test

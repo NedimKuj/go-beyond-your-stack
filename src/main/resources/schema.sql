@@ -34,8 +34,12 @@ CREATE TABLE IF NOT EXISTS path_step (
     estimated_hours INT          NOT NULL,
     status          VARCHAR(10)  NOT NULL,
     completed_at    TIMESTAMP WITH TIME ZONE,
+    head_start      CHARACTER VARYING,
     PRIMARY KEY (plan_id, position)
 );
+
+-- Added after the first release: databases created before then get the column here.
+ALTER TABLE path_step ADD COLUMN IF NOT EXISTS head_start CHARACTER VARYING;
 
 CREATE TABLE IF NOT EXISTS path_step_prerequisite (
     plan_id               UUID         NOT NULL,

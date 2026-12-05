@@ -1,0 +1,260 @@
+[
+  {
+    "from": 124, "minLevel": "INTERMEDIATE", "to": 56, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "Kotlin runs on the JVM and uses Java's standard library, build tools and type system, so the basics are already yours. What is left is Java's own syntax and habits.",
+    "skip": ["The JVM, bytecode and garbage collection", "Collections, generics and the standard library", "Maven or Gradle builds and dependencies", "Classes, interfaces and inheritance"],
+    "focus": ["Records instead of data classes", "Null handling without ?. and !!, Optional as a return type", "Checked exceptions", "Sealed interfaces with pattern-matching switch", "Streams instead of collection extension functions"]
+  },
+  {
+    "from": 56, "minLevel": "INTERMEDIATE", "to": 124, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "Kotlin sits on the same JVM and calls the same libraries you use from Java. You learn a more concise syntax, not a new platform.",
+    "skip": ["The JVM, bytecode and garbage collection", "The Java standard library and collections", "Maven or Gradle builds and dependencies"],
+    "focus": ["Null safety with ?, ?. and ?:", "Data classes, sealed classes and when", "Extension functions and scope functions", "Coroutines instead of threads and futures"]
+  },
+  {
+    "from": 56, "minLevel": "INTERMEDIATE", "to": 91, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "C# and Java are close cousins: classes, interfaces, generics, exceptions and garbage collection work almost the same way.",
+    "skip": ["Object-oriented design with classes and interfaces", "Generics and collections", "Exceptions and garbage collection"],
+    "focus": ["Properties instead of getters and setters", "LINQ instead of streams", "async and await", "Structs and value types", "Nullable reference types"]
+  },
+  {
+    "from": 91, "minLevel": "INTERMEDIATE", "to": 56, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "Java and C# share the same object model, generics and garbage-collected runtime, so the concepts carry over and the syntax is familiar.",
+    "skip": ["Object-oriented design with classes and interfaces", "Generics and collections", "Exceptions and garbage collection"],
+    "focus": ["Streams instead of LINQ", "Checked exceptions", "Records and sealed interfaces", "Maven or Gradle instead of NuGet and MSBuild"]
+  },
+  {
+    "from": 124, "minLevel": "INTERMEDIATE", "to": 91, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "C# has much of what you like in Kotlin: properties, null-aware types, extension methods, lambdas and async code.",
+    "skip": ["Classes, interfaces and generics", "Lambdas and higher-order functions", "Null-aware types"],
+    "focus": ["The .NET runtime and NuGet", "LINQ", "async and await instead of coroutines", "Structs and value types"]
+  },
+  {
+    "from": 124, "minLevel": "INTERMEDIATE", "to": 186, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "Dart is a sound null-safe, object-oriented language with async and await, much like Kotlin with coroutines.",
+    "skip": ["Null safety", "Classes, mixins and generics", "Async code with futures"],
+    "focus": ["Dart's Future and Stream types", "Isolates", "Pub packages"]
+  },
+  {
+    "from": 56, "minLevel": "INTERMEDIATE", "to": 26, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Static types, interfaces and generics work the way you expect from Java, so TypeScript's type system feels familiar.",
+    "skip": ["What static types, interfaces and generics are for"],
+    "focus": ["Structural typing instead of nominal typing", "Union and literal types", "Type narrowing", "Running on JavaScript"]
+  },
+  {
+    "from": 124, "minLevel": "INTERMEDIATE", "to": 26, "startsAt": "NONE", "savesPercent": 30,
+    "why": "Kotlin's null safety, type inference, lambdas and generics all have close TypeScript counterparts.",
+    "skip": ["Type inference and generics", "Nullable types and narrowing"],
+    "focus": ["Structural typing", "Union and literal types", "JavaScript's runtime and event loop"]
+  },
+  {
+    "from": 91, "minLevel": "INTERMEDIATE", "to": 26, "startsAt": "NONE", "savesPercent": 30,
+    "why": "TypeScript was designed by the creator of C#, and generics, interfaces, async and await all look familiar.",
+    "skip": ["Generics and interfaces", "async and await"],
+    "focus": ["Structural typing", "Union and literal types", "JavaScript's runtime and event loop"]
+  },
+  {
+    "from": 80, "minLevel": "INTERMEDIATE", "to": 156, "startsAt": "NONE", "savesPercent": 35,
+    "why": "ASP.NET Core and Spring Boot solve the same problems the same way: dependency injection, middleware, typed configuration and an ORM.",
+    "skip": ["Dependency injection and service lifetimes", "Controllers, routing and model binding", "Layered configuration per environment"],
+    "focus": ["Minimal APIs", "Entity Framework Core instead of JPA", "Middleware instead of servlet filters"]
+  },
+  {
+    "from": 156, "minLevel": "INTERMEDIATE", "to": 80, "startsAt": "NONE", "savesPercent": 35,
+    "why": "Spring Boot and ASP.NET Core share the same ideas: dependency injection, filters, typed configuration and an ORM.",
+    "skip": ["Dependency injection and service lifetimes", "Controllers, routing and model binding", "Layered configuration per environment"],
+    "focus": ["Auto-configuration and starters", "Spring Data instead of Entity Framework", "Annotations instead of attributes"]
+  },
+  {
+    "from": 80, "minLevel": "INTERMEDIATE", "to": 163, "startsAt": "NONE", "savesPercent": 30,
+    "why": "Nest.js was modelled on frameworks like Spring: modules, dependency injection and decorators instead of annotations.",
+    "skip": ["Dependency injection and providers", "Controllers and layered services"],
+    "focus": ["Decorators in TypeScript", "Modules", "Node's async model"]
+  },
+  {
+    "from": 49, "minLevel": "INTERMEDIATE", "to": 163, "startsAt": "NONE", "savesPercent": 30,
+    "why": "Nest.js runs on Express by default, so routing, middleware and request handling are the parts you already know.",
+    "skip": ["Routing and middleware", "Request and response handling"],
+    "focus": ["Modules and dependency injection", "Decorators", "Pipes and guards"]
+  },
+  {
+    "from": 5, "minLevel": "INTERMEDIATE", "to": 14, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "PostgreSQL speaks the same standard SQL as MySQL. Tables, joins, indexes and transactions carry over.",
+    "skip": ["Tables, joins and indexes", "Transactions", "Basic administration and backups"],
+    "focus": ["JSONB and arrays", "Sequences and identity columns", "MVCC and VACUUM"]
+  },
+  {
+    "from": 68, "minLevel": "INTERMEDIATE", "to": 14, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "PostgreSQL and SQL Server share standard SQL, so queries, joins, indexes and transactions carry over.",
+    "skip": ["Tables, joins and indexes", "Transactions and isolation levels"],
+    "focus": ["PL/pgSQL instead of T-SQL", "JSONB and arrays", "MVCC and VACUUM"]
+  },
+  {
+    "from": 93, "minLevel": "INTERMEDIATE", "to": 14, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "PostgreSQL is often picked to replace Oracle, and PL/pgSQL is close to PL/SQL.",
+    "skip": ["Tables, joins and indexes", "Stored procedures", "Transactions and MVCC"],
+    "focus": ["PL/pgSQL differences", "Sequences and identity columns", "Extensions"]
+  },
+  {
+    "from": 14, "minLevel": "INTERMEDIATE", "to": 5, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "MySQL uses the same standard SQL as PostgreSQL. Most of what is left are its engines and dialect quirks.",
+    "skip": ["Tables, joins and indexes", "Transactions"],
+    "focus": ["InnoDB", "MySQL's SQL dialect", "Replication"]
+  },
+  {
+    "from": 14, "minLevel": "INTERMEDIATE", "to": 68, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "SQL Server shares standard SQL with PostgreSQL, so queries, joins, indexes and transactions carry over.",
+    "skip": ["Tables, joins and indexes", "Transactions and isolation levels"],
+    "focus": ["T-SQL", "SQL Server Management Studio", "Its locking model"]
+  },
+  {
+    "from": 9, "minLevel": "INTERMEDIATE", "to": 41, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "React Native is React: the same components, props, state and hooks, rendered to native views instead of the DOM.",
+    "skip": ["Components, props and state", "Hooks", "JSX"],
+    "focus": ["Native components instead of HTML", "Styling without CSS files", "Navigation and device APIs"]
+  },
+  {
+    "from": 9, "minLevel": "INTERMEDIATE", "to": 10, "startsAt": "NONE", "savesPercent": 30,
+    "why": "Vue and React share the idea of reactive components with props and state, so you learn Vue's syntax for the same ideas.",
+    "skip": ["Component thinking", "Props, state and events"],
+    "focus": ["Single-file components and templates", "The Composition API", "Vue's reactivity system"]
+  },
+  {
+    "from": 10, "minLevel": "INTERMEDIATE", "to": 9, "startsAt": "NONE", "savesPercent": 30,
+    "why": "React and Vue share the idea of reactive components with props and state, so you learn React's take on the same ideas.",
+    "skip": ["Component thinking", "Props, state and events"],
+    "focus": ["JSX", "Hooks and effects", "One-way data flow"]
+  },
+  {
+    "from": 181, "minLevel": "INTERMEDIATE", "to": 9, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Angular and React both build interfaces from components with inputs and state, and you already use TypeScript.",
+    "skip": ["Component thinking", "Inputs, outputs and state"],
+    "focus": ["JSX", "Hooks", "Picking libraries for routing and data"]
+  },
+  {
+    "from": 9, "minLevel": "INTERMEDIATE", "to": 181, "startsAt": "NONE", "savesPercent": 20,
+    "why": "Angular builds interfaces from components with inputs and state, like React, inside a fuller framework.",
+    "skip": ["Component thinking", "Inputs, outputs and state"],
+    "focus": ["Templates and directives", "Dependency injection", "RxJS and signals"]
+  },
+  {
+    "from": 150, "minLevel": "INTERMEDIATE", "to": 521, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "Locators, page objects and waiting for the page are the same ideas in Playwright as in Selenium, with less boilerplate.",
+    "skip": ["Locators and selectors", "The page object pattern", "Running tests in CI"],
+    "focus": ["Auto-waiting", "Browser contexts and fixtures", "The trace viewer"]
+  },
+  {
+    "from": 378, "minLevel": "INTERMEDIATE", "to": 521, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "Playwright and Cypress both drive a real browser with auto-waiting and readable selectors, so most habits carry over.",
+    "skip": ["Writing end-to-end tests", "Selectors and assertions", "Running tests in CI"],
+    "focus": ["async and await everywhere", "Multiple browsers and tabs", "Fixtures"]
+  },
+  {
+    "from": 72, "minLevel": "INTERMEDIATE", "to": 1183, "startsAt": "NONE", "savesPercent": 35,
+    "why": "Pipelines, stages, agents and secrets are the same ideas in GitHub Actions as in Jenkins, written in YAML.",
+    "skip": ["CI/CD pipeline design", "Build agents and runners", "Secrets and credentials"],
+    "focus": ["Workflow YAML", "Marketplace actions", "Matrix builds"]
+  },
+  {
+    "from": 1285, "minLevel": "INTERMEDIATE", "to": 1183, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "GitLab CI and GitHub Actions are both YAML pipelines next to the code, with runners, jobs and secrets.",
+    "skip": ["YAML pipelines", "Runners and jobs", "Secrets and variables"],
+    "focus": ["Marketplace actions", "Workflow triggers", "Reusable workflows"]
+  },
+  {
+    "from": 1491, "minLevel": "INTERMEDIATE", "to": 1183, "startsAt": "BEGINNER", "savesPercent": 40,
+    "why": "Azure Pipelines and GitHub Actions are both YAML pipelines with jobs, steps, agents and secrets.",
+    "skip": ["YAML pipelines", "Agents and runners", "Secrets and variables"],
+    "focus": ["Marketplace actions", "Workflow triggers", "Reusable workflows"]
+  },
+  {
+    "from": 17, "minLevel": "INTERMEDIATE", "to": 103, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "Every cloud has compute, storage, networking and identity. You mostly learn Azure's names for what you know from AWS.",
+    "skip": ["Cloud building blocks: compute, storage, networking", "Identity and access policies", "Regions and availability"],
+    "focus": ["Resource groups and subscriptions", "Entra ID", "Azure's service names"]
+  },
+  {
+    "from": 17, "minLevel": "INTERMEDIATE", "to": 133, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "Every cloud has compute, storage, networking and identity. You mostly learn Google Cloud's names for what you know from AWS.",
+    "skip": ["Cloud building blocks: compute, storage, networking", "Identity and access policies", "Regions and availability"],
+    "focus": ["Projects and organisations", "Google Cloud IAM", "Google Cloud's service names"]
+  },
+  {
+    "from": 103, "minLevel": "INTERMEDIATE", "to": 17, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "Every cloud has compute, storage, networking and identity. You mostly learn AWS's names for what you know from Azure.",
+    "skip": ["Cloud building blocks: compute, storage, networking", "Identity and access policies", "Regions and availability"],
+    "focus": ["Accounts and organisations", "AWS IAM", "AWS's service names"]
+  },
+  {
+    "from": 133, "minLevel": "INTERMEDIATE", "to": 17, "startsAt": "BEGINNER", "savesPercent": 30,
+    "why": "Every cloud has compute, storage, networking and identity. You mostly learn AWS's names for what you know from Google Cloud.",
+    "skip": ["Cloud building blocks: compute, storage, networking", "Identity and access policies", "Regions and availability"],
+    "focus": ["Accounts and organisations", "AWS IAM", "AWS's service names"]
+  },
+  {
+    "from": 58, "minLevel": "INTERMEDIATE", "to": 430, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "FastAPI keeps Flask's small, decorator-based style of routing, and adds type hints and async on top.",
+    "skip": ["Decorator-based routing", "Request handling and responses"],
+    "focus": ["Pydantic models", "async endpoints", "Dependency injection with Depends"]
+  },
+  {
+    "from": 57, "minLevel": "INTERMEDIATE", "to": 430, "startsAt": "NONE", "savesPercent": 25,
+    "why": "You already build Python web APIs with Django, so routing, requests and validation are familiar ideas.",
+    "skip": ["Python web basics", "Routing and request handling"],
+    "focus": ["Pydantic models", "async endpoints", "Picking your own ORM"]
+  },
+  {
+    "from": 4, "minLevel": "INTERMEDIATE", "to": 57, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Django and Laravel are both batteries-included MVC frameworks with an ORM, migrations, templates and auth.",
+    "skip": ["MVC and routing", "ORM and migrations", "Authentication and sessions"],
+    "focus": ["Django's apps and admin", "The Django ORM's query style", "Python itself"]
+  },
+  {
+    "from": 57, "minLevel": "INTERMEDIATE", "to": 4, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Laravel and Django are both batteries-included MVC frameworks with an ORM, migrations, templates and auth.",
+    "skip": ["MVC and routing", "ORM and migrations", "Authentication and sessions"],
+    "focus": ["Eloquent", "Blade templates", "PHP itself"]
+  },
+  {
+    "from": 24, "minLevel": "INTERMEDIATE", "to": 129, "startsAt": "NONE", "savesPercent": 25,
+    "why": "You already style pages with a CSS framework and responsive breakpoints; Tailwind swaps components for utility classes.",
+    "skip": ["Responsive breakpoints", "Spacing and grid systems"],
+    "focus": ["Utility-first classes", "The config and theme", "Extracting components"]
+  },
+  {
+    "from": 454, "minLevel": "INTERMEDIATE", "to": 130, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "Power BI and Tableau share the same craft: data models, measures and dashboards that answer a question.",
+    "skip": ["Dashboard design", "Joining and shaping data", "Choosing the right chart"],
+    "focus": ["DAX", "Power Query", "Publishing to the Power BI service"]
+  },
+  {
+    "from": 130, "minLevel": "INTERMEDIATE", "to": 454, "startsAt": "BEGINNER", "savesPercent": 35,
+    "why": "Tableau and Power BI share the same craft: data models, measures and dashboards that answer a question.",
+    "skip": ["Dashboard design", "Joining and shaping data", "Choosing the right chart"],
+    "focus": ["Calculated fields and LOD expressions", "Tableau's shelves and marks", "Publishing to Tableau Server or Cloud"]
+  },
+  {
+    "from": 110, "minLevel": "INTERMEDIATE", "to": 42, "startsAt": "NONE", "savesPercent": 25,
+    "why": "You already know how mobile apps live: screens, navigation, lifecycle, permissions and store releases.",
+    "skip": ["The mobile app lifecycle", "Navigation between screens", "Releasing to the stores"],
+    "focus": ["Widgets and the widget tree", "State management", "Platform channels"]
+  },
+  {
+    "from": 111, "minLevel": "INTERMEDIATE", "to": 42, "startsAt": "NONE", "savesPercent": 25,
+    "why": "You already know how mobile apps live: screens, navigation, lifecycle, permissions and store releases.",
+    "skip": ["The mobile app lifecycle", "Navigation between screens", "Releasing to the stores"],
+    "focus": ["Widgets and the widget tree", "State management", "Platform channels"]
+  },
+  {
+    "from": 110, "minLevel": "INTERMEDIATE", "to": 111, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Mobile concepts carry over between platforms: lifecycle, navigation, permissions, offline data and store releases.",
+    "skip": ["The mobile app lifecycle", "Permissions and offline data", "Releasing to a store"],
+    "focus": ["Swift", "SwiftUI", "Xcode and signing"]
+  },
+  {
+    "from": 111, "minLevel": "INTERMEDIATE", "to": 110, "startsAt": "NONE", "savesPercent": 25,
+    "why": "Mobile concepts carry over between platforms: lifecycle, navigation, permissions, offline data and store releases.",
+    "skip": ["The mobile app lifecycle", "Permissions and offline data", "Releasing to a store"],
+    "focus": ["Kotlin", "Jetpack Compose", "Gradle and Android Studio"]
+  }
+]

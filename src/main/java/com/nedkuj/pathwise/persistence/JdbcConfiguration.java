@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.persistence;
 
+import com.nedkuj.pathwise.gap.HeadStart;
 import com.nedkuj.pathwise.goal.Goal;
 import com.nedkuj.pathwise.path.PathChange;
 import com.nedkuj.pathwise.profile.GoalAdjustments;
@@ -13,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Spring Data JDBC setup. Values that are small, nested and always read whole (a goal, its hand-made
- * adjustments, the last path change) go into JSON columns rather than tables of their own.
+ * adjustments, the last path change, a step's head start) go into JSON columns rather than tables of their own.
  */
 @Configuration(proxyBeanMethods = false)
 class JdbcConfiguration extends AbstractJdbcConfiguration {
@@ -29,7 +30,8 @@ class JdbcConfiguration extends AbstractJdbcConfiguration {
         return List.of(
                 new GoalWriter(json), new GoalReader(json),
                 new AdjustmentsWriter(json), new AdjustmentsReader(json),
-                new PathChangeWriter(json), new PathChangeReader(json));
+                new PathChangeWriter(json), new PathChangeReader(json),
+                new HeadStartWriter(json), new HeadStartReader(json));
     }
 
     @WritingConverter
@@ -77,6 +79,22 @@ class JdbcConfiguration extends AbstractJdbcConfiguration {
         @Override
         public PathChange convert(String value) {
             return json.readValue(value, PathChange.class);
+        }
+    }
+
+    @WritingConverter
+    record HeadStartWriter(JsonMapper json) implements Converter<HeadStart, String> {
+        @Override
+        public String convert(HeadStart headStart) {
+            return json.writeValueAsString(headStart);
+        }
+    }
+
+    @ReadingConverter
+    record HeadStartReader(JsonMapper json) implements Converter<String, HeadStart> {
+        @Override
+        public HeadStart convert(String value) {
+            return json.readValue(value, HeadStart.class);
         }
     }
 }

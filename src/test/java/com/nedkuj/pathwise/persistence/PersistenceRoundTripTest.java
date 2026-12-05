@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.gap.GapReason;
+import com.nedkuj.pathwise.gap.HeadStart;
 import com.nedkuj.pathwise.goal.ProjectGoal;
 import com.nedkuj.pathwise.goal.Requirement;
 import com.nedkuj.pathwise.path.LearningPlan;
@@ -52,9 +53,11 @@ class PersistenceRoundTripTest {
                 GoalAdjustments.none(), 8));
         var java = new SkillRef(56, "Java");
         var done = new PathStep(java, Level.NONE, Level.BEGINNER, GapReason.PREREQUISITE, 20, List.of(),
-                StepStatus.DONE, Instant.parse("2026-12-05T10:00:00Z"));
+                StepStatus.DONE, Instant.parse("2026-12-05T10:00:00Z"),
+                new HeadStart(java, new SkillRef(124, "Kotlin"), Level.ADVANCED, 8, 12, false, "Same JVM",
+                        List.of("Collections"), List.of("Records")));
         var todo = new PathStep(new SkillRef(80, "Spring Boot"), Level.NONE, Level.BEGINNER, GapReason.GOAL, 20,
-                List.of(new Prerequisite(56, "Java")), StepStatus.TODO, null);
+                List.of(new Prerequisite(56, "Java")), StepStatus.TODO, null, null);
         var change = new PathChange("Goal changed", Instant.parse("2026-12-05T11:00:00Z"),
                 List.of(java), List.of(), List.of(), 10, 40, 2, 5);
 

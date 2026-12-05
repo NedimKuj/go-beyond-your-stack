@@ -1,5 +1,7 @@
 package com.nedkuj.pathwise.support;
 
+import com.nedkuj.pathwise.gap.HeadStartRule;
+import com.nedkuj.pathwise.gap.HeadStartRules;
 import com.nedkuj.pathwise.goal.GoalResolver;
 import com.nedkuj.pathwise.goal.RoleCatalog;
 import com.nedkuj.pathwise.goal.RoleTemplate;
@@ -25,6 +27,8 @@ public final class TestCatalog {
 
     public static final GoalResolver GOALS = new GoalResolver(ROLES, GRAPH);
 
+    public static final HeadStartRules HEAD_STARTS = readHeadStarts();
+
     public static final int JAVA = 56;
     public static final int SPRING_BOOT = 80;
     public static final int SQL = 92;
@@ -36,6 +40,8 @@ public final class TestCatalog {
     public static final int LINUX = 204;
     public static final int KOTLIN = 124;
     public static final int REDIS = 19;
+    public static final int CSHARP = 91;
+    public static final int MYSQL = 5;
 
     private TestCatalog() {
     }
@@ -44,6 +50,15 @@ public final class TestCatalog {
         try (InputStream in = new ClassPathResource("catalog/role-templates.json").getInputStream()) {
             List<RoleTemplate> templates = JSON.readValue(in, new TypeReference<>() {});
             return new RoleCatalog(templates, GRAPH);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static HeadStartRules readHeadStarts() {
+        try (InputStream in = new ClassPathResource("catalog/head-starts.json").getInputStream()) {
+            List<HeadStartRule> rules = JSON.readValue(in, new TypeReference<>() {});
+            return new HeadStartRules(rules, GRAPH);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
