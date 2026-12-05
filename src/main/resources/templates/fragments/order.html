@@ -37,7 +37,7 @@
     </div>
 
     <p th:unless="${orderProposal}" class="muted">Disagree with the order? Say so, for example “I want Docker before
-        Spring”. Claude defends the order or changes it, and never breaks a prerequisite.</p>
+        Spring”. The AI coach defends the order or changes it, and never breaks a prerequisite.</p>
     <form class="coach__form order-coach__form" method="post"
           th:action="@{/profiles/{id}/path/discuss(id=${profile.id()})}"
           th:hx-post="@{/profiles/{id}/path/discuss(id=${profile.id()})}">

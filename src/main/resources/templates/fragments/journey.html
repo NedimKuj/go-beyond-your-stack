@@ -45,23 +45,20 @@
 
 <!--/* Side column: the AI coach slot and where the same data lives in the REST API. */-->
 <aside th:fragment="sidebar" id="journey-side" class="journey-side">
-    <!--/* The LLM feature: a goal in plain words becomes skills, through Claude or the keyword fallback. */-->
+    <!--/* The LLM feature: a goal in plain words becomes skills, through the AI coach or the keyword fallback. */-->
     <section id="ai-coach" class="card card--coach reveal" style="--i: 2">
         <header class="card__header">
             <span class="sparkle" aria-hidden="true">✦</span>
             <h2>AI coach</h2>
             <span th:if="${interpretation}" class="badge"
                   th:classappend="${interpretation.source().name() == 'FALLBACK'} ? 'badge--fallback' : 'badge--llm'"
-                  th:text="${interpretation.source().name() == 'FALLBACK'} ? 'Fallback' : ${interpretation.source().label()}"
-                  th:title="${interpretation.model()}">Claude</span>
+                  th:text="${interpretation.source().name() == 'FALLBACK'} ? 'Fallback' : ${interpretation.source().label()}">AI coach</span>
         </header>
 
         <div th:if="${interpretation}" class="coach__result">
             <p class="coach__quote" th:text="|“${interpretation.text()}”|">“Backend at a fintech”</p>
             <p th:if="${interpretation.source().name() == 'FALLBACK'}" class="coach__why" role="status"
-               th:text="${interpretation.fallbackReason().message()}">Claude took too long, so keyword matching answered.</p>
-            <p th:if="${interpretation.source().isBackup()}" class="coach__why" role="status"
-               th:text="|The main model could not answer, so the backup model ${interpretation.model()} did.|">The backup model answered.</p>
+               th:text="${interpretation.fallbackReason().message()}">The AI coach took too long, so keyword matching answered.</p>
             <p class="coach__summary" th:text="${interpretation.summary()}">Summary</p>
             <ul class="chips chips--compact">
                 <li th:each="skill : ${interpretation.skills()}" class="chip" th:title="${skill.reason()}">
@@ -69,13 +66,10 @@
                     <span th:replace="~{fragments/layout :: level(${skill.level()})}"></span>
                 </li>
             </ul>
-            <ul class="coach__notices" th:unless="${interpretation.notices().isEmpty()}">
-                <li th:each="notice : ${interpretation.notices()}" th:text="${notice}">No key set</li>
-            </ul>
             <p class="muted small" th:text="|Answered in ${interpretation.durationMillis()} ms · now your goal|">ms</p>
         </div>
 
-        <p th:unless="${interpretation}" class="muted">Describe a goal in your own words. Claude turns it into skills
+        <p th:unless="${interpretation}" class="muted">Describe a goal in your own words. The AI coach turns it into skills
             from the graph and it becomes your goal. If the model is slow or down, keyword matching takes over and says so.</p>
         <form method="post" class="coach__form"
               th:action="@{/profiles/{id}/coach(id=${profile.id()})}">

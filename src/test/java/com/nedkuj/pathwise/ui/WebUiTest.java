@@ -187,7 +187,7 @@ class WebUiTest {
         var started = mvc.post().uri("/profiles/{id}/routine", id).param("minutesPerDay", "25").exchange();
         assertThat(started).hasStatus(HttpStatus.FOUND).hasRedirectedUrl("/profiles/" + id + "/today");
         assertThat(toast(started).title()).isEqualTo("25 minutes a day");
-        page(id, "/today").contains("Today's bite", "Done for today", "Day one: 25 minutes", "Claude is planning your");
+        page(id, "/today").contains("Today's bite", "Done for today", "Day one: 25 minutes", "The AI coach is planning your");
         page(id, "/today/plan").contains("Your plan for today", "Done when", "Built-in rules");
 
         var logged = mvc.post().uri("/profiles/{id}/today/done", id).exchange();

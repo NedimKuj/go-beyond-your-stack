@@ -1,14 +1,14 @@
 package com.nedkuj.pathwise.agent;
 
-/** Why the built-in rules answered instead of the LLM, in words fit to show the person. */
+/** Why the built-in rules answered instead of the LLM, in words fit to show the person, naming no model or provider. */
 public enum FallbackReason {
     SWITCHED_OFF("The AI coach is switched off, so Pathwise's built-in rules answered."),
-    NO_API_KEY("No Anthropic API key is set, so Pathwise's built-in rules answered."),
-    CIRCUIT_OPEN("Claude failed several times in a row, so it is paused for a moment and Pathwise's built-in rules answered."),
-    TIMEOUT("Claude took too long to answer, so Pathwise's built-in rules answered instead."),
-    REJECTED("Anthropic refused the call, for example because the API key is wrong, so Pathwise's built-in rules answered instead."),
-    PROVIDER_ERROR("Claude could not be reached, so Pathwise's built-in rules answered instead."),
-    INVALID_ANSWER("Claude's answer could not be used, so Pathwise's built-in rules answered instead.");
+    NO_API_KEY("No AI provider key is set, so Pathwise's built-in rules answered."),
+    CIRCUIT_OPEN("The AI coach failed several times in a row, so it is paused for a moment and Pathwise's built-in rules answered."),
+    TIMEOUT("The AI coach took too long to answer, so Pathwise's built-in rules answered instead."),
+    REJECTED("The AI provider refused the call, for example because the API key is wrong, so Pathwise's built-in rules answered instead."),
+    PROVIDER_ERROR("The AI coach could not be reached, so Pathwise's built-in rules answered instead."),
+    INVALID_ANSWER("The AI coach's answer could not be used, so Pathwise's built-in rules answered instead.");
 
     private final String message;
 

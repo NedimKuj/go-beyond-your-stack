@@ -14,12 +14,13 @@ public enum AnswerSource {
     /** Plain rules in code, used when the LLM is off, fails or gives an answer that can't be used. */
     FALLBACK;
 
-    /** Who answered, in a few words for a badge. */
+    /**
+     * Who answered, in a few words for a badge the person sees. Which model answered matters only on
+     * the AI coach health page, so every model shows as the AI coach.
+     */
     public String label() {
         return switch (this) {
-            case LLM -> "Claude";
-            case BACKUP_LLM -> "Claude backup";
-            case GEMINI -> "Gemini backup";
+            case LLM, BACKUP_LLM, GEMINI -> "AI coach";
             case FALLBACK -> "Built-in rules";
         };
     }
