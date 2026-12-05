@@ -118,6 +118,11 @@ public class GapAnalyzer {
             merge(targets, requirement.skillId(), requirement.level(), GapReason.ADDED);
         }
         adjustments.removed().forEach(targets::remove);
+        for (Requirement cap : adjustments.lowered()) {
+            targets.computeIfPresent(cap.skillId(), (id, target) -> target.level().isAtLeast(cap.level())
+                    ? new Target(id, cap.level(), target.reason())
+                    : target);
+        }
 
         var queue = new ArrayDeque<>(targets.values());
         while (!queue.isEmpty()) {
