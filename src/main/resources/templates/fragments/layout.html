@@ -48,13 +48,24 @@
 
 <div th:fragment="toast" id="toast" class="toast-region" aria-live="polite">
     <div th:if="${toast}" class="toast" th:classappend="|toast--${#strings.toLowerCase(toast.tone())}|"
-         role="status">
+         th:attr="data-lifetime=${toast.undo()} ? 10000" role="status">
         <span class="toast__icon" aria-hidden="true"
               th:text="${toast.tone().name() == 'ERROR'} ? '!' : (${toast.tone().name() == 'SUCCESS'} ? '✓' : '↻')">✓</span>
         <div>
             <strong th:text="${toast.title()}">Saved</strong>
             <p th:text="${toast.message()}">Message</p>
         </div>
+        <!-- Undo posts like the action it takes back, and swaps the same parts of the page. -->
+        <form th:if="${toast.undo()}" class="toast__undo" method="post"
+              th:action="@{${toast.undo().action()}}" th:hx-post="@{${toast.undo().action()}}"
+              hx-target="#journey-main" hx-select="#journey-main"
+              hx-select-oob="#toast,#journey-hero,#journey-side" hx-swap="outerHTML">
+            <input th:each="field : ${toast.undo().fields()}" type="hidden"
+                   th:name="${field.key}" th:value="${field.value}">
+            <button class="button button--small toast__undo-button" type="submit">
+                <span aria-hidden="true">↶</span> Undo
+            </button>
+        </form>
         <button type="button" class="toast__close" aria-label="Dismiss"
                 hx-on:click="this.closest('.toast').remove()">×</button>
     </div>

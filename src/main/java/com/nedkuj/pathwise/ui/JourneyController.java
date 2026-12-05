@@ -21,6 +21,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -143,8 +144,34 @@ class JourneyController {
     }
 
     @PostMapping("/goal/skills/{skillId}/remove")
-    String removeGoalSkill(@PathVariable UUID id, @PathVariable int skillId, RedirectAttributes redirect) {
-        return replanned(id, redirect, "/gaps", () -> profiles.removeGoalSkill(id, skillId));
+    String removeGoalSkill(
+            @PathVariable UUID id,
+            @PathVariable int skillId,
+            @ModelAttribute(name = "profile", binding = false) Profile profile,
+            RedirectAttributes redirect) {
+        // A skill added by hand comes back at the level the person had picked for it.
+        var fields = profile.adjustments().added().stream()
+                .filter(requirement -> requirement.skillId() == skillId)
+                .findFirst()
+                .map(requirement -> Map.of("level", requirement.level().name()))
+                .orElse(Map.of());
+        var undo = new Toast.Undo("/profiles/%s/goal/skills/%d/restore".formatted(id, skillId), fields);
+        var toast = replan(id, () -> profiles.removeGoalSkill(id, skillId));
+        redirect.addFlashAttribute("toast", toast.withUndo(undo));
+        return "redirect:/profiles/" + id + "/gaps";
+    }
+
+    /** Takes back a removal, from the Undo button on the toast. */
+    @PostMapping("/goal/skills/{skillId}/restore")
+    String restoreGoalSkill(
+            @PathVariable UUID id,
+            @PathVariable int skillId,
+            @RequestParam(required = false) Level level,
+            RedirectAttributes redirect) {
+        Runnable restore = level == null
+                ? () -> profiles.restoreGoalSkill(id, skillId)
+                : () -> profiles.restoreGoalSkill(id, new Requirement(skillId, level));
+        return replanned(id, redirect, "/gaps", restore);
     }
 
     @PostMapping("/steps/{skillId}/complete")
@@ -168,14 +195,18 @@ class JourneyController {
     }
 
     private String replanned(UUID id, RedirectAttributes redirect, String pagePath, Runnable change) {
+        redirect.addFlashAttribute("toast", replan(id, change));
+        return "redirect:/profiles/" + id + pagePath;
+    }
+
+    /** Runs a profile change and says what it did to the path. */
+    private Toast replan(UUID id, Runnable change) {
         Instant before = clock.instant();
         change.run();
         var lastChange = paths.path(id).lastChange();
-        var toast = lastChange != null && !lastChange.at().isBefore(before)
+        return lastChange != null && !lastChange.at().isBefore(before)
                 ? Toast.replanned(lastChange)
                 : Toast.info("Saved", "Your path did not need to change.");
-        redirect.addFlashAttribute("toast", toast);
-        return "redirect:/profiles/" + id + pagePath;
     }
 
     private List<TimelineStep> timeline(List<PathStep> steps) {
