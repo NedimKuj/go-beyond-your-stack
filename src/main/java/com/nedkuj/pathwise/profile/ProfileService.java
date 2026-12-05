@@ -11,8 +11,10 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional
 public class ProfileService {
 
     private final ProfileRepository repository;
@@ -38,10 +40,12 @@ public class ProfileService {
         return save(toProfile(null, request, GoalAdjustments.none()), "Profile created");
     }
 
+    @Transactional(readOnly = true)
     public Profile get(UUID id) {
         return repository.findById(id).orElseThrow(() -> new ProfileNotFoundException(id));
     }
 
+    @Transactional(readOnly = true)
     public List<Profile> list() {
         return repository.findAllByOrderByName();
     }
