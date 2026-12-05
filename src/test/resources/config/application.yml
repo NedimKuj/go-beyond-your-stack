@@ -2,3 +2,8 @@
 spring:
   datasource:
     url: jdbc:h2:mem:pathwise-test;DB_CLOSE_DELAY=-1;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+
+# Tests never call a real LLM: the API tests exercise the fallback, unit tests stub the model.
+pathwise:
+  agent:
+    enabled: false
