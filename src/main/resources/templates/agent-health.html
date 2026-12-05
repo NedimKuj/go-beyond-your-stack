@@ -147,6 +147,11 @@
                         <span class="chip chip--drill" th:if="${answer.drill().name() != 'NONE'}" th:text="${answer.drill().label()}">drill</span>
                         <span class="small muted health-feed__time"
                               th:text="|${answer.durationMillis()} ms · ${report.secondsAgo(answer)} s ago|">900 ms · 4 s ago</span>
+                        <ul class="health-feed__problems" th:unless="${answer.problems().isEmpty()}"
+                            aria-label="What went wrong">
+                            <li th:each="problem : ${answer.problems()}" th:text="${problem}">LLM attempt 1 of 2 failed:
+                                its steps take 30 minutes, more than the 25-minute session.</li>
+                        </ul>
                     </li>
                 </ol>
             </article>

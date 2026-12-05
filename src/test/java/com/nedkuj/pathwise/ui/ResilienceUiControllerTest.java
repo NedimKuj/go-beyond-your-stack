@@ -62,7 +62,8 @@ class ResilienceUiControllerTest {
                                 CircuitState.CLOSED, 0, Duration.ZERO), 1, 1, 700, 700)),
                 List.of(new Miss(FallbackReason.TIMEOUT, 2)),
                 List.of(new AgentAnswer(NOW.minusSeconds(5), "goal", AnswerSource.BACKUP_LLM, "claude-haiku-4-5",
-                        FallbackReason.TIMEOUT, 8600, FailureDrill.TIMEOUT))));
+                        FallbackReason.TIMEOUT, 8600, FailureDrill.TIMEOUT,
+                        List.of("LLM attempt 1 of 2 failed: no answer within 8 seconds.")))));
     }
 
     @Test
@@ -72,7 +73,8 @@ class ResilienceUiControllerTest {
                 .bodyText()
                 .contains("claude-haiku-5-5", "Paused 42 s", "claude-haiku-4-5", "Breaker closed", "Built-in rules")
                 .contains("90%", "10%")
-                .contains("Timed out", "Model too slow (timeout)", "8600 ms · 5 s ago");
+                .contains("Timed out", "Model too slow (timeout)", "8600 ms · 5 s ago")
+                .contains("LLM attempt 1 of 2 failed: no answer within 8 seconds.");
     }
 
     @Test
