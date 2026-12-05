@@ -1,6 +1,8 @@
 package com.nedkuj.pathwise.web;
 
 import com.nedkuj.pathwise.goal.UnknownRoleException;
+import com.nedkuj.pathwise.path.PrerequisitesNotDoneException;
+import com.nedkuj.pathwise.path.StepNotFoundException;
 import com.nedkuj.pathwise.profile.InvalidProfileException;
 import com.nedkuj.pathwise.profile.ProfileNotFoundException;
 import com.nedkuj.pathwise.skill.UnknownSkillException;
@@ -13,9 +15,14 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 class ApiExceptionHandler {
 
-    @ExceptionHandler(ProfileNotFoundException.class)
+    @ExceptionHandler({ProfileNotFoundException.class, StepNotFoundException.class})
     ProblemDetail notFound(RuntimeException e) {
         return problem(HttpStatus.NOT_FOUND, "Not found", e);
+    }
+
+    @ExceptionHandler(PrerequisitesNotDoneException.class)
+    ProblemDetail conflict(RuntimeException e) {
+        return problem(HttpStatus.CONFLICT, "Prerequisites not done", e);
     }
 
     @ExceptionHandler({UnknownSkillException.class, UnknownRoleException.class, InvalidProfileException.class})
@@ -23,7 +30,7 @@ class ApiExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Invalid request", e);
     }
 
-    static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {
+    private static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {
         var problem = ProblemDetail.forStatusAndDetail(status, e.getMessage());
         problem.setTitle(title);
         return problem;
