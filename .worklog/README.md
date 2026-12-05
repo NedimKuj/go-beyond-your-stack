@@ -54,7 +54,7 @@ Copy the block below once per decision.
 - **Choice:** Java.
 - **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
 - **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
-- **Commits:** `0489b67`
+- **Commits:** `0489b67`, `d902f0a`
 - **Looking back:** _to fill in at the end_
 
 ### D1. Title of the decision
