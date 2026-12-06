@@ -1,8 +1,8 @@
 package com.nedkuj.pathwise.agent.ask;
 
+import com.nedkuj.pathwise.agent.LruMap;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -20,12 +20,7 @@ public class CoachConversation {
     private static final int MAX_PROFILES = 500;
 
     /** Least recently used profile first, so a full map drops the conversation idle the longest. */
-    private final Map<UUID, Deque<CoachAnswer>> answers = new LinkedHashMap<>(16, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, Deque<CoachAnswer>> eldest) {
-            return size() > MAX_PROFILES;
-        }
-    };
+    private final Map<UUID, Deque<CoachAnswer>> answers = new LruMap<>(MAX_PROFILES);
 
     /** The profile's answers, newest first. */
     public synchronized List<CoachAnswer> history(UUID profileId) {

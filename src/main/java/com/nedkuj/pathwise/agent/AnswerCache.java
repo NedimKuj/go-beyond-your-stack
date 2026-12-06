@@ -1,6 +1,5 @@
 package com.nedkuj.pathwise.agent;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -29,15 +28,7 @@ public final class AnswerCache<K, V> {
 
     /** @param capacity the most answers to keep */
     public AnswerCache(int capacity) {
-        if (capacity < 1) {
-            throw new IllegalArgumentException("capacity must be at least 1, was " + capacity);
-        }
-        this.kept = new LinkedHashMap<>(16, 0.75f, true) {
-            @Override
-            protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
-                return size() > capacity;
-            }
-        };
+        this.kept = new LruMap<>(capacity);
     }
 
     /**
