@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('API')}"></head>
+<body>
+<link rel="stylesheet" th:href="@{/webjars/swagger-ui/swagger-ui.css}">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell api-catalog">
+    <header class="page-header api-hero reveal">
+        <p class="eyebrow">For developers</p>
+        <h1>The Pathwise <span class="gradient-text">API</span></h1>
+        <p class="muted api-hero__lead">Everything the app does is a JSON call: create a profile with what you know
+            and where you want to go, then read its gaps, its learning path and today's bite, or ask the AI coach.
+            Open any endpoint to see what it takes and what it returns, then send a real request from this page.</p>
+        <ul class="chips api-hero__facts">
+            <li class="chip"><span class="api-hero__count" id="api-count">33</span>&nbsp;endpoints</li>
+            <li class="chip"><span class="api-hero__count" id="api-groups">8</span>&nbsp;groups</li>
+            <li class="chip">Errors as RFC 9457 problem details</li>
+            <li class="chip">AI answers say who answered</li>
+            <li class="chip"><a th:href="@{/v3/api-docs}" target="_blank" rel="noopener">OpenAPI 3.1 JSON ↗</a></li>
+        </ul>
+    </header>
+
+    <section class="api-start reveal" style="--i: 1" aria-labelledby="api-start-title">
+        <h2 id="api-start-title" class="sr-only">Quick start</h2>
+        <article class="card api-start__step">
+            <span class="feature__num">01</span>
+            <h3>Pick a goal</h3>
+            <p class="muted small">List the role templates, or send a goal in plain words to the AI coach.</p>
+            <code class="code-inline">GET /api/roles</code>
+        </article>
+        <article class="card api-start__step">
+            <span class="feature__num">02</span>
+            <h3>Create a profile</h3>
+            <p class="muted small">Your skills with levels, your goal and your hours a week. The answer carries its id.</p>
+            <code class="code-inline">POST /api/profiles</code>
+        </article>
+        <article class="card api-start__step">
+            <span class="feature__num">03</span>
+            <h3>Follow the path</h3>
+            <p class="muted small">Steps in prerequisite order with hours, then progress as you mark them done.</p>
+            <code class="code-inline">GET /api/profiles/{id}/path</code>
+        </article>
+    </section>
+
+    <section class="card api-docs reveal" style="--i: 2">
+        <div id="swagger-ui" th:attr="data-spec=@{/v3/api-docs}">
+            <p class="muted small api-docs__loading">Loading the catalog…</p>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/webjars/swagger-ui/swagger-ui-bundle.js}" defer></script>
+<script th:src="@{/js/api-catalog.js}" defer></script>
+</body>
+</html>
