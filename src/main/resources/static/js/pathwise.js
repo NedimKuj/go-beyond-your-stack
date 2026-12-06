@@ -316,6 +316,7 @@
         card.classList.add('is-failed');
         card.removeAttribute('hx-trigger');
         const header = card.querySelector('.card__header');
+        header?.querySelectorAll('.badge--pending').forEach((badge) => badge.remove());
         const notice = document.createElement('div');
         notice.className = 'coach-retry';
         notice.setAttribute('role', 'alert');
