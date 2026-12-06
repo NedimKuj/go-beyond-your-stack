@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.agent.quiz;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,7 +32,10 @@ class QuizStore {
         var now = clock.instant();
         open.values().removeIf(quiz -> quiz.expiresAt().isBefore(now));
         if (open.size() >= MAX_OPEN) {
-            open.clear();
+            // Drop the quiz closest to expiring rather than every open one.
+            open.entrySet().stream()
+                    .min(Map.Entry.comparingByValue(Comparator.comparing(OpenQuiz::expiresAt)))
+                    .ifPresent(oldest -> open.remove(oldest.getKey()));
         }
         var id = UUID.randomUUID();
         open.put(id, new OpenQuiz(profileId, skillId, questions, now.plus(LIFETIME)));
