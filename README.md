@@ -14,7 +14,7 @@ cp .env.example .env    # then put your key in .env (optional, see below)
 ./mvnw verify           # tests
 ```
 
-Open http://localhost:8080 for the web UI: create a profile (or click **Try a sample profile**), then walk through profile, gap analysis, learning path and progress. The same data is under `/api/...` as JSON; each page links to its endpoint.
+Open http://localhost:8080 for the web UI: create a profile (or click **Try a sample profile**), then walk through profile, gap analysis, learning path and progress. The same data is under `/api/...` as JSON. The **API** link in the footer opens the catalog at `/api`: every endpoint grouped by purpose, with what it takes, what it returns, its error codes and a form to try it, rendered from the OpenAPI description at `/v3/api-docs` (springdoc).
 
 Data is kept in an H2 file under `./data`; delete that folder to start fresh.
 
