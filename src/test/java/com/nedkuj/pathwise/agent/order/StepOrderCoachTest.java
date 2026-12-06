@@ -2,18 +2,23 @@ package com.nedkuj.pathwise.agent.order;
 
 import static com.nedkuj.pathwise.support.Profiles.profile;
 import static com.nedkuj.pathwise.support.TestCatalog.DOCKER;
+import static com.nedkuj.pathwise.support.TestCatalog.GIT;
 import static com.nedkuj.pathwise.support.TestCatalog.GOALS;
 import static com.nedkuj.pathwise.support.TestCatalog.GRAPH;
 import static com.nedkuj.pathwise.support.TestCatalog.JAVA;
 import static com.nedkuj.pathwise.support.TestCatalog.LINUX;
 import static com.nedkuj.pathwise.support.TestCatalog.SPRING_BOOT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.FallbackReason;
 import com.nedkuj.pathwise.agent.LlmGateway;
 import com.nedkuj.pathwise.agent.LlmOutcome;
+import com.nedkuj.pathwise.agent.Provenance;
+import com.nedkuj.pathwise.agent.ProviderErrors;
 import com.nedkuj.pathwise.agent.StubChatModel;
 import com.nedkuj.pathwise.agent.TestGateways;
 import com.nedkuj.pathwise.gap.EffortEstimator;
@@ -21,9 +26,11 @@ import com.nedkuj.pathwise.gap.GapAnalyzer;
 import com.nedkuj.pathwise.gap.HeadStartRules;
 import com.nedkuj.pathwise.goal.RoleGoal;
 import com.nedkuj.pathwise.path.LearningPathPlanner;
+import com.nedkuj.pathwise.path.LearningPathService;
 import com.nedkuj.pathwise.path.PathStep;
 import com.nedkuj.pathwise.skill.SkillRef;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
@@ -33,6 +40,7 @@ import org.junit.jupiter.api.Test;
 /** The order task through the real gateway on a stubbed model, and the prerequisite fallback on its own. */
 class StepOrderCoachTest {
 
+    private static final UUID PROFILE = UUID.fromString("7c9e6679-7425-40de-944b-e07fc1f90ae7");
     private static final LearningPathPlanner PLANNER = new LearningPathPlanner();
     private static final List<PathStep> TODO = PLANNER.plan(
             new GapAnalyzer(GRAPH, GOALS, new EffortEstimator(), HeadStartRules.none(GRAPH))
@@ -108,6 +116,47 @@ class StepOrderCoachTest {
     }
 
     @Test
+    void theCoachUsesTheModelsOrderWhenItAnswers() {
+        model.answers(answer(order(LINUX, DOCKER), "Linux, then Docker."));
+
+        var proposal = coach(TODO).discuss(PROFILE, "  Docker first  ", FailureDrill.NONE);
+
+        assertThat(proposal.request()).isEqualTo("Docker first");
+        assertThat(proposal.reply()).isEqualTo("Linux, then Docker.");
+        assertThat(proposal.changed()).isTrue();
+        assertThat(proposal.provenance().source()).isEqualTo(AnswerSource.LLM);
+    }
+
+    @Test
+    void theCoachFallsBackToThePrerequisitesWhenTheModelFails() {
+        model.fails(ProviderErrors.unauthorized());
+
+        var proposal = coach(TODO).discuss(PROFILE, "I want Docker before Spring", FailureDrill.NONE);
+
+        assertThat(proposal.reply()).startsWith("Done: Docker now comes before Spring Boot");
+        assertThat(proposal.provenance().source()).isEqualTo(AnswerSource.FALLBACK);
+        assertThat(proposal.provenance().fallbackReason()).isEqualTo(FallbackReason.REJECTED);
+    }
+
+    @Test
+    void theCoachDoesNotAskTheModelWhenOnlyOneStepIsLeft() {
+        var proposal = coach(TODO.subList(0, 1)).discuss(PROFILE, "Docker first", FailureDrill.NONE);
+
+        assertThat(proposal.reply()).isEqualTo("Only Java is left, so there is nothing to put in order.");
+        assertThat(proposal.changed()).isFalse();
+        assertThat(proposal.provenance()).isEqualTo(Provenance.rulesOnly());
+        assertThat(model.prompts()).isEmpty();
+    }
+
+    @Test
+    void theCoachSaysSoWhenEveryStepIsDone() {
+        var proposal = coach(List.of()).discuss(PROFILE, "Docker first", FailureDrill.NONE);
+
+        assertThat(proposal.reply()).isEqualTo("Every step is done, so there is nothing left to put in order.");
+        assertThat(model.prompts()).isEmpty();
+    }
+
+    @Test
     void fallbackMovesTheNamedStepUpWithWhatItNeeds() {
         var decision = fallback.answer(TODO, "I want Docker before Spring");
 
@@ -138,6 +187,50 @@ class StepOrderCoachTest {
 
         assertThat(decision.proposed()).isEqualTo(TODO);
         assertThat(decision.reply()).startsWith("I couldn't tell which steps you mean");
+    }
+
+    @Test
+    void fallbackMovesAStepAfterAnother() {
+        var decision = fallback.answer(TODO, "Put Git after Docker");
+
+        assertThat(ids(decision.proposed())).containsSubsequence(DOCKER, GIT);
+        assertThat(decision.reply()).isEqualTo("Done: Git now comes after Docker, as step 10.");
+    }
+
+    @Test
+    void fallbackDefendsAStepOthersNeedWhenAskedToMoveItLater() {
+        var decision = fallback.answer(TODO, "Can Java come after Spring Boot?");
+
+        assertThat(ids(decision.proposed())).containsSubsequence(JAVA, SPRING_BOOT);
+        assertThat(decision.reply()).isEqualTo("Java can't move after Spring Boot: Spring Boot needs it first. The order stays as close to what you asked as the prerequisites allow.");
+    }
+
+    @Test
+    void fallbackSaysWhenAStepIsAlreadyWhereItWasAsked() {
+        var decision = fallback.answer(TODO, "Java before Spring Boot");
+
+        assertThat(decision.proposed()).isEqualTo(TODO);
+        assertThat(decision.reply()).isEqualTo("Java already comes before Spring Boot, so the order stays as it is.");
+    }
+
+    @Test
+    void fallbackKeepsAStepThatCannotMoveEarlier() {
+        var decision = fallback.answer(TODO, "Spring Boot first");
+
+        assertThat(decision.reply()).isEqualTo("Spring Boot stays at step 2: it needs Java first.");
+    }
+
+    @Test
+    void fallbackKeepsAStepThatOthersNeedWhereItIs() {
+        var decision = fallback.answer(TODO, "Java last");
+
+        assertThat(decision.reply()).isEqualTo("Java stays at step 1: Spring Boot needs it first.");
+    }
+
+    private StepOrderCoach coach(List<PathStep> todo) {
+        var paths = mock(LearningPathService.class);
+        given(paths.todo(PROFILE)).willReturn(todo);
+        return new StepOrderCoach(gateway, paths, PLANNER, fallback);
     }
 
     private static StepOrderTask task(String request) {

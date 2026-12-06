@@ -34,6 +34,7 @@ public final class AgentPropertiesFixture {
         private Duration timeout = Duration.ofMillis(500);
         private int maxAttempts = 2;
         private int maxSkills = 10;
+        private AgentProperties.Effort effort = AgentProperties.Effort.LOW;
         private boolean drills = true;
         private int failureThreshold = 3;
         private String backupModel = "";
@@ -60,6 +61,11 @@ public final class AgentPropertiesFixture {
 
         public Builder maxAttempts(int maxAttempts) {
             this.maxAttempts = maxAttempts;
+            return this;
+        }
+
+        public Builder effort(AgentProperties.Effort effort) {
+            this.effort = effort;
             return this;
         }
 
@@ -120,7 +126,7 @@ public final class AgentPropertiesFixture {
                     timeout,
                     maxAttempts,
                     300,
-                    AgentProperties.Effort.LOW,
+                    effort,
                     maxSkills,
                     drills,
                     new AgentProperties.CircuitBreaker(failureThreshold, Duration.ofSeconds(60)),

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 /** The bite plan task through the real gateway on a stubbed model, and the lesson-plan fallback. */
 class BitePlanTaskTest {
 
-    private static final TodaysBite BITE = new TodaysBite(
+    static final TodaysBite BITE = new TodaysBite(
             UUID.randomUUID(), LocalDate.parse("2026-12-07"), 20,
             new PathStep(new SkillRef(56, "Java"), Level.NONE, Level.BEGINNER, GapReason.GOAL, 20, List.of(),
                     StepStatus.TODO, null, null),
@@ -37,7 +37,7 @@ class BitePlanTaskTest {
                     "Write a Point record and print two equal points.", LessonKind.LESSON, 4, 13, 1, 1),
             0, false, 0, "Java: Records.", 40, LocalDate.parse("2027-02-01"), false);
 
-    private static final String GOOD_ANSWER = """
+    static final String GOOD_ANSWER = """
             {"goal": "Write your first record and see what Java generates for you.",
              "steps": [{"minutes": 8, "action": "Read the Records chapter up to compact constructors."},
                        {"minutes": 10, "action": "Write a Point record with x and y, and print two equal points."},
