@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.web;
 
+import com.nedkuj.pathwise.agent.CoachRateLimitedException;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.GoalNotUnderstoodException;
 import com.nedkuj.pathwise.agent.quiz.QuizNotFoundException;
@@ -12,8 +13,10 @@ import com.nedkuj.pathwise.path.StepNotFoundException;
 import com.nedkuj.pathwise.profile.InvalidProfileException;
 import com.nedkuj.pathwise.profile.ProfileNotFoundException;
 import com.nedkuj.pathwise.skill.UnknownSkillException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -65,6 +68,16 @@ class ApiExceptionHandler {
         var problem = problem(HttpStatus.UNPROCESSABLE_CONTENT, "Goal not understood", e);
         problem.setProperty("notices", e.notices());
         return problem;
+    }
+
+    /** A 429 with the {@code Retry-After} header, so a client knows when to ask the coach again. */
+    @ExceptionHandler(CoachRateLimitedException.class)
+    ResponseEntity<ProblemDetail> rateLimited(CoachRateLimitedException e) {
+        var problem = problem(HttpStatus.TOO_MANY_REQUESTS, "Too many questions", e);
+        problem.setProperty("retryAfterSeconds", e.retryAfterSeconds());
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfterSeconds()))
+                .body(problem);
     }
 
     private static ProblemDetail problem(HttpStatus status, String title, RuntimeException e) {

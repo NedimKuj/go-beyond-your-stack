@@ -1,13 +1,16 @@
 package com.nedkuj.pathwise.ui;
 
 import com.nedkuj.pathwise.agent.AgentProperties;
+import com.nedkuj.pathwise.agent.CoachRateLimitedException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.profile.ProfileNotFoundException;
 import com.nedkuj.pathwise.skill.Level;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -41,6 +44,19 @@ class UiAdvice {
     @ModelAttribute("drills")
     List<FailureDrill> drills() {
         return drills;
+    }
+
+    /**
+     * Too many coach questions from one profile. The page says when to ask again; htmx gets the same
+     * status and header, and its error handler shows a retry card in place of the coach's answer.
+     */
+    @ExceptionHandler(CoachRateLimitedException.class)
+    ModelAndView rateLimited(CoachRateLimitedException e, HttpServletResponse response) {
+        response.setHeader(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfterSeconds()));
+        var view = new ModelAndView("rate-limited", HttpStatus.TOO_MANY_REQUESTS);
+        view.addObject("message", e.getMessage());
+        view.addObject("levels", LEARNABLE_LEVELS);
+        return view;
     }
 
     @ExceptionHandler(ProfileNotFoundException.class)

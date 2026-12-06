@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.quiz.CheckInCoach;
@@ -26,6 +27,7 @@ class CheckInUiController {
         this.coach = coach;
     }
 
+    @CoachRateLimited
     @PostMapping("/steps/{skillId}/quiz")
     String start(
             @PathVariable UUID id,
@@ -42,6 +44,7 @@ class CheckInUiController {
         return redirectToPath(id);
     }
 
+    @CoachRateLimited
     @PostMapping("/quizzes/{quizId}")
     String answer(
             @PathVariable UUID id,

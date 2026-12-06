@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Slow down')}"></head>
+<body hx-boost="true">
+<div th:replace="~{fragments/layout :: backdrop}"></div>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<main class="shell shell--narrow">
+    <section class="card empty reveal">
+        <span class="empty__icon" aria-hidden="true">⏳</span>
+        <h1>One moment</h1>
+        <p class="muted" th:text="${message}">The AI coach takes a limited number of questions a minute from one profile.</p>
+        <a class="button button--glow" th:href="@{/}">Back to the profiles</a>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

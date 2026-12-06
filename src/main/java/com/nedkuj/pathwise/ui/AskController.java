@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.ask.QuestionCoach;
@@ -27,6 +28,7 @@ class AskController {
         this.coach = coach;
     }
 
+    @CoachRateLimited
     @PostMapping("/profiles/{id}/ask")
     String ask(
             @PathVariable UUID id,

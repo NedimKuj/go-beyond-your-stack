@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.GoalInterpreter;
@@ -43,6 +44,7 @@ class ResilienceUiController {
     }
 
     /** Asks the coach to map {@link #TEST_GOAL}, then answers with the refreshed page and a toast saying who answered. */
+    @CoachRateLimited
     @PostMapping("/agent/test-question")
     String testQuestion(@RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
         try {

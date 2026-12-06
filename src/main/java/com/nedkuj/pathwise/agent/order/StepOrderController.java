@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.order;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.web.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
@@ -36,6 +37,7 @@ class StepOrderController {
     @ApiResponse(responseCode = "200", description = "The proposed order and why", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "No profile with this id")
     @ApiResponse(responseCode = "400", description = "The body failed validation")
+    @CoachRateLimited
     @PostMapping("/api/profiles/{profileId}/path/order/discuss")
     OrderProposal discuss(
             @PathVariable UUID profileId,
