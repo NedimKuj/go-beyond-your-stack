@@ -40,6 +40,12 @@ public final class StubChatModel implements ChatModel {
         return this;
     }
 
+    /** Returns a response with no answer in it at all. */
+    public StubChatModel answersNothing() {
+        script.add(() -> new ChatResponse(List.of()));
+        return this;
+    }
+
     /** Declines to answer, as a model does when a safety check stops it. */
     public StubChatModel refuses() {
         script.add(() -> response("", "refusal"));

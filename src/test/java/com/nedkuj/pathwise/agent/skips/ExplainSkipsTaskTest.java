@@ -19,12 +19,12 @@ import org.junit.jupiter.api.Test;
 
 class ExplainSkipsTaskTest {
 
-    private static final HeadStart KOTLIN_TO_JAVA = new HeadStart(
+    static final HeadStart KOTLIN_TO_JAVA = new HeadStart(
             new SkillRef(JAVA, "Java"), new SkillRef(124, "Kotlin"), Level.ADVANCED, 32, 48, false,
             "Kotlin runs on the JVM and uses the same libraries.",
             List.of("Collections", "Generics"), List.of("Records", "Checked exceptions"));
 
-    private static final String GOOD_ANSWER = """
+    static final String GOOD_ANSWER = """
             {"skills": [{"skillId": 56,
               "focusNotes": ["A `record Point(int x, int y) {}` replaces a data class.",
                              "A method that throws `IOException` must declare it; Kotlin never asks."],
