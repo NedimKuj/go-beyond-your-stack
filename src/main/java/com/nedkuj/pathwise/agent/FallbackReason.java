@@ -8,7 +8,11 @@ public enum FallbackReason {
     TIMEOUT("The AI coach took too long to answer, so Pathwise's built-in rules answered instead."),
     REJECTED("The AI provider refused the call, for example because the API key is wrong, so Pathwise's built-in rules answered instead."),
     PROVIDER_ERROR("The AI coach could not be reached, so Pathwise's built-in rules answered instead."),
-    INVALID_ANSWER("The AI coach's answer could not be used, so Pathwise's built-in rules answered instead.");
+    INVALID_ANSWER("The AI coach's answer could not be used, so Pathwise's built-in rules answered instead."),
+    RATE_LIMITED("The AI provider asked us to slow down, so Pathwise's built-in rules answered instead."),
+    REFUSED("The AI coach declined to answer this, so Pathwise's built-in rules answered instead."),
+    BUSY("The AI coach is busy with other questions right now, so Pathwise's built-in rules answered instead."),
+    BUDGET_SPENT("The AI coach has used up today's token budget, so Pathwise's built-in rules answer until midnight.");
 
     private final String message;
 
@@ -26,6 +30,10 @@ public enum FallbackReason {
             case REJECTED -> "Key rejected";
             case PROVIDER_ERROR -> "Provider error";
             case INVALID_ANSWER -> "Unusable answer";
+            case RATE_LIMITED -> "Rate limited";
+            case REFUSED -> "Refused";
+            case BUSY -> "Too busy";
+            case BUDGET_SPENT -> "Budget spent";
         };
     }
 
@@ -36,8 +44,20 @@ public enum FallbackReason {
      */
     public boolean anotherModelMayHelp() {
         return switch (this) {
-            case SWITCHED_OFF, NO_API_KEY, REJECTED -> false;
-            case CIRCUIT_OPEN, TIMEOUT, PROVIDER_ERROR, INVALID_ANSWER -> true;
+            case SWITCHED_OFF, NO_API_KEY, REJECTED, BUSY, BUDGET_SPENT -> false;
+            case CIRCUIT_OPEN, TIMEOUT, PROVIDER_ERROR, INVALID_ANSWER, RATE_LIMITED, REFUSED -> true;
+        };
+    }
+
+    /**
+     * Whether the reason holds for every model of every provider, so no other tier is worth asking:
+     * the switch, the shared limit on calls at once, and the daily token budget belong to Pathwise,
+     * not to one provider.
+     */
+    public boolean holdsForEveryModel() {
+        return switch (this) {
+            case SWITCHED_OFF, BUSY, BUDGET_SPENT -> true;
+            case NO_API_KEY, REJECTED, CIRCUIT_OPEN, TIMEOUT, PROVIDER_ERROR, INVALID_ANSWER, RATE_LIMITED, REFUSED -> false;
         };
     }
 

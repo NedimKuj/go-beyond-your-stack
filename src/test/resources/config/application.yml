@@ -11,3 +11,5 @@ pathwise:
     # trip the shared circuit breaker for the next. The breaker's own tests build it directly.
     circuit-breaker:
       failure-threshold: 1000
+    # Many tests ask the coach for the same profile in quick succession.
+    requests-per-minute: 0

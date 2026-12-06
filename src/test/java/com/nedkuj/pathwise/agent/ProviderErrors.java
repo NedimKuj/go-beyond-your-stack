@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.agent;
 import com.anthropic.core.JsonValue;
 import com.anthropic.core.http.Headers;
 import com.anthropic.errors.OverloadedException;
+import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import com.google.genai.errors.ClientException;
 import com.google.genai.errors.ServerException;
@@ -22,6 +23,14 @@ public final class ProviderErrors {
                 .build();
     }
 
+    /** A 429 that asks us to wait {@code retryAfterSeconds} before the next call. */
+    public static RateLimitException rateLimited(int retryAfterSeconds) {
+        return RateLimitException.builder()
+                .headers(Headers.builder().put("retry-after", Integer.toString(retryAfterSeconds)).build())
+                .body(error("rate_limit_error", "Number of requests has exceeded your rate limit"))
+                .build();
+    }
+
     public static UnauthorizedException unauthorized() {
         return UnauthorizedException.builder()
                 .headers(Headers.builder().build())
@@ -33,6 +42,12 @@ public final class ProviderErrors {
     public static RuntimeException geminiUnauthorized() {
         return new RuntimeException("Failed to generate content",
                 new ClientException(401, "UNAUTHENTICATED", "API key not valid"));
+    }
+
+    /** Gemini rate-limiting us, wrapped the way Spring AI's Gemini model wraps it. */
+    public static RuntimeException geminiRateLimited() {
+        return new RuntimeException("Failed to generate content",
+                new ClientException(429, "RESOURCE_EXHAUSTED", "Quota exceeded"));
     }
 
     /** Gemini overloaded, wrapped the way Spring AI's Gemini model wraps it. */

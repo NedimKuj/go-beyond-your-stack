@@ -3,6 +3,7 @@ package com.nedkuj.pathwise.agent;
 import com.anthropic.core.JsonValue;
 import com.anthropic.core.http.Headers;
 import com.anthropic.errors.OverloadedException;
+import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import java.time.Duration;
 import java.util.List;
@@ -31,6 +32,10 @@ final class FailureDrills {
             case BAD_KEY -> throw UnauthorizedException.builder()
                     .headers(Headers.builder().build())
                     .body(error("authentication_error", "invalid x-api-key (simulated)"))
+                    .build();
+            case RATE_LIMITED -> throw RateLimitException.builder()
+                    .headers(Headers.builder().put("retry-after", "1").build())
+                    .body(error("rate_limit_error", "Number of requests has exceeded your rate limit (simulated)"))
                     .build();
             case OVERLOADED -> throw OverloadedException.builder()
                     .statusCode(529)

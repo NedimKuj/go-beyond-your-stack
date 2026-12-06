@@ -13,6 +13,8 @@ public enum FailureDrill {
     TIMEOUT("Model too slow (timeout)"),
     /** The provider rejects the API key with 401. */
     BAD_KEY("API key rejected (401)"),
+    /** The main model rate-limits us (429) and asks us to wait a second before the next call. */
+    RATE_LIMITED("Main model rate-limited (429)"),
     /** The main model is overloaded (529) on every attempt; a backup model, if set, is asked for real. */
     OVERLOADED("Main model overloaded (529)"),
     /** Both Claude models are overloaded (529), so Gemini, if its key is set, is asked for real. */
@@ -39,7 +41,7 @@ public enum FailureDrill {
         return switch (this) {
             case ALL_MODELS_OVERLOADED -> OVERLOADED;
             case CLAUDE_DOWN -> model == AnswerSource.GEMINI ? NONE : OVERLOADED;
-            case NONE, TIMEOUT, BAD_KEY, OVERLOADED, MALFORMED_ANSWER, INVENTED_SKILLS ->
+            case NONE, TIMEOUT, BAD_KEY, RATE_LIMITED, OVERLOADED, MALFORMED_ANSWER, INVENTED_SKILLS ->
                     model == AnswerSource.LLM ? this : NONE;
         };
     }
