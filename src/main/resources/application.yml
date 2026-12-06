@@ -14,9 +14,10 @@ spring:
     anthropic:
       # Read from the environment only; see .env.example. Without a key the goal mapping falls back to keywords.
       api-key: ${ANTHROPIC_API_KEY:}
-      # Pathwise does its own timeout and retry, so the SDK must not stack its own on top.
+      # Pathwise does its own timeout and retry, so the SDK must not stack its own on top. The SDK
+      # gives up when the gateway does, so a call the gateway stopped waiting for is not left running.
       max-retries: 0
-      timeout: 20s
+      timeout: ${pathwise.agent.timeout:15s}
       chat:
         options:
           model: claude-haiku-5-5
@@ -77,6 +78,28 @@ pathwise:
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: gemini-3.5-flash-lite
+    # One task may take this long over every attempt and model; then the built-in rules answer.
+    total-timeout: 30s
+    # Wait before another attempt after a passing provider problem; a retry-after header wins.
+    backoff:
+      initial: 500ms
+      max: 4s
+    # Calls running at once over every task and model; past this, the built-in rules answer at once.
+    max-concurrent-calls: 8
+    # AI coach requests one profile may make in a minute; 0 turns the limit off.
+    requests-per-minute: 30
+    budget:
+      # Tokens the AI coach may spend in a day before the rules answer until midnight; 0 for no cap.
+      daily-tokens: 0
+      # US dollars per million tokens, for the spend on the AI coach health page. A model left out
+      # shows tokens only. Checked against Anthropic's price list on 6 Dec 2026.
+      prices:
+        claude-haiku-5-5:
+          input-per-million: 0.10
+          output-per-million: 0.50
+        claude-haiku-4-5:
+          input-per-million: 1.00
+          output-per-million: 5.00
 
 springdoc:
   # Only the JSON API goes in the catalog; the web UI's form and htmx endpoints stay out.

@@ -5,10 +5,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.metadata.ChatGenerationMetadata;
+import org.springframework.ai.chat.metadata.ChatResponseMetadata;
+import org.springframework.ai.chat.metadata.DefaultUsage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
@@ -23,6 +27,36 @@ public final class StubChatModel implements ChatModel {
 
     public StubChatModel answers(String json) {
         script.add(() -> response(json, "end_turn"));
+        return this;
+    }
+
+    /** Answers, and reports the tokens the call spent the way the provider does. */
+    public StubChatModel answers(String json, int inputTokens, int outputTokens) {
+        script.add(() -> {
+            var metadata = ChatGenerationMetadata.builder().finishReason("end_turn").build();
+            return new ChatResponse(List.of(new Generation(new AssistantMessage(json), metadata)),
+                    ChatResponseMetadata.builder().usage(new DefaultUsage(inputTokens, outputTokens)).build());
+        });
+        return this;
+    }
+
+    /** Declines to answer, as a model does when a safety check stops it. */
+    public StubChatModel refuses() {
+        script.add(() -> response("", "refusal"));
+        return this;
+    }
+
+    /** Says it has started, then answers once {@code release} opens. */
+    public StubChatModel answersAfter(CountDownLatch started, CountDownLatch release, String json) {
+        script.add(() -> {
+            started.countDown();
+            try {
+                release.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return response(json, "end_turn");
+        });
         return this;
     }
 

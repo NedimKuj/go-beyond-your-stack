@@ -1,6 +1,7 @@
 package com.nedkuj.pathwise.agent;
 
 import com.google.genai.Client;
+import com.google.genai.types.HttpOptions;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.springframework.ai.chat.client.ChatClient;
@@ -16,10 +17,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.retry.RetryPolicy;
 import org.springframework.core.retry.RetryTemplate;
 import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.util.StringUtils;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(AgentProperties.class)
+@EnableResilientMethods
 class AgentConfiguration {
 
     /** Runs LLM calls off the request thread, so a slow provider can be cut off at the timeout. */
@@ -37,7 +40,11 @@ class AgentConfiguration {
     GeminiModel geminiModel(AgentProperties properties) {
         var gemini = properties.gemini();
         var chatModel = GoogleGenAiChatModel.builder()
-                .genAiClient(Client.builder().apiKey(gemini.apiKey()).build())
+                // The client stops waiting when the gateway does, so a call it gave up on is not left running.
+                .genAiClient(Client.builder()
+                        .apiKey(gemini.apiKey())
+                        .httpOptions(HttpOptions.builder().timeout(Math.toIntExact(properties.timeout().toMillis())).build())
+                        .build())
                 .options(GoogleGenAiChatOptions.builder()
                         .model(gemini.model())
                         .thinkingLevel(thinkingLevel(properties.effort()))
