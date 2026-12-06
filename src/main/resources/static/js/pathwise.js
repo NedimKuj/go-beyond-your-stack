@@ -268,4 +268,88 @@
     });
     document.addEventListener('DOMContentLoaded', showShortcuts);
     document.addEventListener('htmx:afterSettle', showShortcuts);
+
+    // A request that fails never leaves a spinner turning. A coach card still loading (today's plan,
+    // the skip notes) turns into a retry card in place; any other request shows an error toast. The
+    // reason comes from the response: the rate limit says when to ask again, a timeout or a dropped
+    // connection says so, and anything else is our fault.
+    const failureMessage = (event) => {
+        const xhr = event.detail.xhr;
+        if (event.type === 'htmx:timeout') {
+            return ['That took too long', 'The page gave up waiting. Try again in a moment.'];
+        }
+        if (event.type === 'htmx:sendError' || !xhr || xhr.status === 0) {
+            return ['Pathwise could not be reached', 'Check your connection and try again.'];
+        }
+        if (xhr.status === 429) {
+            const wait = Number(xhr.getResponseHeader('Retry-After') ?? 60);
+            return ['One moment', `The AI coach takes a limited number of questions a minute. Try again in ${wait} s.`];
+        }
+        return ['Something went wrong', `Pathwise answered ${xhr.status}. Try again; the built-in rules still work.`];
+    };
+
+    const showErrorToast = (title, message) => {
+        const region = document.getElementById('toast');
+        if (!region) {
+            return;
+        }
+        const toast = document.createElement('div');
+        toast.className = 'toast toast--error';
+        toast.setAttribute('role', 'alert');
+        const icon = document.createElement('span');
+        icon.className = 'toast__icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '!';
+        const body = document.createElement('div');
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const text = document.createElement('p');
+        text.textContent = message;
+        body.append(heading, text);
+        toast.append(icon, body);
+        region.replaceChildren(toast);
+        dismissToasts();
+    };
+
+    const showRetryCard = (card, title, message, verb, path) => {
+        card.classList.remove('is-loading');
+        card.classList.add('is-failed');
+        card.removeAttribute('hx-trigger');
+        const header = card.querySelector('.card__header');
+        const notice = document.createElement('div');
+        notice.className = 'coach-retry';
+        notice.setAttribute('role', 'alert');
+        const heading = document.createElement('strong');
+        heading.textContent = title;
+        const text = document.createElement('p');
+        text.className = 'small muted';
+        text.textContent = message;
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'button button--ghost';
+        retry.textContent = 'Try again';
+        retry.addEventListener('click', () => {
+            card.classList.add('is-loading');
+            card.classList.remove('is-failed');
+            notice.remove();
+            htmx.ajax(verb, path, { source: card, target: card, swap: 'outerHTML', select: card.getAttribute('hx-select') });
+        });
+        notice.append(heading, text, retry);
+        card.replaceChildren(...(header ? [header] : []), notice);
+    };
+
+    const onFailure = (event) => {
+        const [title, message] = failureMessage(event);
+        const source = event.detail.elt;
+        const card = source?.closest?.('.card.is-loading');
+        const config = event.detail.requestConfig;
+        if (card && config) {
+            showRetryCard(card, title, message, config.verb.toUpperCase(), config.path);
+        } else {
+            showErrorToast(title, message);
+        }
+    };
+    document.addEventListener('htmx:responseError', onFailure);
+    document.addEventListener('htmx:sendError', onFailure);
+    document.addEventListener('htmx:timeout', onFailure);
 })();
