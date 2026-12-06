@@ -307,7 +307,9 @@ public class LlmGateway {
     }
 
     private <A, R> Attempt<R> timedAttempt(LlmTask<A, R> task, ModelTier tier, String feedback, FailureDrill drill, Duration timeout) {
-        var future = executor.submit(() -> task.check(call(task, tier, feedback, drill)));
+        // The schema is built before the clock starts, so a cold start never counts against the model.
+        var converter = converterFor(task.answerType());
+        var future = executor.submit(() -> task.check(call(task, tier, converter, feedback, drill)));
         try {
             return new Checked<>(future.get(timeout.toMillis(), TimeUnit.MILLISECONDS));
         } catch (TimeoutException e) {
@@ -340,9 +342,9 @@ public class LlmGateway {
      * @throws ModelRefusedException if the model declines to answer
      * @throws InvalidLlmOutputException if the answer is cut off, empty or not the JSON we asked for
      */
-    private <A, R> A call(LlmTask<A, R> task, ModelTier tier, String feedback, FailureDrill drill) {
+    private <A, R> A call(
+            LlmTask<A, R> task, ModelTier tier, BeanOutputConverter<A> converter, String feedback, FailureDrill drill) {
         int maxTokens = task.maxOutputTokens(properties.maxOutputTokens());
-        var converter = converterFor(task.answerType());
         var userText = task.input();
         if (!feedback.isEmpty()) {
             userText += "\n\nYour previous answer was rejected: %s. Answer again, following the rules."
