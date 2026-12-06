@@ -47,6 +47,10 @@ management:
     web:
       exposure:
         include: health,info,metrics
+  endpoint:
+    health:
+      # The AI coach's breakers and token spend hold no secrets, and they are what a demo checks first.
+      show-details: always
 
 pathwise:
   skill-graph: classpath:skills.json
