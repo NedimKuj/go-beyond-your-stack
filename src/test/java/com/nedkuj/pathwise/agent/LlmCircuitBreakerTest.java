@@ -47,6 +47,26 @@ class LlmCircuitBreakerTest {
     }
 
     @Test
+    void aTrialHandedBackUnusedGoesToTheNextCaller() {
+        failTimes(3);
+        clock.advance(Duration.ofSeconds(60));
+        assertThat(breaker.tryAcquire()).isTrue();
+
+        breaker.release();
+
+        assertThat(breaker.state()).isEqualTo(CircuitState.OPEN);
+        assertThat(breaker.consecutiveFailures()).isEqualTo(3);
+        assertThat(breaker.tryAcquire()).as("the next caller gets the trial at once").isTrue();
+    }
+
+    @Test
+    void releasingAClosedBreakerChangesNothing() {
+        breaker.release();
+
+        assertThat(breaker.state()).isEqualTo(CircuitState.CLOSED);
+    }
+
+    @Test
     void reopensForAFullCooldownWhenTheTrialFails() {
         failTimes(3);
         clock.advance(Duration.ofSeconds(61));

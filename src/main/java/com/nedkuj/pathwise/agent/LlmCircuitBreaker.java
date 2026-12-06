@@ -29,8 +29,8 @@ class LlmCircuitBreaker {
     }
 
     /**
-     * Asks to call the LLM. A {@code true} answer must be followed by {@link #recordSuccess()} or
-     * {@link #recordFailure()}.
+     * Asks to call the LLM. A {@code true} answer must be followed by {@link #recordSuccess()},
+     * {@link #recordFailure()} or {@link #release()}.
      */
     synchronized boolean tryAcquire() {
         return switch (state) {
@@ -56,6 +56,16 @@ class LlmCircuitBreaker {
         if (state == CircuitState.HALF_OPEN || consecutiveFailures >= failureThreshold) {
             state = CircuitState.OPEN;
             openedAt = clock.instant();
+        }
+    }
+
+    /**
+     * Hands a granted call back unused, for a call that never reached the model, such as one turned
+     * away because too many were running. A trial call goes back to waiting for the next caller.
+     */
+    synchronized void release() {
+        if (state == CircuitState.HALF_OPEN) {
+            state = CircuitState.OPEN;
         }
     }
 

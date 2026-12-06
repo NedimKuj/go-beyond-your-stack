@@ -85,6 +85,7 @@ public final class TestGateways {
         var chat = new AnthropicChatProperties();
         chat.setModel(MAIN_MODEL);
         return new LlmGateway(ChatClient.builder(model), connection, chat, properties,
-                geminiModels.getBeanProvider(GeminiModel.class), clock, executor, meters, events);
+                geminiModels.getBeanProvider(GeminiModel.class), new ModelCaller(properties),
+                new TokenLedger(clock, meters, properties), clock, executor, meters, events);
     }
 }
