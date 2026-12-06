@@ -11,7 +11,7 @@ You need Java 21. Maven comes with the wrapper.
 ```bash
 cp .env.example .env    # then put your key in .env (optional, see below)
 ./mvnw spring-boot:run  # http://localhost:8080
-./mvnw verify           # tests
+./mvnw verify           # tests and coverage: target/site/jacoco/index.html
 ```
 
 Open http://localhost:8080 for the web UI: create a profile (or click **Try a sample profile**), then walk through profile, gap analysis, learning path and progress. The same data is under `/api/...` as JSON. The **API** link in the footer opens the catalog at `/api`: every endpoint grouped by purpose, with what it takes, what it returns, its error codes and a form to try it, rendered from the OpenAPI description at `/v3/api-docs` (springdoc).
@@ -47,9 +47,19 @@ Claude Haiku 5.5 thinks before it answers, and its thinking counts toward the to
 
 Answers degrade in four tiers: Claude Haiku 5.5 first, then a backup Claude model (`pathwise.agent.backup-model`, Claude Haiku 4.5 by default), then Gemini (`pathwise.agent.gemini`, Gemini 3.5 Flash-Lite, only when `GEMINI_API_KEY` is set), then the plain-code fallback. The next tier is asked when a model times out, is overloaded, is paused by its breaker or keeps giving answers the checks reject. A rejected or missing key holds for every model of that company, so it skips the Claude backup but not Gemini, which runs on Google's servers with its own key. The `provenance` in the API says which tier answered (`LLM`, `BACKUP_LLM`, `GEMINI` or `FALLBACK`) and which model. In the web UI each card only says whether the AI coach or the built-in rules answered, and why the rules did; which model answered, and what failed on the way, is on the AI coach health page.
 
-Every fallback says why, in `fallbackReason` in the API and on each coach card, without naming a model or provider. After 3 calls in a row fail to reach Claude, that model's circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations` and `/actuator/metrics/pathwise.agent.llm.attempts`.
+Every fallback says why, in `fallbackReason` in the API and on each coach card, without naming a model or provider. After 3 calls in a row fail to reach Claude, that model's circuit breaker skips it for 60 seconds, then lets one trial call through. Counts and timings are at `/actuator/metrics/pathwise.agent.answers`, `/actuator/metrics/pathwise.agent.interpretations`, `/actuator/metrics/pathwise.agent.llm.attempts` and `/actuator/metrics/pathwise.agent.tokens`, and `/actuator/health` lists each model's breaker and today's tokens under `aiCoach`.
 
-The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup models and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
+Limits keep one slow or busy moment from spreading:
+
+- **Time budget.** Each attempt stops after 15 seconds, and a whole task after 30 (`pathwise.agent.total-timeout`) over every attempt and model, so the rules answer within half a minute whatever the providers do. The SDKs time out with the gateway, so a call it gave up on is not left running and billed.
+- **Backoff.** After a 429, 529 or 5xx, the next attempt waits as long as the provider's `retry-after` header asks, or a growing, jittered pause from 0.5 to 4 seconds. A wait longer than the time left moves straight to the next tier.
+- **Refusals.** A model that declines to answer is not asked again; the next tier is.
+- **Calls at once.** At most 8 LLM calls run together (`pathwise.agent.max-concurrent-calls`, Spring's `@ConcurrencyLimit`); a call past that gets the rules at once instead of queueing.
+- **Per profile.** One profile may ask the coach 30 times a minute (`pathwise.agent.requests-per-minute`); past that the API answers `429` with `Retry-After`, and the web UI shows when to ask again.
+- **Daily tokens.** `pathwise.agent.budget.daily-tokens` caps the tokens spent in a day; past it, the rules answer until midnight. Off by default.
+- **In the browser.** A coach card that fails to load turns into a retry card saying why; any other failed request shows an error toast. Nothing spins forever.
+
+The **AI coach health** page (`/agent`, JSON at `GET /api/agent/resilience`) shows it live: the share of answers from Claude, the backup models and the rules, each model's breaker with its pause counting down, calls, usable share and latency, why the main model missed, the tokens and dollars each task spent against today's cap, and the latest answers. It reads the gateway's own metrics, refreshes every two seconds, and has a "test question" button that takes a failure drill.
 
 ### Agent evals
 
@@ -64,7 +74,7 @@ To show each failure on purpose, start the demo profile:
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
-Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`, which hit the main model only, so with a key the backup model shows it takes over, `CLAUDE_DOWN`, which hits both Claude models, so with a Gemini key Gemini shows it takes over, and `ALL_MODELS_OVERLOADED`, which hits every model. A drill replaces only the call to the provider, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
+Every coach card then has a "Failure drill" menu, and the API takes `?drill=` with `TIMEOUT`, `BAD_KEY`, `RATE_LIMITED` (a 429 asking for a one-second wait, which the retry honours), `OVERLOADED`, `MALFORMED_ANSWER` or `INVENTED_SKILLS`, which hit the main model only, so with a key the backup model shows it takes over, `CLAUDE_DOWN`, which hits both Claude models, so with a Gemini key Gemini shows it takes over, and `ALL_MODELS_OVERLOADED`, which hits every model. A drill replaces only the call to the provider, so the real timeout, retry, checks, circuit breaker and fallback run on it, and it works without a key. Run `BAD_KEY` three times to trip the breaker; the profile shortens its pause to 20 seconds.
 
 ---
 
