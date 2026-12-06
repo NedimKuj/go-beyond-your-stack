@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.recovery;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.path.LearningPath;
 import com.nedkuj.pathwise.web.ApiDocs;
@@ -38,6 +39,7 @@ class RecoveryController {
             useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "No profile with this id")
     @ApiResponse(responseCode = "400", description = "The body failed validation")
+    @CoachRateLimited
     @PostMapping
     RecoveryProposal propose(
             @PathVariable UUID profileId,

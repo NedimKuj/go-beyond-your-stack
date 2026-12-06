@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.quiz;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.web.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,7 @@ class CheckInController {
     @ApiResponse(responseCode = "200", description = "The check-in questions", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "No profile with this id, or the step is not on its path")
     @ApiResponse(responseCode = "409", description = "The step's prerequisites are not done yet")
+    @CoachRateLimited
     @PostMapping("/path/steps/{skillId}/quiz")
     Quiz start(
             @PathVariable UUID profileId,
@@ -53,6 +55,7 @@ class CheckInController {
             useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "No such profile or check-in")
     @ApiResponse(responseCode = "400", description = "The body failed validation")
+    @CoachRateLimited
     @PostMapping("/quizzes/{quizId}/answers")
     QuizResult answer(
             @PathVariable UUID profileId,

@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.bite.BiteCoach;
@@ -56,6 +57,7 @@ class TodayController {
      * The coach's plan for today's bite, as a card the Today page loads after it is shown. Renders
      * nothing once the path is finished or the routine is off.
      */
+    @CoachRateLimited
     @GetMapping("/today/plan")
     String plan(@PathVariable UUID id, @RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
         if (routines.find(id).isEmpty()) {

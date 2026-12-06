@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.recovery.InvalidRecoveryException;
@@ -37,6 +38,7 @@ class RecoveryUiController {
         this.clock = clock;
     }
 
+    @CoachRateLimited
     @PostMapping
     String propose(
             @PathVariable UUID id,

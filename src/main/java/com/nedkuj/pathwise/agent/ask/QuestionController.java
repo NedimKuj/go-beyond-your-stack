@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.ask;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.web.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +36,7 @@ class QuestionController {
     @ApiResponse(responseCode = "200", description = "The answer and who gave it", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "404", description = "No profile with this id")
     @ApiResponse(responseCode = "400", description = "The body failed validation")
+    @CoachRateLimited
     @PostMapping("/api/profiles/{profileId}/coach/questions")
     CoachAnswer ask(
             @PathVariable UUID profileId,

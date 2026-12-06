@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.bite;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.web.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +36,7 @@ class BiteController {
     @ApiResponse(responseCode = "200", description = "Today's plan and who wrote it", useReturnTypeSchema = true)
     @ApiResponse(responseCode = "204", description = "The path is finished, nothing left to plan", content = @Content)
     @ApiResponse(responseCode = "404", description = "No profile with this id, or no daily routine yet")
+    @CoachRateLimited
     @GetMapping("/api/profiles/{profileId}/today/plan")
     ResponseEntity<BitePlan> plan(
             @PathVariable UUID profileId,

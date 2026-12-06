@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.order.OrderRequest;
@@ -37,6 +38,7 @@ class PathCoachController {
         this.paths = paths;
     }
 
+    @CoachRateLimited
     @PostMapping("/discuss")
     String discuss(
             @PathVariable UUID id,
