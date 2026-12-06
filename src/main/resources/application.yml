@@ -77,3 +77,13 @@ pathwise:
     gemini:
       api-key: ${GEMINI_API_KEY:}
       model: gemini-3.5-flash-lite
+
+springdoc:
+  # Only the JSON API goes in the catalog; the web UI's form and htmx endpoints stay out.
+  paths-to-match: /api/**
+  # Each operation lists its own error responses instead of every handler in ApiExceptionHandler.
+  override-with-generic-response: false
+  default-produces-media-type: application/json
+  swagger-ui:
+    # The catalog page at /api renders Swagger UI in the app's own look; this is the stock page.
+    path: /swagger-ui.html
