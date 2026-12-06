@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.skips;
 
+import com.nedkuj.pathwise.agent.AnswerCache;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.LlmGateway;
 import com.nedkuj.pathwise.agent.LlmOutcome;
@@ -8,15 +9,13 @@ import com.nedkuj.pathwise.gap.GapAnalyzer;
 import com.nedkuj.pathwise.gap.HeadStart;
 import com.nedkuj.pathwise.profile.ProfileService;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
  * Adds to a person's head starts in their own terms: for each topic worth the time, how Java
  * differs from the Kotlin they know. The facts always come from the curated rules; the AI coach's
- * notes are added when it can write them, and left out when it can't. Notes Claude wrote are kept until the head
+ * notes are added when it can write them, and left out when it can't. Notes the model wrote are kept until the head
  * starts change.
  */
 @Service
@@ -27,7 +26,7 @@ public class SkipExplainer {
     private final LlmGateway llm;
     private final ProfileService profiles;
     private final GapAnalyzer analyzer;
-    private final Map<Key, SkipExplanations> written = new ConcurrentHashMap<>();
+    private final AnswerCache<Key, SkipExplanations> written = new AnswerCache<>(MAX_CACHED);
 
     SkipExplainer(LlmGateway llm, ProfileService profiles, GapAnalyzer analyzer) {
         this.llm = llm;
@@ -42,24 +41,21 @@ public class SkipExplainer {
         if (headStarts.isEmpty()) {
             return new SkipExplanations(List.of(), Provenance.rulesOnly());
         }
-        var key = new Key(profileId, headStarts);
-        if (drill == FailureDrill.NONE && written.containsKey(key)) {
-            return written.get(key);
+        if (drill != FailureDrill.NONE) {
+            return write(headStarts, profile.yearsOfExperience(), drill);
         }
+        return written.get(new Key(profileId, headStarts),
+                () -> write(headStarts, profile.yearsOfExperience(), drill),
+                explanations -> explanations.provenance().byLlm());
+    }
 
-        var outcome = llm.ask(new ExplainSkipsTask(headStarts, profile.yearsOfExperience()), drill);
+    private SkipExplanations write(List<HeadStart> headStarts, int yearsOfExperience, FailureDrill drill) {
+        var outcome = llm.ask(new ExplainSkipsTask(headStarts, yearsOfExperience), drill);
         var explanations = switch (outcome) {
             case LlmOutcome.Answered<List<SkipExplanation>> answered -> answered.value();
             case LlmOutcome.FellBack<List<SkipExplanation>> fellBack -> SkipExplanation.factsOnly(headStarts);
         };
-        var result = new SkipExplanations(explanations, outcome.provenance());
-        if (drill == FailureDrill.NONE && result.provenance().byLlm()) {
-            if (written.size() >= MAX_CACHED) {
-                written.clear();
-            }
-            written.put(key, result);
-        }
-        return result;
+        return new SkipExplanations(explanations, outcome.provenance());
     }
 
     private record Key(UUID profileId, List<HeadStart> headStarts) {
