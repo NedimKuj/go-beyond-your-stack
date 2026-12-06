@@ -3,13 +3,11 @@ package com.nedkuj.pathwise.agent;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
-import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.HandlerMapping;
 
 /** Applies {@link CoachRateLimiter} to every handler method marked {@link CoachRateLimited}. */
-@Component
 class CoachRateLimitInterceptor implements HandlerInterceptor {
 
     private final CoachRateLimiter limiter;
