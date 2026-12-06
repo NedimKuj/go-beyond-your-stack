@@ -282,8 +282,58 @@ a:hover {
 }
 
 .footer {
-    text-align: center;
-    padding: 0 0 40px;
+    width: min(1200px, 100% - 32px);
+    margin: 0 auto;
+    padding: 22px 0 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 28px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.footer__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.footer__nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 550;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.footer__nav a:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface-strong);
+}
+
+.footer__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.footer__dot--health {
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+}
+
+.footer__dot--api {
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
 }
 
 /* ---------- Buttons ---------- */
