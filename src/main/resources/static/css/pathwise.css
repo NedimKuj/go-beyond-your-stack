@@ -4989,3 +4989,18 @@ textarea:disabled {
 .exchange__answer p {
     margin: 0;
 }
+
+/* A coach card that failed to load: what went wrong and a button to ask again. */
+.coach-retry {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 12px 14px;
+    border: 1px dashed var(--amber);
+    border-radius: var(--radius-small);
+    background: var(--surface);
+}
+
+.coach-retry p {
+    margin: 0;
+}
