@@ -4123,6 +4123,10 @@ textarea:disabled {
     font-size: 0.85rem;
 }
 
+.health-spend__tasks .health-misses__reason::first-letter {
+    text-transform: none;
+}
+
 .health-spend__tasks strong {
     font-variant-numeric: tabular-nums;
 }
