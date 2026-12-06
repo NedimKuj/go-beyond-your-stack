@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.GoalInterpreter;
@@ -33,6 +34,7 @@ class CoachController {
         this.profiles = profiles;
     }
 
+    @CoachRateLimited
     @PostMapping("/profiles/{id}/coach")
     String interpret(
             @PathVariable UUID id,

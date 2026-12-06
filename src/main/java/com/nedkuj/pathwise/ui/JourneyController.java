@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.ui;
 
+import com.nedkuj.pathwise.agent.CoachRateLimited;
 import com.nedkuj.pathwise.agent.DrillsDisabledException;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.Provenance;
@@ -122,6 +123,7 @@ class JourneyController {
     }
 
     /** The head starts with the coach's notes added, replacing the facts-only card once the gap page is shown. */
+    @CoachRateLimited
     @GetMapping("/gaps/skips")
     String skips(@PathVariable UUID id, @RequestParam(defaultValue = "NONE") FailureDrill drill, Model model) {
         SkipExplanations skips;

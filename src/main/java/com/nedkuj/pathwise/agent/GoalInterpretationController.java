@@ -41,6 +41,7 @@ class GoalInterpretationController {
             useReturnTypeSchema = true)
     @ApiResponse(responseCode = "400", description = "The body failed validation")
     @ApiResponse(responseCode = "422", description = "No catalog skill matched the text")
+    @CoachRateLimited
     @PostMapping("/api/goals/interpret")
     GoalInterpretation interpret(
             @Valid @RequestBody GoalTextRequest request,
@@ -60,6 +61,7 @@ class GoalInterpretationController {
     @ApiResponse(responseCode = "404", description = "No profile with this id")
     @ApiResponse(responseCode = "400", description = "The body failed validation")
     @ApiResponse(responseCode = "422", description = "No catalog skill matched the text")
+    @CoachRateLimited
     @PostMapping("/api/profiles/{id}/goal/from-text")
     GoalFromText applyToProfile(
             @PathVariable UUID id,
