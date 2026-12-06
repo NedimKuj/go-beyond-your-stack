@@ -3,7 +3,6 @@ package com.nedkuj.pathwise.agent;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.stereotype.Component;
 
@@ -20,12 +19,7 @@ public class CoachRateLimiter {
 
     private final Clock clock;
     private final int perMinute;
-    private final Map<String, Window> windows = new LinkedHashMap<>(16, 0.75f, true) {
-        @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Window> eldest) {
-            return size() > MAX_CALLERS;
-        }
-    };
+    private final Map<String, Window> windows = new LruMap<>(MAX_CALLERS);
 
     CoachRateLimiter(Clock clock, AgentProperties properties) {
         this.clock = clock;
