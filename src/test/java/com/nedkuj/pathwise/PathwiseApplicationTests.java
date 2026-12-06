@@ -24,4 +24,13 @@ class PathwiseApplicationTests {
                 .extractingPath("$.status")
                 .isEqualTo("UP");
     }
+
+    @Test
+    void healthShowsTheAiCoachsBreakersAndTokens() {
+        var health = assertThat(mvc.get().uri("/actuator/health")).hasStatus(HttpStatus.OK).bodyJson();
+
+        health.extractingPath("$.components.aiCoach.status").isEqualTo("UP");
+        health.extractingPath("$.components.aiCoach.details.models['claude-haiku-5-5'].circuit").isEqualTo("CLOSED");
+        health.extractingPath("$.components.aiCoach.details.withinBudget").isEqualTo(true);
+    }
 }
