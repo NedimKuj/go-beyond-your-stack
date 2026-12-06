@@ -23,6 +23,7 @@
         <spring-ai.version>2.1.0</spring-ai.version>
         <error-prone.version>2.53.0</error-prone.version>
         <dependency-check.version>13.0.0</dependency-check.version>
+        <springdoc.version>3.2.1</springdoc.version>
     </properties>
 
     <dependencyManagement>
@@ -62,6 +63,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <!-- Builds the OpenAPI description from the controllers and ships Swagger UI for the API catalog page. -->
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
