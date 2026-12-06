@@ -28,4 +28,11 @@ public final class LruMap<K, V> extends LinkedHashMap<K, V> {
     protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
         return size() > capacity;
     }
+
+    /** A copy with the same entries, order and capacity. */
+    @Override
+    @SuppressWarnings("unchecked")
+    public LruMap<K, V> clone() {
+        return (LruMap<K, V>) super.clone();
+    }
 }
