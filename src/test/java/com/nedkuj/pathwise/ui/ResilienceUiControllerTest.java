@@ -20,7 +20,12 @@ import com.nedkuj.pathwise.agent.health.ResilienceReport.ModelPanel;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.Tally;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.TaskTally;
 import com.nedkuj.pathwise.goal.ProjectGoal;
+import com.nedkuj.pathwise.agent.TokenLedger;
+import com.nedkuj.pathwise.agent.health.ResilienceReport.Spend;
+import com.nedkuj.pathwise.agent.health.ResilienceReport.TaskSpend;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,7 +68,10 @@ class ResilienceUiControllerTest {
                 List.of(new Miss(FallbackReason.TIMEOUT, 2)),
                 List.of(new AgentAnswer(NOW.minusSeconds(5), "goal", AnswerSource.BACKUP_LLM, "claude-haiku-4-5",
                         FallbackReason.TIMEOUT, 8600, FailureDrill.TIMEOUT,
-                        List.of("LLM attempt 1 of 2 failed: no answer within 8 seconds.")))));
+                        List.of("LLM attempt 1 of 2 failed: no answer within 8 seconds."))),
+                new Spend(List.of(new TaskSpend("goal", 12_000, 3_000, new BigDecimal("0.0027"), true)),
+                        new TaskSpend("all", 12_000, 3_000, new BigDecimal("0.0027"), true),
+                        new TokenLedger.DailySpend(LocalDate.parse("2026-12-07"), 15_000, 100_000))));
     }
 
     @Test
@@ -75,6 +83,15 @@ class ResilienceUiControllerTest {
                 .contains("90%", "10%")
                 .contains("Timed out", "Model too slow (timeout)", "8600 ms · 5 s ago")
                 .contains("LLM attempt 1 of 2 failed: no answer within 8 seconds.");
+    }
+
+    @Test
+    void showsTheTokensEachTaskSpentAndTodaysBudget() {
+        assertThat(mvc.get().uri("/agent"))
+                .hasStatusOk()
+                .bodyText()
+                .contains("Tokens and cost", "15,000 tokens · $0.0027", "12,000 in · 3,000 out")
+                .contains("Today: 15,000 of 100,000 tokens.");
     }
 
     @Test
