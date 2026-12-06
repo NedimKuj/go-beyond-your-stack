@@ -51,6 +51,10 @@ management:
     health:
       # The AI coach's breakers and token spend hold no secrets, and they are what a demo checks first.
       show-details: always
+  health:
+    diskspace:
+      # Its details would name the server's folders; the AI coach's and the database's are enough.
+      enabled: false
 
 pathwise:
   skill-graph: classpath:skills.json
