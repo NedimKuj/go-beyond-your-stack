@@ -41,11 +41,17 @@
     </a>
     <nav class="topbar__nav">
         <a th:href="@{/}">Profiles</a>
-        <a th:href="@{/agent}">AI coach health</a>
-        <a th:href="@{/api/roles}" hx-boost="false" target="_blank" rel="noopener">REST API</a>
         <a class="button button--small button--glow" th:href="@{/profiles/new}">New profile</a>
     </nav>
 </header>
+
+<footer th:fragment="footer" class="footer">
+    <p class="footer__claim">Pathwise · learning paths from a <span class="gradient-text">100-skill graph</span></p>
+    <nav class="footer__nav" aria-label="More">
+        <a th:href="@{/agent}"><span class="footer__dot footer__dot--health" aria-hidden="true"></span>AI coach health</a>
+        <a th:href="@{/api/roles}" hx-boost="false" target="_blank" rel="noopener"><span class="footer__dot footer__dot--api" aria-hidden="true"></span>API</a>
+    </nav>
+</footer>
 
 <div th:fragment="toast" id="toast" class="toast-region" aria-live="polite">
     <div th:if="${toast}" class="toast" th:classappend="|toast--${#strings.toLowerCase(toast.tone())}|"
