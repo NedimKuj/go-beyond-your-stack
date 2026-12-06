@@ -28,6 +28,20 @@ jobs:
       # the goal interpreter falls back to keyword matching without one.
       - name: Verify
         run: ./mvnw -B -ntp verify
+      # verify also measures coverage and fails below the floors set in pom.xml.
+      - name: Coverage summary
+        if: always() && hashFiles('target/site/jacoco/jacoco.csv') != ''
+        run: |
+          awk -F, 'NR > 1 { bm += $6; bc += $7; lm += $8; lc += $9 }
+            END { printf "### Test coverage\n\n| Lines | Branches |\n|---|---|\n| %.1f%% | %.1f%% |\n",
+                  100 * lc / (lm + lc), 100 * bc / (bm + bc) }' target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: target/site/jacoco/
+          retention-days: 14
       - name: Keep test reports
         if: failure()
         uses: actions/upload-artifact@v7
