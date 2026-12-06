@@ -32,13 +32,16 @@ public class TokenLedger {
         this.day = LocalDate.now(clock);
     }
 
-    /** Adds one response's tokens; a provider that reports no usage adds nothing. */
+    /** Adds one response's tokens; a response that reports none, such as a drill's, adds nothing. */
     void record(String task, String model, Usage usage) {
         if (usage == null) {
             return;
         }
         long input = tokens(usage.getPromptTokens());
         long output = tokens(usage.getCompletionTokens());
+        if (input + output == 0) {
+            return;
+        }
         count(task, model, "input", input);
         count(task, model, "output", output);
         synchronized (this) {
