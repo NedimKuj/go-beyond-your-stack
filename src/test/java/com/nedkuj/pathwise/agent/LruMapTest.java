@@ -25,4 +25,16 @@ class LruMapTest {
                 .isThrownBy(() -> new LruMap<String, Integer>(0))
                 .withMessageContaining("at least 1");
     }
+
+    @Test
+    void copiesKeepTheCapacity() {
+        var map = new LruMap<String, Integer>(1);
+        map.put("a", 1);
+
+        var copy = map.clone();
+        copy.put("b", 2);
+
+        assertThat(copy).containsOnlyKeys("b");
+        assertThat(map).containsOnlyKeys("a");
+    }
 }
