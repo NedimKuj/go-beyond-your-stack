@@ -9,7 +9,12 @@ import com.nedkuj.pathwise.agent.CircuitState;
 import com.nedkuj.pathwise.agent.ModelHealth;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.ModelPanel;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.Tally;
+import com.nedkuj.pathwise.agent.TokenLedger;
+import com.nedkuj.pathwise.agent.health.ResilienceReport.Spend;
+import com.nedkuj.pathwise.agent.health.ResilienceReport.TaskSpend;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -37,7 +42,10 @@ class ResilienceControllerTest {
                 new Tally(6, 1, 3), List.of(),
                 List.of(new ModelPanel(new ModelHealth(AnswerSource.LLM, "claude-haiku-5-5", CircuitState.HALF_OPEN, 3,
                         Duration.ZERO), 10, 6, 800, 1900)),
-                List.of(), List.of()));
+                List.of(), List.of(),
+                new Spend(List.of(new TaskSpend("goal", 1_000, 200, new BigDecimal("0.0002"), true)),
+                        new TaskSpend("all", 1_000, 200, new BigDecimal("0.0002"), true),
+                        new TokenLedger.DailySpend(LocalDate.parse("2026-12-07"), 1_200, 10_000))));
 
         var json = assertThat(mvc.get().uri("/api/agent/resilience")).hasStatusOk().bodyJson();
 
@@ -46,5 +54,7 @@ class ResilienceControllerTest {
         json.extractingPath("$.models[0].health.model").isEqualTo("claude-haiku-5-5");
         json.extractingPath("$.models[0].health.circuit").isEqualTo("HALF_OPEN");
         json.extractingPath("$.models[0].successPercent").isEqualTo(60);
+        json.extractingPath("$.spend.tasks[0].totalTokens").isEqualTo(1_200);
+        json.extractingPath("$.spend.today.cap").isEqualTo(10_000);
     }
 }

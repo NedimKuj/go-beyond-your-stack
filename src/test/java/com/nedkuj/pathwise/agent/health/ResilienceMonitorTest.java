@@ -6,6 +6,7 @@ import static com.nedkuj.pathwise.agent.WordTask.GOOD;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.nedkuj.pathwise.agent.AgentAnswer;
+import com.nedkuj.pathwise.agent.AgentProperties;
 import com.nedkuj.pathwise.agent.AgentPropertiesFixture;
 import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.CircuitState;
@@ -36,13 +37,37 @@ class ResilienceMonitorTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-12-07T09:00:00Z"), ZoneOffset.UTC);
     private final SimpleMeterRegistry meters = new SimpleMeterRegistry();
     private final AgentActivity activity = new AgentActivity();
+    private final AgentProperties properties = AgentPropertiesFixture.builder()
+            .backupModel(BACKUP)
+            .price(TestGateways.MAIN_MODEL, "0.10", "0.50")
+            .build();
     private final LlmGateway gateway = TestGateways.gateway(model, executor,
-            AgentPropertiesFixture.properties(true, true, BACKUP), "test-key", clock, meters, event -> activity.record((AgentAnswer) event));
-    private final ResilienceMonitor monitor = new ResilienceMonitor(gateway, meters, activity, clock);
+            properties, "test-key", clock, meters, event -> activity.record((AgentAnswer) event));
+    private final ResilienceMonitor monitor =
+            new ResilienceMonitor(gateway, meters, activity, TestGateways.ledger(clock, meters, properties), properties, clock);
 
     @AfterEach
     void closeExecutor() {
         executor.close();
+    }
+
+    @Test
+    void addsUpTheTokensEachTaskSpentAndWhatTheyCost() {
+        model.answers(GOOD, 1_000_000, 200_000).fails(overloaded()).fails(overloaded()).answers(GOOD, 400, 100);
+
+        gateway.ask(new WordTask(), FailureDrill.NONE);
+        gateway.ask(new WordTask(), FailureDrill.NONE);
+
+        var spend = monitor.report().spend();
+        assertThat(spend.tasks()).singleElement().satisfies(task -> {
+            assertThat(task.task()).isEqualTo("word");
+            assertThat(task.inputTokens()).isEqualTo(1_000_400);
+            assertThat(task.outputTokens()).isEqualTo(200_100);
+            assertThat(task.costUsd()).isEqualByComparingTo("0.20");
+            assertThat(task.cost()).isEqualTo("$0.2000");
+            assertThat(task.allPriced()).as("the backup model has no price set").isFalse();
+        });
+        assertThat(spend.total().totalTokens()).isEqualTo(1_200_500);
     }
 
     @Test

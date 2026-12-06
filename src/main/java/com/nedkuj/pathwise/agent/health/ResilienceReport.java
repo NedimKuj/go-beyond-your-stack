@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.nedkuj.pathwise.agent.AgentAnswer;
 import com.nedkuj.pathwise.agent.FallbackReason;
 import com.nedkuj.pathwise.agent.ModelHealth;
+import com.nedkuj.pathwise.agent.TokenLedger;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -17,6 +20,7 @@ import java.util.List;
  * @param models the main model first, then each backup that is set
  * @param misses why the main model did not answer, most common first
  * @param recent the latest answers, newest first
+ * @param spend the tokens spent, by task, and what they cost
  */
 public record ResilienceReport(
         Instant at,
@@ -24,7 +28,8 @@ public record ResilienceReport(
         List<TaskTally> tasks,
         List<ModelPanel> models,
         List<Miss> misses,
-        List<AgentAnswer> recent) {
+        List<AgentAnswer> recent,
+        Spend spend) {
 
     public ResilienceReport {
         tasks = List.copyOf(tasks);
@@ -95,5 +100,42 @@ public record ResilienceReport(
     }
 
     public record Miss(FallbackReason reason, long count) {
+    }
+
+    /**
+     * Tokens spent since the app started, and today's spend against the daily cap.
+     *
+     * @param tasks one row per task that has spent tokens, most expensive first
+     * @param total every task together
+     */
+    public record Spend(List<TaskSpend> tasks, TaskSpend total, TokenLedger.DailySpend today) {
+
+        public Spend {
+            tasks = List.copyOf(tasks);
+        }
+    }
+
+    /**
+     * Tokens one task spent, in and out, and their cost in US dollars.
+     *
+     * @param costUsd the cost of the tokens spent on models with a price set
+     * @param allPriced whether every model the task used has a price set, so {@code costUsd} is the whole cost
+     */
+    public record TaskSpend(String task, long inputTokens, long outputTokens, BigDecimal costUsd, boolean allPriced) {
+
+        @JsonProperty
+        public long totalTokens() {
+            return inputTokens + outputTokens;
+        }
+
+        /** The cost for a person to read, such as "$0.0042". */
+        public String cost() {
+            return "$" + costUsd.setScale(4, RoundingMode.HALF_UP).toPlainString();
+        }
+
+        TaskSpend plus(TaskSpend other) {
+            return new TaskSpend(task, inputTokens + other.inputTokens, outputTokens + other.outputTokens,
+                    costUsd.add(other.costUsd), allPriced && other.allPriced);
+        }
     }
 }

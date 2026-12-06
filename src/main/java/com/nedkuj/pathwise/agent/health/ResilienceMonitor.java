@@ -1,15 +1,20 @@
 package com.nedkuj.pathwise.agent.health;
 
+import com.nedkuj.pathwise.agent.AgentProperties;
 import com.nedkuj.pathwise.agent.AnswerSource;
 import com.nedkuj.pathwise.agent.FallbackReason;
 import com.nedkuj.pathwise.agent.LlmGateway;
+import com.nedkuj.pathwise.agent.TokenLedger;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.Miss;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.ModelPanel;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.Tally;
+import com.nedkuj.pathwise.agent.health.ResilienceReport.TaskSpend;
 import com.nedkuj.pathwise.agent.health.ResilienceReport.TaskTally;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.math.BigDecimal;
+import java.math.MathContext;
 import java.time.Clock;
 import java.util.Collection;
 import java.util.Comparator;
@@ -21,7 +26,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
-/** Reads the gateway's metrics and breakers into a {@link ResilienceReport}. */
+/** Reads the gateway's metrics, breakers and token counts into a {@link ResilienceReport}. */
 @Service
 public class ResilienceMonitor {
 
@@ -31,12 +36,18 @@ public class ResilienceMonitor {
     private final LlmGateway gateway;
     private final MeterRegistry meters;
     private final AgentActivity activity;
+    private final TokenLedger ledger;
+    private final Map<String, AgentProperties.Price> prices;
     private final Clock clock;
 
-    ResilienceMonitor(LlmGateway gateway, MeterRegistry meters, AgentActivity activity, Clock clock) {
+    ResilienceMonitor(
+            LlmGateway gateway, MeterRegistry meters, AgentActivity activity, TokenLedger ledger,
+            AgentProperties properties, Clock clock) {
         this.gateway = gateway;
         this.meters = meters;
         this.activity = activity;
+        this.ledger = ledger;
+        this.prices = properties.budget().prices();
         this.clock = clock;
     }
 
@@ -48,7 +59,32 @@ public class ResilienceMonitor {
         }
         var overall = byTask.values().stream().reduce(Tally.NONE, Tally::plus);
         var tasks = byTask.entrySet().stream().map(entry -> new TaskTally(entry.getKey(), entry.getValue())).toList();
-        return new ResilienceReport(clock.instant(), overall, tasks, models(), misses(answers), activity.recent());
+        return new ResilienceReport(clock.instant(), overall, tasks, models(), misses(answers), activity.recent(), spend());
+    }
+
+    private ResilienceReport.Spend spend() {
+        Map<String, TaskSpend> byTask = new TreeMap<>();
+        for (var counter : meters.find(TokenLedger.TOKENS).counters()) {
+            var id = counter.getId();
+            byTask.merge(id.getTag("task"), taskSpend(id.getTag("task"), id.getTag("model"), id.getTag("direction"),
+                    (long) counter.count()), TaskSpend::plus);
+        }
+        var tasks = byTask.values().stream()
+                .sorted(Comparator.comparing(TaskSpend::costUsd).thenComparingLong(TaskSpend::totalTokens).reversed())
+                .toList();
+        var total = tasks.stream().reduce(new TaskSpend("all", 0, 0, BigDecimal.ZERO, true), TaskSpend::plus);
+        return new ResilienceReport.Spend(tasks, total, ledger.today());
+    }
+
+    private TaskSpend taskSpend(String task, String model, String direction, long tokens) {
+        boolean input = "input".equals(direction);
+        var price = prices.get(model);
+        var cost = price == null
+                ? BigDecimal.ZERO
+                : (input ? price.inputPerMillion() : price.outputPerMillion())
+                        .multiply(BigDecimal.valueOf(tokens))
+                        .divide(BigDecimal.valueOf(1_000_000), MathContext.DECIMAL64);
+        return new TaskSpend(task, input ? tokens : 0, input ? 0 : tokens, cost, price != null);
     }
 
     private List<ModelPanel> models() {

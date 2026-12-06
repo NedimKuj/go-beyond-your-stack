@@ -22,6 +22,11 @@ public final class TestGateways {
     private TestGateways() {
     }
 
+    /** A token ledger on {@code meters}, for tests outside this package. */
+    public static TokenLedger ledger(Clock clock, MeterRegistry meters, AgentProperties properties) {
+        return new TokenLedger(clock, meters, properties);
+    }
+
     /** A gateway with an API key, drills on, fresh circuit breakers and no backup model. */
     public static LlmGateway gateway(StubChatModel model, ExecutorService executor) {
         return gateway(model, executor, AgentPropertiesFixture.properties(true, true));

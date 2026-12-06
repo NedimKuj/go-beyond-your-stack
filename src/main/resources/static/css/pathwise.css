@@ -4111,6 +4111,36 @@ textarea:disabled {
     text-transform: uppercase;
 }
 
+.health-spend__tasks li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.health-spend__tasks .health-misses__reason {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+}
+
+.health-spend__tasks strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.health-spend__budget {
+    display: grid;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.health-spend__budget p {
+    margin: 0;
+}
+
+.meter--warn .meter__fill {
+    background: var(--amber);
+}
+
 .health-feed__row {
     display: grid;
     grid-template-columns: 70px 100px 1fr auto;

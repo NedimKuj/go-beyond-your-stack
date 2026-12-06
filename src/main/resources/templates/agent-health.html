@@ -130,6 +130,36 @@
                     </li>
                 </ul>
             </article>
+
+            <article class="card health-spend">
+                <header class="card__header">
+                    <h2>Tokens and cost</h2>
+                    <span class="small muted" th:if="${report.spend().total().totalTokens() > 0}"
+                          th:text="|${#numbers.formatInteger(report.spend().total().totalTokens(), 1, 'COMMA')} tokens · ${report.spend().total().cost()}${report.spend().total().allPriced() ? '' : '+'}|">1,200 tokens · $0.0004</span>
+                </header>
+                <p th:if="${report.spend().tasks().isEmpty()}" class="muted small">No tokens spent yet.</p>
+                <ul class="health-misses health-spend__tasks">
+                    <li th:each="row : ${report.spend().tasks()}">
+                        <span class="health-misses__reason" th:text="${row.task()}">goal</span>
+                        <span class="small muted"
+                              th:text="|${#numbers.formatInteger(row.inputTokens(), 1, 'COMMA')} in · ${#numbers.formatInteger(row.outputTokens(), 1, 'COMMA')} out|">900 in · 300 out</span>
+                        <strong th:text="${row.allPriced()} ? ${row.cost()} : |${row.cost()}+|"
+                                th:title="${row.allPriced()} ? null : 'A model this task used has no price set, so its tokens are not in the cost.'">$0.0002</strong>
+                    </li>
+                </ul>
+                <div class="health-spend__budget" th:with="today=${report.spend().today()}">
+                    <p class="small muted" th:unless="${today.capped()}"
+                       th:text="|Today: ${#numbers.formatInteger(today.spent(), 1, 'COMMA')} tokens. No daily cap is set.|">Today: 1,200 tokens.</p>
+                    <th:block th:if="${today.capped()}">
+                        <p class="small muted"
+                           th:text="|Today: ${#numbers.formatInteger(today.spent(), 1, 'COMMA')} of ${#numbers.formatInteger(today.cap(), 1, 'COMMA')} tokens. Past the cap, the built-in rules answer until midnight.|">Today</p>
+                        <div class="meter" role="img" th:classappend="${today.percent() >= 90} ? 'meter--warn'"
+                             th:attr="aria-label=|${today.percent()}% of today's token budget spent|">
+                            <span class="meter__fill" th:style="|--w: ${today.percent()}%|"></span>
+                        </div>
+                    </th:block>
+                </div>
+            </article>
             </div>
 
             <article class="card health-feed">
