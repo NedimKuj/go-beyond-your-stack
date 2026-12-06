@@ -144,6 +144,15 @@ class LlmGatewayLimitsTest {
     }
 
     @Test
+    void aResponseThatReportsNoTokensAddsNoRow() {
+        model.answers(GOOD);
+
+        gateway(AgentPropertiesFixture.builder()).ask(new WordTask(), FailureDrill.NONE);
+
+        assertThat(meters.find(TokenLedger.TOKENS).counters()).isEmpty();
+    }
+
+    @Test
     void theBuiltInRulesAnswerOnceTodaysTokenBudgetIsSpent() {
         model.answers(GOOD, 90, 20);
         var gateway = gateway(AgentPropertiesFixture.builder().dailyTokens(100).backupModel(BACKUP));
