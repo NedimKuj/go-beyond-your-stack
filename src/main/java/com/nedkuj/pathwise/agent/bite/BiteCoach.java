@@ -1,5 +1,6 @@
 package com.nedkuj.pathwise.agent.bite;
 
+import com.nedkuj.pathwise.agent.AnswerCache;
 import com.nedkuj.pathwise.agent.FailureDrill;
 import com.nedkuj.pathwise.agent.LlmGateway;
 import com.nedkuj.pathwise.agent.LlmOutcome;
@@ -13,17 +14,15 @@ import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Service;
 
 /**
  * Writes today's bite as a concrete plan: timed steps and an outcome the person can check. Claude
  * writes it from the chapter, the task and what the person already knows; when it can't, the lesson
- * plan's own task is laid out instead. A plan Claude wrote is kept for the rest of the session's
- * day, so reloading the page doesn't ask again.
+ * plan's own task is laid out instead. A plan the model wrote is kept for the rest of the session's
+ * day, so reloading the page doesn't ask again, and two loads at once share one call.
  */
 @Service
 public class BiteCoach {
@@ -35,7 +34,7 @@ public class BiteCoach {
     private final DailyRoutineService routines;
     private final ProfileService profiles;
     private final SkillGraph graph;
-    private final Map<SessionKey, BitePlan> written = new ConcurrentHashMap<>();
+    private final AnswerCache<SessionKey, BitePlan> written = new AnswerCache<>(MAX_CACHED);
 
     BiteCoach(LlmGateway llm, DailyRoutineService routines, ProfileService profiles, SkillGraph graph) {
         this.llm = llm;
@@ -55,25 +54,21 @@ public class BiteCoach {
         if (bite.finished()) {
             return Optional.empty();
         }
-        var key = SessionKey.of(bite);
-        if (drill == FailureDrill.NONE && written.containsKey(key)) {
-            return Optional.of(written.get(key));
+        if (drill != FailureDrill.NONE) {
+            return Optional.of(write(bite, profileId, drill));
         }
+        return Optional.of(written.get(SessionKey.of(bite), () -> write(bite, profileId, drill),
+                plan -> plan.provenance().byLlm()));
+    }
 
+    private BitePlan write(TodaysBite bite, UUID profileId, FailureDrill drill) {
         var outcome = llm.ask(new BitePlanTask(bite, known(profileId)), drill);
         var draft = switch (outcome) {
             case LlmOutcome.Answered<BitePlanDraft> answered -> answered.value();
             case LlmOutcome.FellBack<BitePlanDraft> fellBack -> LessonPlanBite.of(bite);
         };
-        var plan = new BitePlan(bite.step().skill().name(), bite.activity().title(), bite.minutesPerDay(),
+        return new BitePlan(bite.step().skill().name(), bite.activity().title(), bite.minutesPerDay(),
                 draft.goal(), draft.steps(), draft.doneWhen(), outcome.provenance());
-        if (drill == FailureDrill.NONE && plan.provenance().byLlm()) {
-            if (written.size() >= MAX_CACHED) {
-                written.clear();
-            }
-            written.put(key, plan);
-        }
-        return Optional.of(plan);
     }
 
     /** The person's strongest skills, as "Kotlin (advanced)". */
