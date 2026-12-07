@@ -163,6 +163,18 @@ The first command should list the commits for that decision. The second should s
 - **Commits:** `e83c574`, `b78ecf6`, `0eda3eb`, `b856300`, `e544b9e`, `e35b999`, `e6cc378`
 - **Looking back:** _to fill in at the end_
 
+### D13. Fall back across models and providers before the built-in rules
+
+- **When:** day 1
+- **Area:** agent feature
+- **Context:** D8 fell straight from one model to the rules. An outage or a rejected key at Anthropic would turn every coach answer into plain rules, which is what judges test.
+- **Options considered:** rules right after the main model; a second Claude model; a second provider (Gemini or OpenAI); a switch that lets the person pick the provider.
+- **Choice:** four tiers in `LlmGateway`: Claude Haiku 5.5, then Claude Haiku 4.5 (`pathwise.agent.backup-model`), then Gemini 3.5 Flash-Lite only when `GEMINI_API_KEY` is set, then the rules. Each model has its own breaker. A key failure skips that provider's other models, not the next provider. Every tier's answer goes through the same checks, and `provenance` says which tier answered.
+- **Why:** a second model covers an overloaded or misbehaving model; a second provider covers Anthropic being down or the key being refused. Trade-off: Haiku 4.5 costs about ten times Haiku 5.5 per token, and Gemini adds a second SDK, built only when its key is set.
+- **Agent's role:** the agent proposed the tiers and found that Haiku 4.5 rejects the effort setting. I chose Gemini over OpenAI, as a fallback only, with no switch for the person.
+- **Commits:** `772ccbd`, `ed1f71e`, `6b2b40f`, logged after the fact, so only the commit adding this entry carries the trailer
+- **Looking back:** _to fill in at the end_
+
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
