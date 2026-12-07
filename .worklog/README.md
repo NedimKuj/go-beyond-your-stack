@@ -151,30 +151,6 @@ The first command should list the commits for that decision. The second should s
 - **Commits:** `3fca3ea`, `af91926`
 - **Looking back:** _to fill in at the end_
 
-### D10. Where to learn: a curated, link-checked resource catalog
-
-- **When:** day 1
-- **Area:** extension
-- **Context:** a path says what to learn, not where. Learners need a trustworthy next click for every step.
-- **Options considered:** let the LLM suggest links at runtime; search an API; a hand-curated catalog.
-- **Choice:** `catalog/resources.json`: per skill, one to three resources (official docs first, then free tutorials, courses and books) with kind, provider and a free flag. Every link was opened and its page title checked before it went in; the loader rejects unknown skills and non-https links. `GET /api/skills/{id}/resources` and `GET /api/profiles/{id}/path/resources`; the path and progress pages fold the links out per step.
-- **Why:** LLMs invent plausible URLs, and a dead link in a demo costs more than a short list. Official sources move rarely. Trade-off: the list ages and needs a periodic link check; skills without an entry show none.
-- **Agent's role:** the agent proposed the sources and checked every link; I asked for "where to learn" to be part of the path.
-- **Commits:** `712c93e`, `5414a60`, `b44fcda`, `2914d09`
-- **Looking back:** _to fill in at the end_
-
-### D11. A few minutes a day before standup, with no catch-up after a missed day
-
-- **When:** day 1
-- **Area:** extension
-- **Context:** the brief's daily-habit idea: a path that fits into a short slot each workday, and still works after a missed day.
-- **Options considered:** a calendar of dated sessions that falls behind when you skip; a streak counter; a running budget of minutes on the current step. For what each bite says: a rotating course link (first try; I found it vague) or an ordered lesson plan.
-- **Choice:** a `DailyRoutine` per profile (minutes a day, minutes into the current step, last session date). `GET /today` gives one specific page and one task: the next chapter of the skill's lesson plan (`catalog/lessons.json`, 17 skills, 209 checked links; long chapters split into parts, basics skipped with a head start), then a project to build; skills with no plan fall back to their first resource. `POST /today/done` moves on one session and marks the step done after its last. Workdays only. Starting it sets the weekly hours, so the path replans to match. A missed day is counted only to say "welcome back": the next bite stays the same size and the finish date moves.
-- **Why:** nothing to fall behind on means nothing to feel guilty about, and the step and profile stay the single truth (D5). Trade-off: a plan can need more sessions than the step's estimate, so Today's finish date can be later than the path's; plans cover 17 skills, not 100.
-- **Agent's role:** the agent designed the session model and the tone of the messages from my brief.
-- **Commits:** `5779b87`, `7f7292a`, `646ce1c`, `1b9b925`
-- **Looking back:** _to fill in at the end_
-
 ### D12. Check every change in GitHub Actions: tests, Error Prone, CodeQL and OWASP
 
 - **When:** day 1
@@ -192,3 +168,5 @@ The first command should list the commits for that decision. The second should s
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
 
 **Two numberings in the history.** On day 1 I renumbered the decisions with one force-push to `main`; the hashes above are the renumbered commits, and their `Decision:` trailers match this log. Merge `2a0e8f5` later brought the commits from before the renumbering back in as a side branch, so their old trailers also turn up in a plain `--grep`. To check the links, follow `main` only: `git log --first-parent --grep="Decision: D4" --oneline`.
+
+**Removed entries.** I took out two extension decisions (where to learn, minutes a day) to make room for D13; their commits still carry `Decision: D10` and `Decision: D11`.
