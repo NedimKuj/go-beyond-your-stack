@@ -65,7 +65,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the API keeps the domain testable and demoable on its own, and Thymeleaf with htmx keeps the UI inside the Java codebase instead of adding a second stack to judge. Trade-off: fewer ready-made UI components than React, so the polish has to come from CSS.
 - **Agent's role:** I set the bar for the UI (fully styled and animated, not a minimal page) and picked Thymeleaf with htmx to stay Java-first; the agent builds the API first so the UI can follow.
 - **Commits:** `acf0c41`, `004ae38`, `a64cd2a`, `507a850`, `1f7a42f`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. htmx held up as the UI grew (a Ctrl+K coach palette, retry cards, undo toasts) without a second stack.
 
 ### D3. Our own levels, hours and prerequisites, layered on the kit's skill graph
 
@@ -77,7 +77,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** deterministic data makes the four core capabilities testable and keeps working when the LLM is down. Categories as prerequisites would give nonsense such as "learn Android before Kotlin". Trade-off: the hours are my estimates, not measured, and the catalog has to be kept in step with the graph.
 - **Agent's role:** the agent drafted hours and prerequisites for every skill and the loader's startup checks; the numbers are open for my review.
 - **Commits:** `3b605d8`, `d894f8a`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. The hand-set hours held up in use, and the graph checks at startup caught every catalog slip.
 
 ### D4. Goals as a sealed type, resolved through hand-made role templates
 
@@ -101,7 +101,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the profile stays the single source of truth, so the gap, the path and the progress never disagree. The event keeps the profile package free of path code. Trade-off: a step done out of order has to wait; the person can raise the skill on the profile instead.
 - **Agent's role:** the agent proposed the event-based replan to avoid a dependency cycle between the two services.
 - **Commits:** `bac1065`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. The replan summary after each change (`PathChange`: steps added, dropped or retargeted, hours and weeks before and after) is how the app answers "what happens if the path changes".
 
 ### D6. Persist with Spring Data JDBC in an H2 file
 
@@ -125,7 +125,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the LLM only does the fuzzy part, and the graph stays the authority, so a bad answer can't invent skills or break prerequisites. The demo works offline. Trade-off: keyword matching is crude, so a vague goal gets a role template rather than a tailored list.
 - **Agent's role:** the agent proposed this job for the LLM and the failure handling; I picked Anthropic Claude Haiku as provider. It found the SDK retries and the newest API's lack of `temperature`, and turned both off.
 - **Commits:** `ee87578`, `6e9cb10`, `7edbaa9`, `cfc15c9`, `8d5b842`, `f9d2ddf`, `04c0a5d`, `be48cba`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same job for the LLM, but one task wasn't enough: one guarded gateway (`LlmGateway`) now runs seven coach tasks, each with its own answer checks and its own rules fallback (`4f4fdcd`). The 700-token cap was a mistake with Haiku 5.5, whose thinking counts toward it and cut answers off; low effort under a 2,000-token cap fixed it (`d08d4be`).
 
 ### D8. Harden the LLM step: circuit breaker, failure drills, tagged prompt, reasons and metrics
 
@@ -137,7 +137,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
 - **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
 - **Commits:** `de1fef4`, `bd2e671`, `615b3f4`, `be7d1f6`, `b3829ef`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice, kept as the limits grew. The breaker is now one per model, and the per-profile rate limiter, answer caches and daily token ledger are hand-written too, with Spring 7's `@ConcurrencyLimit` for calls at once. Resilience4j or Bucket4j would add a dependency for about 100 lines each, and Caffeine holds a lock while it computes, which a 30-second LLM call must not do (`ff4329f`, `4a23f24`, `adc150d`). Drills showed one failure at a time, so I added evals: scripted ones in every `verify`, and live ones against Claude on request, since a key in CI would cost money and flake (`ad64d99`, `5b6743c`).
 
 ### D9. Head starts: curated rules for what a known skill lets you skip
 
@@ -161,7 +161,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** Error Prone finds bugs instead of reformatting 140 files, and runs locally as part of the build. The CVE checks overlap on purpose: CodeQL reads my code, OWASP and dependency review read the libraries. Trade-off: OWASP needs an NVD API key secret and skips itself without one; Error Prone's `AlreadyChecked` is off because it crashes on record patterns with `var`.
 - **Agent's role:** I asked for tests, lint and CVE checks in CI; the agent picked the tools, wired them up and fixed its own first OWASP job, which broke on an empty key.
 - **Commits:** `e83c574`, `b78ecf6`, `0eda3eb`, `b856300`, `e544b9e`, `e35b999`, `e6cc378`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. Later I added JaCoCo floors to `verify` (90% lines, 75% branches); the suite grew from 128 to about 2,240 tests.
 
 ### D13. Fall back across models and providers before the built-in rules
 
