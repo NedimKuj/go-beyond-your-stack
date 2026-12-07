@@ -125,7 +125,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the LLM only does the fuzzy part, and the graph stays the authority, so a bad answer can't invent skills or break prerequisites. The demo works offline. Trade-off: keyword matching is crude, so a vague goal gets a role template rather than a tailored list.
 - **Agent's role:** the agent proposed this job for the LLM and the failure handling; I picked Anthropic Claude Haiku as provider. It found the SDK retries and the newest API's lack of `temperature`, and turned both off.
 - **Commits:** `ee87578`, `6e9cb10`, `7edbaa9`, `cfc15c9`, `8d5b842`, `f9d2ddf`, `04c0a5d`, `be48cba`
-- **Looking back:** same job for the LLM, but one task wasn't enough: one guarded gateway (`LlmGateway`) now runs seven coach tasks, each with its own answer checks and its own rules fallback (`4f4fdcd`). The 700-token cap was a mistake with Haiku 5.5, whose thinking counts toward it and cut answers off; low effort under a 2,000-token cap fixed it (`d08d4be`).
+- **Looking back:** same job for the LLM, but one task wasn't enough: one guarded gateway (`LlmGateway`) now runs seven coach tasks, each with its own answer checks and its own rules fallback (`f22924d`). The 700-token cap was a mistake with Haiku 5.5, whose thinking counts toward it and cut answers off; low effort under a 2,000-token cap fixed it (`c0f3d4a`).
 
 ### D8. Harden the LLM step: circuit breaker, failure drills, tagged prompt, reasons and metrics
 
@@ -137,7 +137,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** an outage now costs three slow requests, not all of them; the video can show each failure on purpose without touching keys. Trade-off: the breaker is per instance and in memory, enough for one demo server; a bad answer does not trip it, because the model is up.
 - **Agent's role:** the agent picked these from a list of hardening ideas, wrote them with tests for each failure path, and kept the UI change to the coach card.
 - **Commits:** `de1fef4`, `bd2e671`, `615b3f4`, `be7d1f6`, `b3829ef`
-- **Looking back:** same choice, kept as the limits grew. The breaker is now one per model, and the per-profile rate limiter, answer caches and daily token ledger are hand-written too, with Spring 7's `@ConcurrencyLimit` for calls at once. Resilience4j or Bucket4j would add a dependency for about 100 lines each, and Caffeine holds a lock while it computes, which a 30-second LLM call must not do (`ff4329f`, `4a23f24`, `adc150d`). Drills showed one failure at a time, so I added evals: scripted ones in every `verify`, and live ones against Claude on request, since a key in CI would cost money and flake (`ad64d99`, `5b6743c`).
+- **Looking back:** same choice, kept as the limits grew. The breaker is now one per model, and the per-profile rate limiter, answer caches and daily token ledger are hand-written too, with Spring 7's `@ConcurrencyLimit` for calls at once. Resilience4j or Bucket4j would add a dependency for about 100 lines each, and Caffeine holds a lock while it computes, which a 30-second LLM call must not do (`cd11f19`, `f40c7c4`, `56d5754`). Drills showed one failure at a time, so I added evals: scripted ones in every `verify`, and live ones against Claude on request, since a key in CI would cost money and flake (`8279f29`, `b77b5a1`).
 
 ### D9. Head starts: curated rules for what a known skill lets you skip
 
@@ -160,7 +160,7 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** GitHub Actions on every pull request and push to `main`: `./mvnw verify` on Java 21 with the Maven cache; Error Prone in `javac` on every compile; CodeQL for the code; OWASP dependency-check against the NVD (fails at CVSS 7, weekly too); dependency review on pull requests. Tests need no Anthropic key, since the LLM step falls back without one.
 - **Why:** Error Prone finds bugs instead of reformatting 140 files, and runs locally as part of the build. The CVE checks overlap on purpose: CodeQL reads my code, OWASP and dependency review read the libraries. Trade-off: OWASP needs an NVD API key secret and skips itself without one; Error Prone's `AlreadyChecked` is off because it crashes on record patterns with `var`.
 - **Agent's role:** I asked for tests, lint and CVE checks in CI; the agent picked the tools, wired them up and fixed its own first OWASP job, which broke on an empty key.
-- **Commits:** `e83c574`, `b78ecf6`, `0eda3eb`, `b856300`, `e544b9e`, `e35b999`, `e6cc378`
+- **Commits:** `e2e3cfe`, `b8d6569`, `aa52906`, `5a6ccfb`, `a7f269c`, `7f64e08`, `e24ec61`
 - **Looking back:** same choice. Later I added JaCoCo floors to `verify` (90% lines, 75% branches); the suite grew from 128 to about 2,240 tests.
 
 ### D13. Fall back across models and providers before the built-in rules
@@ -172,13 +172,11 @@ The first command should list the commits for that decision. The second should s
 - **Choice:** four tiers in `LlmGateway`: Claude Haiku 5.5, then Claude Haiku 4.5 (`pathwise.agent.backup-model`), then Gemini 3.5 Flash-Lite only when `GEMINI_API_KEY` is set, then the rules. Each model has its own breaker. A key failure skips that provider's other models, not the next provider. Every tier's answer goes through the same checks, and `provenance` says which tier answered.
 - **Why:** a second model covers an overloaded or misbehaving model; a second provider covers Anthropic being down or the key being refused. Trade-off: Haiku 4.5 costs about ten times Haiku 5.5 per token, and Gemini adds a second SDK, built only when its key is set.
 - **Agent's role:** the agent proposed the tiers and found that Haiku 4.5 rejects the effort setting. I chose Gemini over OpenAI, as a fallback only, with no switch for the person.
-- **Commits:** `772ccbd`, `ed1f71e`, `6b2b40f`, logged after the fact, so only the commit adding this entry carries the trailer
+- **Commits:** `a28695c`, `b5473d2`, `90ace60`, logged after the fact, so only the commit adding this entry carries the trailer
 - **Looking back:** _to fill in at the end_
 
 ## Anything else
 
 Optional: known limitations, shortcuts you took because of the five-day window, or what you'd build next.
 
-**Two numberings in the history.** On day 1 I renumbered the decisions with one force-push to `main`; the hashes above are the renumbered commits, and their `Decision:` trailers match this log. Merge `2a0e8f5` later brought the commits from before the renumbering back in as a side branch, so their old trailers also turn up in a plain `--grep`. To check the links, follow `main` only: `git log --first-parent --grep="Decision: D4" --oneline`.
-
-**Removed entries.** I took out two extension decisions (where to learn, minutes a day) to make room for D13; their commits still carry `Decision: D10` and `Decision: D11`.
+**History rewrites.** `main` was force-pushed twice, each time with my go-ahead: on day 1 to renumber the decisions, and on day 3 to drop a merge that had brought back the pre-renumbering copies of the D1 to D8 commits, and the trailers of two extension decisions I later removed from this log (where to learn, minutes a day). Code, authors and dates did not change.
