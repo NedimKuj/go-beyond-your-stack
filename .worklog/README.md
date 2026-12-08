@@ -53,7 +53,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** with three and a half days, I'd rather spend the time on the five capabilities and the LLM fallback than on a new runtime and toolchain. Spring AI covers the LLM side. Trade-off: Java is close to Kotlin, so the risk moves to Kotlin habits leaking in. I counter that with modern Java on purpose: records, sealed interfaces with pattern-matching `switch`, constructor injection, `@ConfigurationProperties`, Bean Validation, and no Kotlin-style null or extension helpers.
 - **Agent's role:** the agent compared both stacks against the kit and the scoring. It leaned towards C# as the bigger stretch; I chose Java and asked it to hold the code to idiomatic Java, now written into CLAUDE.md.
 - **Commits:** `0489b67`, `6a58417`, `c83d13a`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. Being close to Kotlin let me spend the days on the five capabilities and the coach, not on a toolchain. The real work was unlearning Kotlin reflexes, so writing the Java rules into CLAUDE.md on day 1 paid off. With more time I'd try C# for the bigger stretch.
 
 ### D2. REST API first, with a Thymeleaf and htmx demo UI on top
 
@@ -89,7 +89,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** the compiler checks every `switch` covers all goal kinds, with no nullable fields. The templates make goals work without an LLM and become the fallback when the LLM step maps free text to skills. Trade-off: nine roles only cover the common cases; the project goal lets people list skills by hand for the rest.
 - **Agent's role:** the agent drafted the role templates and the sealed hierarchy.
 - **Commits:** `315041c`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. The sealed type stayed at three kinds, and the compiler flagged every `switch` I had to touch. Nine templates is still all there is, so vague goals outside them lean on the coach or on picking skills by hand.
 
 ### D5. Progress raises the profile, and every profile change replans the path
 
@@ -113,7 +113,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** real persistence with nothing to install. Spring Data JDBC maps records without the entity proxies and lazy loading JPA brings. Trade-off: H2 needs `CASE_INSENSITIVE_IDENTIFIERS` to match lower-case mapped names; moving to PostgreSQL later means a new URL and driver, not new code.
 - **Agent's role:** the agent offered the three storage options and recommended this one; I chose it.
 - **Commits:** `acf0c41`, `f932440`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice for a demo, since records mapped cleanly and nothing needs installing. The schema is a hand-kept `schema.sql` with `CREATE TABLE IF NOT EXISTS`, so a column change means deleting `./data`. With more time I'd add Flyway and run PostgreSQL in Testcontainers.
 
 ### D7. The LLM maps a free-text goal to skills, with keyword matching as the fallback
 
@@ -149,7 +149,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** deterministic, explainable and testable, and it works offline like the rest of the core. Trade-off: the percentages are my estimates, and pairs outside the file get nothing.
 - **Agent's role:** the agent drafted the rules and the "skim" and "focus" lists for my review.
 - **Commits:** `3fca3ea`, `af91926`
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. Fixed rules keep the hours explainable and testable offline, and the AI coach later explains a skip in plain words on top of them rather than replacing them. The 43 pairs and percentages are still my estimates, not measured.
 
 ### D12. Check every change in GitHub Actions: tests, Error Prone, CodeQL and OWASP
 
@@ -173,7 +173,7 @@ The first command should list the commits for that decision. The second should s
 - **Why:** a second model covers an overloaded or misbehaving model; a second provider covers Anthropic being down or the key being refused. Trade-off: Haiku 4.5 costs about ten times Haiku 5.5 per token, and Gemini adds a second SDK, built only when its key is set.
 - **Agent's role:** the agent proposed the tiers and found that Haiku 4.5 rejects the effort setting. I chose Gemini over OpenAI, as a fallback only, with no switch for the person.
 - **Commits:** `a28695c`, `b5473d2`, `90ace60`, logged after the fact, so only the commit adding this entry carries the trailer
-- **Looking back:** _to fill in at the end_
+- **Looking back:** same choice. Drills and evals show each tier taking over when the one above fails. The cost is two more SDK paths to keep working. I'd log a decision like this when I make it next time, not after the fact.
 
 ## Anything else
 
