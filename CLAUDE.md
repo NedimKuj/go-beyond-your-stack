@@ -2,7 +2,7 @@
 
 ## Git commits
 
-- Author every commit as the repo owner's own git identity: `Nedim Kujrakovic <kujrakovic.nedim@gmail.com>`. Never commit as Claude.
+- Author every commit as the repo owner's own git identity (the name and email from their local git config). Never commit as Claude.
 - No `Co-Authored-By: Claude` line and no other AI attribution trailers in commit messages.
 - Commit messages are imperative one-liners, e.g. `Add skill profile endpoint`.
 - Keep commits atomic: one logical change per commit.
